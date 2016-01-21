@@ -1,0 +1,4 @@
+[package]
+name = "suvema"
+version = "0.1.0"
+authors = ["Vincent Esche <regexident@gmail.com>"]
