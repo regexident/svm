@@ -63,57 +63,51 @@ impl<'a> Into<f64> for &'a Label {
 
 #[cfg(test)]
 mod test {
+    use expectest::prelude::*;
+
     use std::f64;
     use super::*;
 
     #[test]
     fn from_margin() {
-        assert!(Label::from_margin(1.0) == Ok(Label::First));
-        assert!(Label::from_margin(-1.0) == Ok(Label::Second));
-        assert!(Label::from_margin(0.0) == Err(Error::UnexpectedZeroValue));
-        assert!(Label::from_margin(f64::NAN) == Err(Error::UnexpectedNanValue));
+        expect!(Label::from_margin(1.0)).to(be_equal_to(Ok(Label::First)));
+        expect!(Label::from_margin(-1.0)).to(be_equal_to(Ok(Label::Second)));
+        expect!(Label::from_margin(0.0)).to(be_equal_to(Err(Error::UnexpectedZeroValue)));
+        expect!(Label::from_margin(f64::NAN)).to(be_equal_to(Err(Error::UnexpectedNanValue)));
     }
 
     #[test]
     fn debug() {
-        assert_eq!(format!("{:?}", Label::First), "First");
-        assert_eq!(format!("{:?}", Label::Second), "Second");
+        expect!(format!("{:?}", Label::First)).to(be_equal_to("First"));
+        expect!(format!("{:?}", Label::Second)).to(be_equal_to("Second"));
     }
 
     #[test]
     fn is_member_of() {
-        assert_eq!(Label::First.is_member_of(&Label::First), true);
-        assert_eq!(Label::Second.is_member_of(&Label::Second), true);
+        expect!(Label::First.is_member_of(&Label::First)).to(be_true());
+        expect!(Label::Second.is_member_of(&Label::Second)).to(be_true());
 
-        assert_eq!(Label::First.is_member_of(&Label::Second), false);
-        assert_eq!(Label::Second.is_member_of(&Label::First), false);
+        expect!(Label::First.is_member_of(&Label::Second)).to(be_false());
+        expect!(Label::Second.is_member_of(&Label::First)).to(be_false());
     }
 
     #[test]
     fn not() {
         // should not be member of their own exlusive variants:
-        assert!(!Label::Second != Label::Second);
-        assert!(!Label::First != Label::First);
+        expect!(!Label::Second).to_not(be_equal_to(Label::Second));
+        expect!(!Label::First).to_not(be_equal_to(Label::First));
 
         // should be member of others' exlusive variants:
-        assert!(!Label::Second == Label::First);
-        assert!(!Label::First == Label::Second);
+        expect!(!Label::Second).to(be_equal_to(Label::First));
+        expect!(!Label::First).to(be_equal_to(Label::Second));
     }
 
     #[test]
     fn into() {
-        {
-            let first: f64 = Label::First.into();
-            let second: f64 = Label::Second.into();
+        let first: f64 = Label::First.into();
+        let second: f64 = Label::Second.into();
 
-            assert_eq!(first, 1.0);
-            assert_eq!(second, -1.0);
-        } {
-            let first: f64 = (&Label::First).into();
-            let second: f64 = (&Label::Second).into();
-
-            assert_eq!(first, 1.0);
-            assert_eq!(second, -1.0);
-        }
+        expect!(first).to(be_equal_to(1.0));
+        expect!(second).to(be_equal_to(-1.0));
     }
 }

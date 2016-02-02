@@ -2,6 +2,10 @@
 #![cfg_attr(feature = "dev", feature(plugin))]
 #![cfg_attr(feature = "dev", plugin(clippy))]
 
+#[cfg(test)]
+#[macro_use(expect)]
+extern crate expectest;
+
 pub mod cache;
 pub mod model;
 pub mod kernel;

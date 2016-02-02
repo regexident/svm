@@ -126,43 +126,45 @@ where T: Clone + Eq {
 
 #[cfg(test)]
 mod test {
+    use expectest::prelude::*;
+
     use super::*;
 
     #[test]
     fn path() {
         let path = vec![1, 2, 3];
-        assert_eq!(Label::Inclusive(path.clone()).path(), &path);
-        assert_eq!(Label::Exclusive(path.clone()).path(), &path);
+        expect!(Label::Inclusive(path.clone()).path()).to(be_equal_to(&path));
+        expect!(Label::Exclusive(path.clone()).path()).to(be_equal_to(&path));
     }
 
     #[test]
     fn len() {
-        assert_eq!((Label::Inclusive(vec![]) as Label<usize>).len(), 0);
-        assert_eq!((Label::Exclusive(vec![]) as Label<usize>).len(), 0);
+        expect!((Label::Inclusive(vec![]) as Label<usize>).len()).to(be_equal_to(0));
+        expect!((Label::Exclusive(vec![]) as Label<usize>).len()).to(be_equal_to(0));
 
-        assert_eq!(Label::Inclusive(vec![1]).len(), 1);
-        assert_eq!(Label::Exclusive(vec![1]).len(), 1);
+        expect!(Label::Inclusive(vec![1]).len()).to(be_equal_to(1));
+        expect!(Label::Exclusive(vec![1]).len()).to(be_equal_to(1));
 
-        assert_eq!(Label::Inclusive(vec![1, 2]).len(), 2);
-        assert_eq!(Label::Exclusive(vec![1, 2]).len(), 2);
+        expect!(Label::Inclusive(vec![1, 2]).len()).to(be_equal_to(2));
+        expect!(Label::Exclusive(vec![1, 2]).len()).to(be_equal_to(2));
     }
 
     #[test]
     fn is_empty() {
-        assert_eq!((Label::Inclusive(vec![]) as Label<usize>).is_empty(), true);
-        assert_eq!((Label::Exclusive(vec![]) as Label<usize>).is_empty(), true);
+        expect!((Label::Inclusive(vec![]) as Label<usize>).is_empty()).to(be_true());
+        expect!((Label::Exclusive(vec![]) as Label<usize>).is_empty()).to(be_true());
 
-        assert_eq!(Label::Inclusive(vec![1]).is_empty(), false);
-        assert_eq!(Label::Exclusive(vec![1]).is_empty(), false);
+        expect!(Label::Inclusive(vec![1]).is_empty()).to(be_false());
+        expect!(Label::Exclusive(vec![1]).is_empty()).to(be_false());
 
-        assert_eq!(Label::Inclusive(vec![1, 2]).is_empty(), false);
-        assert_eq!(Label::Exclusive(vec![1, 2]).is_empty(), false);
+        expect!(Label::Inclusive(vec![1, 2]).is_empty()).to(be_false());
+        expect!(Label::Exclusive(vec![1, 2]).is_empty()).to(be_false());
     }
 
     #[test]
     fn debug() {
-        assert_eq!(format!("{:?}", Label::Inclusive(vec![1, 2, 3])), "Inclusive([1, 2, 3])");
-        assert_eq!(format!("{:?}", Label::Exclusive(vec![1, 2, 3])), "Exclusive([1, 2, 3])");
+        expect!(format!("{:?}", Label::Inclusive(vec![1, 2, 3]))).to(be_equal_to("Inclusive([1, 2, 3])"));
+        expect!(format!("{:?}", Label::Exclusive(vec![1, 2, 3]))).to(be_equal_to("Exclusive([1, 2, 3])"));
     }
 
     #[test]
@@ -175,30 +177,30 @@ mod test {
         let not_third = !third.clone();
 
         // should be member of themselves:
-        assert_eq!(first.is_member_of(&first), true);
-        assert_eq!(second.is_member_of(&second), true);
+        expect!(first.is_member_of(&first)).to(be_true());
+        expect!(second.is_member_of(&second)).to(be_true());
 
         // should not be members of others:
-        assert_eq!(first.is_member_of(&second), false);
-        assert_eq!(second.is_member_of(&first), false);
+        expect!(first.is_member_of(&second)).to(be_false());
+        expect!(second.is_member_of(&first)).to(be_false());
 
         // should be member of themselves:
-        assert_eq!(not_first.is_member_of(&not_first), true);
-        assert_eq!(not_second.is_member_of(&not_second), true);
+        expect!(not_first.is_member_of(&not_first)).to(be_true());
+        expect!(not_second.is_member_of(&not_second)).to(be_true());
 
         // should not be members of inverse variants:
-        assert_eq!(not_first.is_member_of(&not_second), false);
-        assert_eq!(not_second.is_member_of(&not_first), false);
+        expect!(not_first.is_member_of(&not_second)).to(be_false());
+        expect!(not_second.is_member_of(&not_first)).to(be_false());
 
         // should be members of parents:
-        assert_eq!(third.is_member_of(&first), true);
+        expect!(third.is_member_of(&first)).to(be_true());
 
         // should not be members of inverse parents:
-        assert_eq!(third.is_member_of(&not_first), false);
+        expect!(third.is_member_of(&not_first)).to(be_false());
 
         // should not be members of children:
-        assert_eq!(first.is_member_of(&third), false);
-        assert_eq!(first.is_member_of(&not_third), false);
+        expect!(first.is_member_of(&third)).to(be_false());
+        expect!(first.is_member_of(&not_third)).to(be_false());
     }
 
     #[test]
@@ -207,9 +209,9 @@ mod test {
         let second: Label<usize> = Label::Inclusive(vec![1]);
         let third: Label<usize> = Label::Inclusive(vec![1, 2]);
 
-        assert_eq!(third.parent(), Some(second.clone()));
-        assert_eq!(second.parent(), Some(first.clone()));
-        assert_eq!(first.parent(), None);
+        expect!(third.parent()).to(be_equal_to(Some(second.clone())));
+        expect!(second.parent()).to(be_equal_to(Some(first.clone())));
+        expect!(first.parent()).to(be_equal_to(None));
     }
 
     #[test]
@@ -221,19 +223,19 @@ mod test {
         let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
 
         // should have common with parents:
-        assert_eq!(third.common(&second), Some(second.clone()));
+        expect!(third.common(&second)).to(be_equal_to(Some(second.clone())));
 
         // should have common with children:
-        assert_eq!(second.common(&third), Some(second.clone()));
+        expect!(second.common(&third)).to(be_equal_to(Some(second.clone())));
 
         // should have common with neighbors:
-        assert_eq!(third.common(&fourth), Some(second.clone()));
+        expect!(third.common(&fourth)).to(be_equal_to(Some(second.clone())));
 
         // should have common with empty label:
-        assert_eq!(second.common(&first), Some(first.clone()));
+        expect!(second.common(&first)).to(be_equal_to(Some(first.clone())));
 
         // should not have common parents with inverse variants:
-        assert_eq!(third.common(&not_third), None);
+        expect!(third.common(&not_third)).to(be_equal_to(None));
     }
 
     #[test]
@@ -245,19 +247,19 @@ mod test {
         let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
 
         // should have common parent with parents:
-        assert_eq!(third.common_parent(&second), Some(first.clone()));
+        expect!(third.common_parent(&second)).to(be_equal_to(Some(first.clone())));
 
         // should have common parent with children:
-        assert_eq!(second.common_parent(&third), Some(first.clone()));
+        expect!(second.common_parent(&third)).to(be_equal_to(Some(first.clone())));
 
         // should have common parent with neighbors:
-        assert_eq!(third.common_parent(&fourth), Some(first.clone()));
+        expect!(third.common_parent(&fourth)).to(be_equal_to(Some(first.clone())));
 
         // should not have common parent with empty label:
-        assert_eq!(second.common_parent(&first), None);
+        expect!(second.common_parent(&first)).to(be_equal_to(None));
 
         // should not have common parents with inverse variants:
-        assert_eq!(third.common_parent(&not_third), None);
+        expect!(third.common_parent(&not_third)).to(be_equal_to(None));
     }
 
     #[test]
@@ -269,28 +271,28 @@ mod test {
         let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
 
         // should not be parent of itself:
-        assert_eq!(second.is_parent_of(&second), false);
+        expect!(second.is_parent_of(&second)).to(be_false());
 
         // neither should should empty label be parent of itself:
-        assert_eq!(first.is_parent_of(&first), false);
+        expect!(first.is_parent_of(&first)).to(be_false());
 
         // should be parent of children:
-        assert_eq!(second.is_parent_of(&third), true);
+        expect!(second.is_parent_of(&third)).to(be_true());
 
         // should not be parent of parent:
-        assert_eq!(third.is_parent_of(&second), false);
+        expect!(third.is_parent_of(&second)).to(be_false());
 
         // should not be parent of neighbors:
-        assert_eq!(third.is_parent_of(&fourth), false);
+        expect!(third.is_parent_of(&fourth)).to(be_false());
 
         // should not be parent of empty label:
-        assert_eq!(second.is_parent_of(&first), false);
+        expect!(second.is_parent_of(&first)).to(be_false());
 
         // empty label should be parent of any other:
-        assert_eq!(first.is_parent_of(&second), true);
+        expect!(first.is_parent_of(&second)).to(be_true());
 
         // should not be parents of inverse variants:
-        assert_eq!(second.is_parent_of(&not_third), false);
+        expect!(second.is_parent_of(&not_third)).to(be_false());
     }
 
     #[test]
@@ -301,19 +303,19 @@ mod test {
         let not_second = !second.clone();
 
         // should be member of others' exlusive variants:
-        assert_eq!(first.is_member_of(&not_second), true);
-        assert_eq!(second.is_member_of(&not_first), true);
+        expect!(first.is_member_of(&not_second)).to(be_true());
+        expect!(second.is_member_of(&not_first)).to(be_true());
 
         // should not be members of inverse variants:
-        assert_eq!(first.is_member_of(&not_first), false);
-        assert_eq!(second.is_member_of(&not_second), false);
+        expect!(first.is_member_of(&not_first)).to(be_false());
+        expect!(second.is_member_of(&not_second)).to(be_false());
 
         // should not be equal to their exlusive variants:
-        assert_eq!(first == not_first, false);
-        assert_eq!(second == not_second, false);
+        expect!(first == not_first).to(be_false());
+        expect!(second == not_second).to(be_false());
 
         // should be equal to their double-exlusive variants:
-        assert_eq!(first == !not_first, true);
-        assert_eq!(second == !not_second, true);
+        expect!(first == !not_first).to(be_true());
+        expect!(second == !not_second).to(be_true());
     }
 }

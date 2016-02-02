@@ -3,9 +3,15 @@ authors = ["Vincent Esche <regexident@gmail.com>"]
 name = "suvema"
 version = "0.1.0"
 
+[dependencies]
+
+[dev-dependencies]
+expectest = "0.4.1"
+
+[dependencies.clippy]
+optional = true
+version = "^0.0.37"
+
 [features]
 default = []
 dev = ["clippy"]
-
-[dependencies]
-clippy = { version = "^0.0.37", optional = true }
