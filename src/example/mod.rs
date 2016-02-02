@@ -1,3 +1,5 @@
+pub mod vector;
+
 pub trait Example: Clone {
     fn dot(&self, rhs: &Self) -> f64;
 }

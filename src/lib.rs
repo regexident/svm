@@ -2,6 +2,8 @@
 #![cfg_attr(feature = "dev", feature(plugin))]
 #![cfg_attr(feature = "dev", plugin(clippy))]
 
+#![feature(zero_one)]
+
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
