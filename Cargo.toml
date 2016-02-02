@@ -1,4 +1,11 @@
 [package]
+authors = ["Vincent Esche <regexident@gmail.com>"]
 name = "suvema"
 version = "0.1.0"
-authors = ["Vincent Esche <regexident@gmail.com>"]
+
+[features]
+default = []
+dev = ["clippy"]
+
+[dependencies]
+clippy = { version = "^0.0.37", optional = true }
