@@ -1,6 +1,7 @@
 pub mod linear;
 pub mod polynomial;
 pub mod sigmoid;
+pub mod gaussian;
 
 use example::Example as ExampleTrait;
 
