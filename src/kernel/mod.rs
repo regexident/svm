@@ -1,4 +1,5 @@
 pub mod linear;
+pub mod polynomial;
 
 use example::Example as ExampleTrait;
 
