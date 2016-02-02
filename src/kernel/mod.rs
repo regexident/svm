@@ -1,3 +1,5 @@
+pub mod linear;
+
 use example::Example as ExampleTrait;
 
 pub trait Kernel: Clone {
