@@ -1,3 +1,9 @@
-pub trait Cache {
-    fn get_or_insert<F>(&mut self, key: (usize, usize), f: F) -> f64 where F: FnOnce() -> f64;
+use std::hash::Hash;
+
+pub mod hashmap;
+
+pub trait Cache<K, V>
+where K: Clone + Eq + Hash {
+    fn get_or_insert<F>(&mut self, key: K, f: F) -> &V
+    where F: FnOnce() -> V;
 }
