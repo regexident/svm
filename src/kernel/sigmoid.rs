@@ -8,7 +8,7 @@ pub struct Kernel {
 }
 
 impl Kernel {
-    pub fn new(gamma: f64, coeff: f64) -> Kernel {
+    pub fn new(gamma: f64, coeff: f64) -> Self {
         Kernel {
             gamma: gamma,
             coeff: coeff,

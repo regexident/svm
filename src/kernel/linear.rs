@@ -6,7 +6,7 @@ pub use example::Example as ExampleTrait;
 pub struct Kernel;
 
 impl Kernel {
-    pub fn new() -> Kernel {
+    pub fn new() -> Self {
         Kernel
     }
 }

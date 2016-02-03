@@ -7,7 +7,7 @@ pub struct Kernel {
 }
 
 impl Kernel {
-    pub fn new(gamma: f64) -> Kernel {
+    pub fn new(gamma: f64) -> Self {
         Kernel {
             gamma: gamma
         }
