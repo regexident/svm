@@ -7,5 +7,5 @@ pub trait Example: Clone {
 pub trait LinearExample: Example {
     type Weights;
     fn weights<I>(examples: I) where I: Iterator<Item=(f64, Self)>;
-    fn dot(&self, rhs: &Self::Weights) -> f64;
+    fn margin(&self, rhs: &Self::Weights) -> f64;
 }
