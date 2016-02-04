@@ -1,19 +1,10 @@
-pub mod linear;
 pub mod polynomial;
 pub mod sigmoid;
 pub mod gaussian;
 
-use example::Example as ExampleTrait;
+pub use example::nonlinear::Example as NonLinearExampleTrait;
 
-pub trait Kernel: Clone {
-    fn eval<E>(&self, lhs: &E, rhs: &E) -> f64
-    where E: ExampleTrait;
-}
-
-pub trait LinearKernel: Kernel {
-
-}
-
-pub trait NonLinearKernel: Kernel {
-
+pub trait Kernel<E>: Clone
+where E: NonLinearExampleTrait {
+    fn eval(&self, lhs: &E, rhs: &E) -> f64;
 }

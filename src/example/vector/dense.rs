@@ -1,35 +1,65 @@
-use std::fmt;
-use std::iter;
-use std::slice;
-use std::vec;
-use std::num::Zero;
-use std::ops::{Add, Mul};
+use std::{cmp, iter, slice, vec, fmt};
 
 pub use std::iter::IntoIterator;
 pub use std::iter::FromIterator;
 
 pub use example::Example as ExampleTrait;
+pub use example::linear::Example as LinearExampleTrait;
+pub use example::nonlinear::Example as NonLinearExampleTrait;
 
 #[derive(Clone, PartialEq)]
 pub struct Dense<T: Clone>(Vec<T>);
 
 impl<T> Dense<T>
 where T: Clone {
-    pub fn new(value: T, length: usize) -> Dense<T> where T: Clone {
+    pub fn new(value: T, length: usize) -> Dense<T>
+    where T: Clone {
         Dense(vec![value; length])
     }
 
-    fn zip<'a>(&'a self, rhs: &'a Self)
-    -> iter::Zip<slice::Iter<'a, T>, slice::Iter<'a, T>> {
+    fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    fn zip<'a, U>(&'a self, rhs: &'a Dense<U>)
+    -> iter::Zip<slice::Iter<'a, T>, slice::Iter<'a, U>>
+    where U: Clone {
         self.0.iter().zip(rhs.0.iter())
     }
 }
 
 impl<T> ExampleTrait for Dense<T>
-where T: Clone + Zero + Add<T, Output=T> + Mul<T, Output=T> + Into<f64> {
+where T: Clone {}
+
+impl<T> LinearExampleTrait for Dense<T>
+where T: Clone + Into<f64> {
+    type Weights = Dense<f64>;
+
+    fn weights<'a, I>(examples: I) -> Self::Weights
+    where Self: 'a, T: 'a, I: 'a + Iterator<Item=(f64, &'a Self)> {
+        let mut weights: Vec<f64> = vec![];
+        for (alpha, example) in examples {
+            let weights_len = cmp::max(weights.len(), example.len());
+            weights.resize(weights_len, 0.0);
+            for (index, value) in example.into_iter().enumerate() {
+                weights[index] += value.clone().into() * alpha;
+            }
+        }
+        Self::Weights::from_iter(weights)
+    }
+
+    fn margin(&self, rhs: &Self::Weights) -> f64 {
+        self.zip(rhs).fold(0.0f64, |sum, (lhs, rhs)| {
+            sum + (lhs.clone().into() * rhs.clone())
+        }).into()
+    }
+}
+
+impl<T> NonLinearExampleTrait for Dense<T>
+where T: Clone + Into<f64> {
     fn dot(&self, rhs: &Self) -> f64 {
-        self.zip(rhs).fold(T::zero(), |sum, (lhs, rhs)| {
-            sum + (lhs.clone() * rhs.clone())
+        self.zip(rhs).fold(0.0f64, |sum, (lhs, rhs)| {
+            sum + (lhs.clone().into() * rhs.clone().into())
         }).into()
     }
 }
@@ -92,7 +122,8 @@ impl<T> Iterator for DenseIntoIter<T> {
     }
 }
 
-pub struct DenseIter<'a, T>(slice::Iter<'a, T>) where T: 'a;
+pub struct DenseIter<'a, T>(slice::Iter<'a, T>)
+where T: 'a;
 
 impl<'a, T> Iterator for DenseIter<'a, T> {
     type Item = &'a T;
