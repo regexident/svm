@@ -1,31 +1,25 @@
-use std::marker::PhantomData;
-
 pub use kernel::Kernel as KernelTrait;
 pub use example::Example as ExampleTrait;
 pub use example::nonlinear::Example as NonLinearExampleTrait;
 
 #[derive(Clone, PartialEq)]
-pub struct Kernel<E>
-where E: ExampleTrait {
+pub struct Kernel {
     gamma: f64,
     degree: f64,
     coeff: f64,
-    phantom: PhantomData<E>,
 }
 
-impl<E> Kernel<E>
-where E: ExampleTrait {
+impl Kernel {
     pub fn new(gamma: f64, degree: f64, coeff: f64) -> Self {
         Kernel {
             gamma: gamma,
             degree: degree,
             coeff: coeff,
-            phantom: PhantomData,
         }
     }
 }
 
-impl<E> KernelTrait<E> for Kernel<E>
+impl<E> KernelTrait<E> for Kernel
 where E: NonLinearExampleTrait {
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (self.gamma * lhs.dot(rhs) + self.coeff).powf(self.degree)

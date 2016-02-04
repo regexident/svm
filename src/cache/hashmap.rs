@@ -17,8 +17,10 @@ where K: Clone + Eq + Hash {
     }
 }
 
-impl<K, V> CacheTrait<K, V> for Cache<K, V>
+impl<K, V> CacheTrait for Cache<K, V>
 where K: Clone + Eq + Hash {
+    type Key = K;
+    type Value = V;
     fn get_or_insert<F>(&mut self, key: K, f: F) -> &V
     where F: FnOnce() -> V {
         self.map.entry(key).or_insert_with(f)
