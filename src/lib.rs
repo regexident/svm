@@ -10,3 +10,5 @@ pub mod cache;
 pub mod kernel;
 pub mod label;
 pub mod example;
+pub mod problem;
+pub mod solution;
