@@ -1,11 +1,10 @@
 pub use label::Trait as LabelTrait;
-pub use example::linear::Trait as ExampleTrait;
+pub use example::linear::Trait as LinearExampleTrait;
 pub use problem::binary::Trait as ProblemTrait;
 
-pub trait Trait<'a>: ProblemTrait {
+pub trait Trait: ProblemTrait {
     type Label: LabelTrait;
-    type Example: 'a + ExampleTrait;
-    type Iter: Iterator<Item=&'a Self::Example>;
-    fn labels(&'a self) -> &'a(Self::Label, Self::Label);
-    fn examples(&'a self) -> (Self::Iter, Self::Iter);
+    type Example: LinearExampleTrait;
+    fn labels<'a>(&'a self) -> &'a(Self::Label, Self::Label);
+    fn examples<'a>(&'a self) -> (&'a[Self::Example], &'a[Self::Example]);
 }

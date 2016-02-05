@@ -14,37 +14,35 @@ where L: LabelTrait, E: ExampleTrait {
     examples: (Vec<E>, Vec<E>),
 }
 
-impl<'a, L, E> ProblemTrait for Problem<L, E>
-where L: LabelTrait, E: 'a + ExampleTrait {
+impl<L, E> ProblemTrait for Problem<L, E>
+where L: LabelTrait, E: ExampleTrait {
 
 }
 
-impl<'a, L, E> LinearProblemTrait<'a> for Problem<L, E>
-where L: LabelTrait, E: 'a + LinearExampleTrait {
+impl<L, E> LinearProblemTrait for Problem<L, E>
+where L: LabelTrait, E: LinearExampleTrait {
     type Label = L;
     type Example = E;
-    type Iter = slice::Iter<'a, E>;
 
-    fn labels(&'a self) -> &'a(L, L) {
+    fn labels<'a>(&'a self) -> &'a(L, L) {
         &self.labels
     }
 
-    fn examples(&'a self) -> (Self::Iter, Self::Iter) {
-        (self.examples.0.iter(), self.examples.1.iter())
+    fn examples<'a>(&'a self) -> (&'a[Self::Example], &'a[Self::Example]) {
+        (&self.examples.0[..], &self.examples.1[..])
     }
 }
 
-impl<'a, L, E> NonLinearProblemTrait<'a> for Problem<L, E>
-where L: LabelTrait, E: 'a + NonLinearExampleTrait {
+impl<L, E> NonLinearProblemTrait for Problem<L, E>
+where L: LabelTrait, E: NonLinearExampleTrait {
     type Label = L;
     type Example = E;
-    type Iter = slice::Iter<'a, E>;
 
-    fn labels(&'a self) -> &'a(L, L) {
+    fn labels<'a>(&'a self) -> &'a(L, L) {
         &self.labels
     }
 
-    fn examples(&'a self) -> (Self::Iter, Self::Iter) {
-        (self.examples.0.iter(), self.examples.1.iter())
+    fn examples<'a>(&'a self) -> (&'a[Self::Example], &'a[Self::Example]) {
+        (&self.examples.0[..], &self.examples.1[..])
     }
 }
