@@ -43,6 +43,9 @@ where T: Clone + Into<f64> {
             let mut low_bound: usize = 0;
             for &(ref index, ref value) in example.into_iter() {
                 let alpha_value = value.clone().into() * alpha;
+                if alpha_value == 0.0 {
+                    continue;
+                }
                 match weights[low_bound.clone()..].binary_search_by(|&(ref i, _)| {
                     i.cmp(index)
                 }) {
