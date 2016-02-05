@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::hash::Hash;
 
-pub use cache::Cache as CacheTrait;
+pub use cache::Trait as CacheTrait;
 
 pub struct Cache<K, V>
 where K: Clone + Eq + Hash {

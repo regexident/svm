@@ -1,6 +1,6 @@
-use example::Example as ExampleTrait;
+use example::Trait as ExampleTrait;
 
-pub trait Example: ExampleTrait {
+pub trait Trait: ExampleTrait {
     type Weights;
     fn weights<'a, I>(examples: I) -> Self::Weights
     where Self: 'a, I: 'a + Iterator<Item=(f64, &'a Self)>;

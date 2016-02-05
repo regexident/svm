@@ -1,7 +1,10 @@
 pub use std::ops::Not;
 
-pub use label::Label as LabelTrait;
-pub use label::MultiLabel as MultiLabelTrait;
+pub use label::Trait as LabelTrait;
+
+pub trait Trait: LabelTrait {
+
+}
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
@@ -21,7 +24,7 @@ where T: Clone + Eq {
     }
 }
 
-impl<T> MultiLabelTrait for Label<T>
+impl<T> Trait for Label<T>
 where T: Clone + Eq {}
 
 impl<T> Not for Label<T>

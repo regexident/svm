@@ -5,9 +5,9 @@ use std::iter::Peekable;
 pub use std::iter::IntoIterator;
 pub use std::iter::FromIterator;
 
-pub use example::Example as ExampleTrait;
-pub use example::linear::Example as LinearExampleTrait;
-pub use example::nonlinear::Example as NonLinearExampleTrait;
+pub use example::Trait as ExampleTrait;
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::nonlinear::Trait as NonLinearExampleTrait;
 
 #[derive(Clone, PartialEq)]
 pub struct Sparse<T: Clone>(Vec<(usize, T)>);

@@ -1,6 +1,6 @@
 pub use std::ops::Not;
 
-pub use label::Label as LabelTrait;
+pub use label::Trait as LabelTrait;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Error {

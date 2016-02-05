@@ -1,7 +1,14 @@
 pub use std::ops::Not;
 
-pub use label::Label as LabelTrait;
-pub use label::HierarchicalLabel as HierarchicalLabelTrait;
+pub use label::Trait as LabelTrait;
+
+pub trait Trait: LabelTrait {
+    fn is_parent_of(&self, rhs: &Self) -> bool;
+    fn is_child_of(&self, rhs: &Self) -> bool;
+
+    fn parent(&self) -> Option<Self>;
+    fn common_parent(&self, rhs: &Self) -> Option<Self>;
+}
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
@@ -75,7 +82,7 @@ where T: Clone + Eq {
     }
 }
 
-impl<T> HierarchicalLabelTrait for Label<T>
+impl<T> Trait for Label<T>
 where T: Clone + Eq {
     fn parent(&self) -> Option<Self> {
         match *self {

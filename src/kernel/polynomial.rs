@@ -1,6 +1,6 @@
-pub use kernel::Kernel as KernelTrait;
-pub use example::Example as ExampleTrait;
-pub use example::nonlinear::Example as NonLinearExampleTrait;
+pub use kernel::Trait as KernelTrait;
+pub use example::Trait as ExampleTrait;
+pub use example::nonlinear::Trait as NonLinearExampleTrait;
 
 #[derive(Clone, PartialEq)]
 pub struct Kernel {

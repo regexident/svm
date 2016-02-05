@@ -1,8 +1,8 @@
-pub use label::Label as LabelTrait;
-pub use example::nonlinear::Example as ExampleTrait;
-pub use problem::binary::Problem as ProblemTrait;
+pub use label::Trait as LabelTrait;
+pub use example::nonlinear::Trait as ExampleTrait;
+pub use problem::binary::Trait as ProblemTrait;
 
-pub trait Problem<'a>: ProblemTrait {
+pub trait Trait<'a>: ProblemTrait {
     type Label: LabelTrait;
     type Example: 'a + ExampleTrait;
     type Iter: Iterator<Item=&'a Self::Example>;
