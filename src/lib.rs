@@ -1,10 +1,14 @@
-#![cfg_attr(feature = "dev", allow(unstable_features))]
-#![cfg_attr(feature = "dev", feature(plugin))]
-#![cfg_attr(feature = "dev", plugin(clippy))]
+#![cfg_attr(feature = "lint", allow(unstable_features))]
+#![cfg_attr(feature = "lint", feature(plugin))]
+#![cfg_attr(feature = "lint", plugin(clippy))]
+
+#![feature(zero_one)]
 
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
+
+extern crate ordered_iter;
 
 pub mod cache;
 pub mod kernel;

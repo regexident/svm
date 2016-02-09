@@ -4,14 +4,16 @@ name = "suvema"
 version = "0.1.0"
 
 [dependencies]
-
-[dev-dependencies]
-expectest = "0.4.1"
+ordered_iter = "0.1.0"
+rand = "0.3.13"
 
 [dependencies.clippy]
 optional = true
 version = "^0.0.37"
 
+[dev-dependencies]
+expectest = "0.4.1"
+
 [features]
 default = []
-dev = ["clippy"]
+lint = ["clippy"]
