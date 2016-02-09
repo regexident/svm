@@ -6,8 +6,6 @@ pub use problem::binary::Trait as ProblemTrait;
 pub use problem::binary::linear::Trait as LinearProblemTrait;
 pub use problem::binary::nonlinear::Trait as NonLinearProblemTrait;
 
-use std::slice;
-
 pub struct Problem<L, E>
 where L: LabelTrait, E: ExampleTrait {
     labels: (L, L),

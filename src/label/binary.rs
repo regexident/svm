@@ -33,7 +33,6 @@ impl Not for Label {
 mod test {
     use expectest::prelude::*;
 
-    use std::f64;
     use super::*;
 
     #[test]
