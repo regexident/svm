@@ -4,11 +4,12 @@ use std::fmt;
 pub use std::ops::{Add, Sub, Mul, Div};
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
 
-pub use super::Dot;
-pub use super::AddScaled;
-pub use super::Trait as VectorTrait;
+pub use example::vector::nonlinear::Dot;
+pub use example::vector::linear::AddScaled;
+pub use example::Trait as ExampleTrait;
+pub use example::vector::Trait as VectorExampleTrait;
 
-pub use self::item::Item;
+pub use example::vector::dense::item::Item;
 
 macro_rules! dense_vec {
     ($elem:expr; $n:expr) => {
@@ -40,21 +41,30 @@ impl<T> Vector<T> {
     }
 }
 
-impl<T> VectorTrait for Vector<T> {
-    type Values = Enumerate<IntoIter<T>>;
-    fn values(self) -> Self::Values {
-        self.into_iter().enumerate()
-    }
+impl<T> ExampleTrait for Vector<T>
+where T: Clone {}
+
+impl<T> VectorExampleTrait for Vector<T>
+where T: Clone {
+    // type Values = Enumerate<IntoIter<T>>;
+    // fn values(self) -> Self::Values {
+    //     self.into_iter().enumerate()
+    // }
 }
 
-impl<'a, T> VectorTrait for &'a Vector<T> {
-    type Values = Enumerate<Iter<'a, T>>;
-    fn values(self) -> Self::Values {
-        self.into_iter().enumerate()
-    }
+impl<'a, T> ExampleTrait for &'a Vector<T>
+where T: Clone {}
+
+impl<'a, T> VectorExampleTrait for &'a Vector<T>
+where T: Clone {
+    // type Values = Enumerate<Iter<'a, T>>;
+    // fn values(self) -> Self::Values {
+    //     self.into_iter().enumerate()
+    // }
 }
 
-impl<T> FromIterator<T> for Vector<T> {
+impl<T> FromIterator<T> for Vector<T>
+where T: Clone {
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let items = iter.into_iter().map(Item);
         Vector::new(items.collect())

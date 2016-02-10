@@ -6,11 +6,12 @@ use std::num::Zero;
 pub use std::ops::{Add, Sub, Mul, Div};
 pub use std::iter::{IntoIterator, FromIterator};
 
-pub use super::Dot;
-pub use super::AddScaled;
-pub use super::Trait as VectorTrait;
+pub use example::vector::nonlinear::Dot;
+pub use example::vector::linear::AddScaled;
+pub use example::Trait as ExampleTrait;
+pub use example::vector::Trait as VectorExampleTrait;
 
-pub use self::item::Item;
+pub use example::vector::sparse::item::Item;
 pub use ordered_iter::OrderedMapIterator;
 
 macro_rules! sparse_vec {
@@ -40,18 +41,26 @@ impl<T> Vector<T> {
     }
 }
 
-impl<T> VectorTrait for Vector<T> {
-    type Values = IntoIter<T>;
-    fn values(self) -> Self::Values {
-        self.into_iter()
-    }
+impl<T> ExampleTrait for Vector<T>
+where T: Clone {}
+
+impl<T> VectorExampleTrait for Vector<T>
+where T: Clone {
+    // type Values = IntoIter<T>;
+    // fn values(self) -> Self::Values {
+    //     self.into_iter()
+    // }
 }
 
-impl<'a, T> VectorTrait for &'a Vector<T> {
-    type Values = Iter<'a, T>;
-    fn values(self) -> Self::Values {
-        self.into_iter()
-    }
+impl<'a, T> ExampleTrait for &'a Vector<T>
+where T: Clone {}
+
+impl<'a, T> VectorExampleTrait for &'a Vector<T>
+where T: Clone {
+    // type Values = Iter<'a, T>;
+    // fn values(self) -> Self::Values {
+    //     self.into_iter()
+    // }
 }
 
 impl<T> FromIterator<(usize, T)> for Vector<T> {

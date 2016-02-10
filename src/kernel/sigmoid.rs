@@ -1,6 +1,5 @@
 pub use kernel::Trait as KernelTrait;
-pub use example::Trait as ExampleTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
+pub use example::vector::nonlinear::Trait as NonLinearVectorExampleTrait;
 
 #[derive(Clone, PartialEq)]
 pub struct Kernel {
@@ -18,7 +17,7 @@ impl Kernel {
 }
 
 impl<E> KernelTrait<E> for Kernel
-where E: NonLinearExampleTrait {
+where E: NonLinearVectorExampleTrait {
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (self.gamma * lhs.dot(rhs) + self.coeff).tanh()
     }
@@ -28,6 +27,9 @@ where E: NonLinearExampleTrait {
 mod test {
     use expectest::prelude::*;
 
+    pub use example::Trait as ExampleTrait;
+    pub use example::vector::Trait as VectorExampleTrait;
+
     use super::*;
 
     #[derive(Clone)]
@@ -35,7 +37,9 @@ mod test {
 
     impl ExampleTrait for TestExample {}
 
-    impl NonLinearExampleTrait for TestExample {
+    impl VectorExampleTrait for TestExample {}
+
+    impl NonLinearVectorExampleTrait for TestExample {
         fn dot(&self, _: &Self) -> f64 {
             0.5
         }

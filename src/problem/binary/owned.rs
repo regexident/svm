@@ -1,7 +1,7 @@
 pub use label::Trait as LabelTrait;
 pub use example::Trait as ExampleTrait;
-pub use example::linear::Trait as LinearExampleTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
+pub use example::vector::linear::Trait as LinearExampleTrait;
+pub use example::vector::nonlinear::Trait as NonLinearExampleTrait;
 pub use problem::binary::Trait as ProblemTrait;
 pub use problem::binary::linear::Trait as LinearProblemTrait;
 pub use problem::binary::nonlinear::Trait as NonLinearProblemTrait;
