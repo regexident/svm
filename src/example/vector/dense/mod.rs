@@ -41,30 +41,30 @@ impl<T> Vector<T> {
     }
 }
 
-impl<T> ExampleTrait for Vector<T>
-where T: Clone {}
+impl<T> ExampleTrait for Vector<T> where T: Clone
+{}
 
-impl<T> VectorExampleTrait for Vector<T>
-where T: Clone {
+impl<T> VectorExampleTrait for Vector<T> where T: Clone
+{
     // type Values = Enumerate<IntoIter<T>>;
     // fn values(self) -> Self::Values {
     //     self.into_iter().enumerate()
     // }
 }
 
-impl<'a, T> ExampleTrait for &'a Vector<T>
-where T: Clone {}
+impl<'a, T> ExampleTrait for &'a Vector<T> where T: Clone
+{}
 
-impl<'a, T> VectorExampleTrait for &'a Vector<T>
-where T: Clone {
+impl<'a, T> VectorExampleTrait for &'a Vector<T> where T: Clone
+{
     // type Values = Enumerate<Iter<'a, T>>;
     // fn values(self) -> Self::Values {
     //     self.into_iter().enumerate()
     // }
 }
 
-impl<T> FromIterator<T> for Vector<T>
-where T: Clone {
+impl<T> FromIterator<T> for Vector<T> where T: Clone
+{
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let items = iter.into_iter().map(Item);
         Vector::new(items.collect())

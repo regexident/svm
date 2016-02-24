@@ -16,3 +16,4 @@ pub mod label;
 pub mod example;
 pub mod problem;
 pub mod solution;
+pub mod solver;

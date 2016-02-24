@@ -5,12 +5,13 @@ pub use label::Trait as LabelTrait;
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Error {
     UnexpectedNanValue,
-    UnexpectedZeroValue
+    UnexpectedZeroValue,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label {
-    First, Second
+    First,
+    Second,
 }
 
 impl LabelTrait for Label {

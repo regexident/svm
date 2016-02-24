@@ -6,6 +6,6 @@ pub mod sparse;
 use example::Trait as ExampleTrait;
 
 pub trait Trait: ExampleTrait {
-    // type Values;
-    // fn values(self) -> Self::Values;
+// type Values;
+// fn values(self) -> Self::Values;
 }

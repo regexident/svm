@@ -13,11 +13,11 @@ pub trait Trait: LabelTrait {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
     Inclusive(Vec<T>),
-    Exclusive(Vec<T>)
+    Exclusive(Vec<T>),
 }
 
-impl<T> Label<T>
-where T: Clone + Eq {
+impl<T> Label<T> where T: Clone + Eq
+{
     pub fn path(&self) -> &Vec<T> {
         match *self {
             Label::Inclusive(ref path) => path,
@@ -49,9 +49,11 @@ where T: Clone + Eq {
             _ => None,
         };
         if let Some((inclusive, l, r)) = some {
-            let common_path: Vec<_> = l.iter().zip(r.iter())
+            let common_path: Vec<_> = l.iter()
+                                       .zip(r.iter())
                                        .take_while(|&(ref l, ref r)| l == r)
-                                       .map(|(v, _)| v.clone()).collect();
+                                       .map(|(v, _)| v.clone())
+                                       .collect();
             if inclusive {
                 Some(Label::Inclusive(common_path))
             } else {
@@ -63,8 +65,8 @@ where T: Clone + Eq {
     }
 }
 
-impl<T> LabelTrait for Label<T>
-where T: Clone + Eq {
+impl<T> LabelTrait for Label<T> where T: Clone + Eq
+{
     fn is_member_of(&self, rhs: &Self) -> bool {
         if self.len() < rhs.len() {
             return false;
@@ -75,27 +77,23 @@ where T: Clone + Eq {
             (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) => (true, false, l, r),
             (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => (false, true, l, r),
         };
-        let equal_path = l_path.iter().zip(r_path.iter()).fold(true, |flag, (l, r)| {
-            flag & (l == r)
-        });
+        let equal_path = l_path.iter()
+                               .zip(r_path.iter())
+                               .fold(true, |flag, (l, r)| flag & (l == r));
         (l_inclusive != r_inclusive) ^ equal_path
     }
 }
 
-impl<T> Trait for Label<T>
-where T: Clone + Eq {
+impl<T> Trait for Label<T> where T: Clone + Eq
+{
     fn parent(&self) -> Option<Self> {
         match *self {
             Label::Inclusive(ref path) => {
-                path[..].split_last().map(|(_, path)| {
-                    Label::Inclusive(path.to_owned())
-                })
-            },
+                path[..].split_last().map(|(_, path)| Label::Inclusive(path.to_owned()))
+            }
             Label::Exclusive(ref path) => {
-                path[..].split_last().map(|(_, path)| {
-                    Label::Exclusive(path.to_owned())
-                })
-            },
+                path[..].split_last().map(|(_, path)| Label::Exclusive(path.to_owned()))
+            }
         }
     }
 
@@ -120,8 +118,8 @@ where T: Clone + Eq {
     }
 }
 
-impl<T> Not for Label<T>
-where T: Clone + Eq {
+impl<T> Not for Label<T> where T: Clone + Eq
+{
     type Output = Label<T>;
     fn not(self) -> Label<T> {
         match self {
@@ -170,8 +168,10 @@ mod test {
 
     #[test]
     fn debug() {
-        expect!(format!("{:?}", Label::Inclusive(vec![1, 2, 3]))).to(be_equal_to("Inclusive([1, 2, 3])"));
-        expect!(format!("{:?}", Label::Exclusive(vec![1, 2, 3]))).to(be_equal_to("Exclusive([1, 2, 3])"));
+        expect!(format!("{:?}", Label::Inclusive(vec![1, 2, 3])))
+            .to(be_equal_to("Inclusive([1, 2, 3])"));
+        expect!(format!("{:?}", Label::Exclusive(vec![1, 2, 3])))
+            .to(be_equal_to("Exclusive([1, 2, 3])"));
     }
 
     #[test]

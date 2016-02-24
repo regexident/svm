@@ -18,8 +18,8 @@ impl Kernel {
     }
 }
 
-impl<E> KernelTrait<E> for Kernel
-where E: NonLinearVectorExampleTrait {
+impl<E> KernelTrait<E> for Kernel where E: NonLinearVectorExampleTrait
+{
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (self.gamma * lhs.dot(rhs) + self.coeff).powf(self.degree)
     }

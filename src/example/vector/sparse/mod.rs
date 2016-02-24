@@ -41,22 +41,22 @@ impl<T> Vector<T> {
     }
 }
 
-impl<T> ExampleTrait for Vector<T>
-where T: Clone {}
+impl<T> ExampleTrait for Vector<T> where T: Clone
+{}
 
-impl<T> VectorExampleTrait for Vector<T>
-where T: Clone {
+impl<T> VectorExampleTrait for Vector<T> where T: Clone
+{
     // type Values = IntoIter<T>;
     // fn values(self) -> Self::Values {
     //     self.into_iter()
     // }
 }
 
-impl<'a, T> ExampleTrait for &'a Vector<T>
-where T: Clone {}
+impl<'a, T> ExampleTrait for &'a Vector<T> where T: Clone
+{}
 
-impl<'a, T> VectorExampleTrait for &'a Vector<T>
-where T: Clone {
+impl<'a, T> VectorExampleTrait for &'a Vector<T> where T: Clone
+{
     // type Values = Iter<'a, T>;
     // fn values(self) -> Self::Values {
     //     self.into_iter()

@@ -8,14 +8,12 @@ pub struct Kernel {
 
 impl Kernel {
     pub fn new(gamma: f64) -> Self {
-        Kernel {
-            gamma: gamma,
-        }
+        Kernel { gamma: gamma }
     }
 }
 
-impl<E> KernelTrait<E> for Kernel
-where E: NonLinearVectorExampleTrait {
+impl<E> KernelTrait<E> for Kernel where E: NonLinearVectorExampleTrait
+{
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         ((0.0 - self.gamma) * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
     }
@@ -27,7 +25,7 @@ mod test {
 
     pub use example::Trait as ExampleTrait;
     pub use example::vector::Trait as VectorExampleTrait;
-    
+
     use super::*;
 
     #[derive(Clone)]

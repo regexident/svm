@@ -20,9 +20,7 @@ pub mod weights {
     pub trait Trait<E>: super::AddScaled<E, f64>
     where E: super::Trait {
         fn new(dimensionality: usize) -> Self;
-        fn update(&mut self, factor: f64, example: &E)
-        where E: super::Trait;
-        fn margin(&self, rhs: &E) -> f64
-        where E: super::Trait;
+        fn update(&mut self, factor: f64, example: &E) where E: super::Trait;
+        fn margin(&self, rhs: &E) -> f64 where E: super::Trait;
     }
 }
