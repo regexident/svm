@@ -14,6 +14,17 @@ pub struct Problem<L, E>
     examples: (Vec<E>, Vec<E>),
 }
 
+impl<L, E> Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait + Sized {
+    pub fn new(labels: (L, L), examples: (Vec<E>, Vec<E>)) -> Self {
+        Problem {
+            labels: labels,
+            examples: examples,
+        }
+    }
+}
+
 impl<L, E> ProblemTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
