@@ -17,20 +17,20 @@ pub use ordered_iter::OrderedMapIterator;
 #[macro_export]
 macro_rules! sparse_vec {
     ($(($i:expr, $v:expr)),*) => {
-        Vector::from_iter(vec![$(($i, $v)),*])
+        Example::from_iter(vec![$(($i, $v)),*])
     };
     ($(($i:expr, $v:expr),)*) => {
-        Vector::from_iter(vec![$(($i, $v),),*])
+        Example::from_iter(vec![$(($i, $v),),*])
     };
 }
 
 /// A sparse vector representation with efficient iteration.
 #[derive(Clone, PartialEq)]
-pub struct Vector<T>(Vec<Item<T>>);
+pub struct Example<T>(Vec<Item<T>>);
 
-impl<T> Vector<T> {
-    pub fn new(items: Vec<Item<T>>) -> Vector<T> {
-        Vector(items)
+impl<T> Example<T> {
+    pub fn new(items: Vec<Item<T>>) -> Example<T> {
+        Example(items)
     }
 
     pub fn len(&self) -> usize {
@@ -42,36 +42,26 @@ impl<T> Vector<T> {
     }
 }
 
-impl<T> ExampleTrait for Vector<T> where T: Clone
+impl<T> ExampleTrait for Example<T> where T: Clone
 {}
 
-impl<T> VectorExampleTrait for Vector<T> where T: Clone
-{
-    // type Values = IntoIter<T>;
-    // fn values(self) -> Self::Values {
-    //     self.into_iter()
-    // }
-}
-
-impl<'a, T> ExampleTrait for &'a Vector<T> where T: Clone
+impl<T> VectorExampleTrait for Example<T> where T: Clone
 {}
 
-impl<'a, T> VectorExampleTrait for &'a Vector<T> where T: Clone
-{
-    // type Values = Iter<'a, T>;
-    // fn values(self) -> Self::Values {
-    //     self.into_iter()
-    // }
-}
+impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone
+{}
 
-impl<T> FromIterator<(usize, T)> for Vector<T> {
+impl<'a, T> VectorExampleTrait for &'a Example<T> where T: Clone
+{}
+
+impl<T> FromIterator<(usize, T)> for Example<T> {
     fn from_iter<I: IntoIterator<Item = (usize, T)>>(iter: I) -> Self {
         let items = iter.into_iter().map(Item);
-        Vector::new(items.collect())
+        Example::new(items.collect())
     }
 }
 
-impl<T> IntoIterator for Vector<T> {
+impl<T> IntoIterator for Example<T> {
     type Item = (usize, T);
     type IntoIter = IntoIter<T>;
     fn into_iter(self) -> Self::IntoIter {
@@ -79,7 +69,7 @@ impl<T> IntoIterator for Vector<T> {
     }
 }
 
-impl<'a, T> IntoIterator for &'a Vector<T> {
+impl<'a, T> IntoIterator for &'a Example<T> {
     type Item = (usize, &'a T);
     type IntoIter = Iter<'a, T>;
     fn into_iter(self) -> Self::IntoIter {
@@ -87,7 +77,7 @@ impl<'a, T> IntoIterator for &'a Vector<T> {
     }
 }
 
-impl<T, U, I> Dot<I> for Vector<T>
+impl<T, U, I> Dot<I> for Example<T>
     where T: Into<f64>,
           U: Into<f64>,
           I: OrderedMapIterator<Key = usize, Val = U>
@@ -102,7 +92,7 @@ impl<T, U, I> Dot<I> for Vector<T>
     }
 }
 
-impl<'a, 'b, T, U, I> Dot<I> for &'a Vector<T>
+impl<'a, 'b, T, U, I> Dot<I> for &'a Example<T>
     where T: Clone + Into<f64>,
           U: 'b + Clone + Into<f64>,
           I: 'b + OrderedMapIterator<Key = usize, Val = &'b U>
@@ -117,15 +107,15 @@ impl<'a, 'b, T, U, I> Dot<I> for &'a Vector<T>
     }
 }
 
-impl<T, U> AddScaled<Vector<U>, f64> for Vector<T>
+impl<T, U> AddScaled<Example<U>, f64> for Example<T>
     where T: Clone + Zero + PartialEq + Add<T, Output = T> + From<f64>,
           U: Clone + Into<f64>
 {
-    type Output = Vector<T>;
-    fn add_scaled(self, rhs: Vector<U>, scale: f64) -> Self::Output {
+    type Output = Example<T>;
+    fn add_scaled(self, rhs: Example<U>, scale: f64) -> Self::Output {
         let zero = T::zero();
         let outer_join = self.into_iter().outer_join(rhs.into_iter());
-        Vector::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
+        Example::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
             let value = match (lhs, rhs) {
                 (Some(l), Some(r)) => l + (r.into() * scale).into(),
                 (Some(l), None) => l,
@@ -141,25 +131,25 @@ impl<T, U> AddScaled<Vector<U>, f64> for Vector<T>
     }
 }
 
-impl<'a, T, U> AddScaled<Vector<U>, f64> for &'a Vector<T>
+impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Add<T, Output = T> + From<f64>,
           U: Clone + Into<f64>
 {
-    type Output = Vector<T>;
-    fn add_scaled(self, rhs: Vector<U>, scale: f64) -> Self::Output {
+    type Output = Example<T>;
+    fn add_scaled(self, rhs: Example<U>, scale: f64) -> Self::Output {
         self.clone().add_scaled(rhs, scale)
     }
 }
 
-impl<T, U> Add<Vector<U>> for Vector<T>
+impl<T, U> Add<Example<U>> for Example<T>
     where T: Clone + Zero + PartialEq + Add<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
-    fn add(self, rhs: Vector<U>) -> Self::Output {
+    type Output = Example<T>;
+    fn add(self, rhs: Example<U>) -> Self::Output {
         let zero = T::zero();
         let outer_join = self.into_iter().outer_join(rhs.into_iter());
-        Vector::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
+        Example::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
             let value = match (lhs, rhs) {
                 (Some(l), Some(r)) => l + r.into(),
                 (Some(l), None) => l,
@@ -175,25 +165,25 @@ impl<T, U> Add<Vector<U>> for Vector<T>
     }
 }
 
-impl<'a, T, U> Add<Vector<U>> for &'a Vector<T>
+impl<'a, T, U> Add<Example<U>> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Add<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
-    fn add(self, rhs: Vector<U>) -> Self::Output {
+    type Output = Example<T>;
+    fn add(self, rhs: Example<U>) -> Self::Output {
         self.clone() + rhs
     }
 }
 
-impl<T, U> Sub<Vector<U>> for Vector<T>
+impl<T, U> Sub<Example<U>> for Example<T>
     where T: Clone + Zero + PartialEq + Sub<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
-    fn sub(self, rhs: Vector<U>) -> Self::Output {
+    type Output = Example<T>;
+    fn sub(self, rhs: Example<U>) -> Self::Output {
         let zero = T::zero();
         let outer_join = self.into_iter().outer_join(rhs.into_iter());
-        Vector::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
+        Example::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
             let value = match (lhs, rhs) {
                 (Some(l), Some(r)) => l - r.into(),
                 (Some(l), None) => l,
@@ -209,25 +199,25 @@ impl<T, U> Sub<Vector<U>> for Vector<T>
     }
 }
 
-impl<'a, T, U> Sub<Vector<U>> for &'a Vector<T>
+impl<'a, T, U> Sub<Example<U>> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Sub<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
-    fn sub(self, rhs: Vector<U>) -> Self::Output {
+    type Output = Example<T>;
+    fn sub(self, rhs: Example<U>) -> Self::Output {
         self.clone() - rhs
     }
 }
 
-impl<T, U> Mul<U> for Vector<T>
+impl<T, U> Mul<U> for Example<T>
     where T: Clone + Zero + PartialEq + Mul<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
+    type Output = Example<T>;
     fn mul(self, rhs: U) -> Self::Output {
         let zero = T::zero();
         let rhs_as_t = rhs.into();
-        Vector::from_iter(self.into_iter().filter_map(|(index, value)| {
+        Example::from_iter(self.into_iter().filter_map(|(index, value)| {
             let new_value = value * rhs_as_t.clone();
             if new_value != zero {
                 Some((index, new_value))
@@ -238,25 +228,25 @@ impl<T, U> Mul<U> for Vector<T>
     }
 }
 
-impl<'a, T, U> Mul<U> for &'a Vector<T>
+impl<'a, T, U> Mul<U> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Mul<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
+    type Output = Example<T>;
     fn mul(self, rhs: U) -> Self::Output {
         self.clone() * rhs
     }
 }
 
-impl<T, U> Div<U> for Vector<T>
+impl<T, U> Div<U> for Example<T>
     where T: Clone + Zero + PartialEq + Div<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
+    type Output = Example<T>;
     fn div(self, rhs: U) -> Self::Output {
         let zero = T::zero();
         let rhs_as_t = rhs.into();
-        Vector::from_iter(self.into_iter().filter_map(|(index, value)| {
+        Example::from_iter(self.into_iter().filter_map(|(index, value)| {
             let new_value = value / rhs_as_t.clone();
             if new_value != zero {
                 Some((index, new_value))
@@ -267,24 +257,24 @@ impl<T, U> Div<U> for Vector<T>
     }
 }
 
-impl<'a, T, U> Div<U> for &'a Vector<T>
+impl<'a, T, U> Div<U> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Div<T, Output = T>,
           U: Clone + Into<T>
 {
-    type Output = Vector<T>;
+    type Output = Example<T>;
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
     }
 }
 
-impl<T> fmt::Debug for Vector<T> where T: Clone + fmt::Display
+impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Display
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Vector{}", self)
+        write!(f, "Example{}", self)
     }
 }
 
-impl<T> fmt::Display for Vector<T> where T: Clone + fmt::Display
+impl<T> fmt::Display for Example<T> where T: Clone + fmt::Display
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut first = true;
@@ -352,7 +342,7 @@ mod test {
     #[test]
     fn new() {
         let items: Vec<_> = itemize!(vec![(0, 5.0)]);
-        let subject = Vector::new(items.clone());
+        let subject = Example::new(items.clone());
         expect!(subject.0).to(be_equal_to(items));
     }
 
@@ -360,14 +350,14 @@ mod test {
     fn from_iter() {
         let values = vec![(0, 0.1), (1, 0.2), (2, 0.3), (4, 0.4), (5, 0.5)];
         let items: Vec<_> = itemize!(values.clone());
-        let subject = Vector::from_iter(values.clone());
+        let subject = Example::from_iter(values.clone());
         expect!(subject.0).to(be_equal_to(items));
     }
 
     #[test]
     fn into_iter() {
         let values = vec![(0, 0.1), (1, 0.2), (2, 0.3), (4, 0.4), (5, 0.5)];
-        let subject = Vector::from_iter(values.clone());
+        let subject = Example::from_iter(values.clone());
         let output: Vec<_> = subject.into_iter().collect();
         expect!(output).to(be_equal_to(values));
     }
@@ -483,6 +473,6 @@ mod test {
     #[test]
     fn debug() {
         let v = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0)];
-        expect!(format!("{:?}", v)).to(be_equal_to("Vector[(0, 0.2), (1, 0.5), (2, 1), (4, 2)]"));
+        expect!(format!("{:?}", v)).to(be_equal_to("Example[(0, 0.2), (1, 0.5), (2, 1), (4, 2)]"));
     }
 }
