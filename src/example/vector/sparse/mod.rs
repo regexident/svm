@@ -14,6 +14,7 @@ pub use example::vector::Trait as VectorExampleTrait;
 pub use example::vector::sparse::item::Item;
 pub use ordered_iter::OrderedMapIterator;
 
+#[macro_export]
 macro_rules! sparse_vec {
     ($(($i:expr, $v:expr)),*) => {
         Vector::from_iter(vec![$(($i, $v)),*])

@@ -11,6 +11,7 @@ pub use example::vector::Trait as VectorExampleTrait;
 
 pub use example::vector::dense::item::Item;
 
+#[macro_export]
 macro_rules! dense_vec {
     ($elem:expr; $n:expr) => {
         Vector::from_iter(vec![$elem; $n])

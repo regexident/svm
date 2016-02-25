@@ -13,7 +13,10 @@ extern crate ordered_iter;
 pub mod cache;
 pub mod kernel;
 pub mod label;
+
+#[macro_use]
 pub mod example;
+
 pub mod problem;
 pub mod solution;
 pub mod solver;
