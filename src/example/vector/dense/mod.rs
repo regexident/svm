@@ -89,31 +89,17 @@ impl<'a, T> IntoIterator for &'a Example<T> {
     }
 }
 
-impl<T, U, I> Dot<I> for Example<T>
-    where T: Into<f64>,
-          U: Into<f64>,
-          I: IntoIterator<Item = U>
-{
-    type Output = f64;
-    fn dot(self, rhs: I) -> Self::Output {
-        self.into_iter()
-            .zip(rhs)
-            .fold(0.0f64, |sum, (lhs, rhs)| sum + (lhs.into() * rhs.into()))
-            .into()
-    }
-}
-
-impl<'a, T, U, I> Dot<I> for &'a Example<T>
+impl<T, U> Dot<Example<U>> for Example<T>
     where T: Clone + Into<f64>,
-          U: Clone + Into<f64>,
-          I: IntoIterator<Item = U>
+          U: Clone + Into<f64>
 {
     type Output = f64;
-    fn dot(self, rhs: I) -> Self::Output {
+    fn dot(&self, rhs: &Example<U>) -> Self::Output {
         self.into_iter()
             .zip(rhs)
-            .fold(0.0f64,
-                  |sum, (lhs, rhs)| sum + (lhs.clone().into() * rhs.clone().into()))
+            .fold(0.0f64, |sum, (lhs, rhs)| {
+                sum + (lhs.clone().into() * rhs.clone().into())
+            })
             .into()
     }
 }
@@ -293,7 +279,7 @@ where T: Clone + Add<T, Output = T> + Into<f64> {
     }
 
     fn margin(&self, rhs: &Example<T>) -> f64 {
-        self.dot(rhs.clone())
+        self.dot(rhs)
     }
 }
 
@@ -344,16 +330,8 @@ mod test {
     #[test]
     fn dot() {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 4.0];
-        let other = vec![0.1, 0.2, 0.3, 0.4, 0.0];
-        let dot = subject.dot(other);
-        expect!(dot).to(be_close_to(1.2));
-    }
-
-    #[test]
-    fn dot_from_ref() {
-        let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 4.0];
-        let other = vec![0.1, 0.2, 0.3, 0.4, 0.0];
-        let dot = (&subject).dot(other);
+        let other = dense_vec![0.1, 0.2, 0.3, 0.4, 0.0];
+        let dot = subject.dot(&other);
         expect!(dot).to(be_close_to(1.2));
     }
 

@@ -77,32 +77,18 @@ impl<'a, T> IntoIterator for &'a Example<T> {
     }
 }
 
-impl<T, U, I> Dot<I> for Example<T>
-    where T: Into<f64>,
-          U: Into<f64>,
-          I: OrderedMapIterator<Key = usize, Val = U>
+impl<T, U> Dot<Example<U>> for Example<T>
+    where T: Clone + Into<f64>,
+          U: Clone + Into<f64>
 {
     type Output = f64;
-    fn dot(self, rhs: I) -> Self::Output {
+    fn dot(&self, rhs: &Example<U>) -> Self::Output {
         self.into_iter()
             .inner_join_map(rhs.into_iter())
             .fold(0.0f64,
-                  |sum, (_, (lhs, rhs))| sum + (lhs.into() * rhs.into()))
-            .into()
-    }
-}
-
-impl<'a, 'b, T, U, I> Dot<I> for &'a Example<T>
-    where T: Clone + Into<f64>,
-          U: 'b + Clone + Into<f64>,
-          I: 'b + OrderedMapIterator<Key = usize, Val = &'b U>
-{
-    type Output = f64;
-    fn dot(self, rhs: I) -> Self::Output {
-        self.into_iter()
-            .inner_join_map(rhs)
-            .fold(0.0f64,
-                  |sum, (_, (lhs, rhs))| sum + (lhs.clone().into() * rhs.clone().into()))
+                  |sum, (_, (lhs, rhs))| {
+                      sum + (lhs.clone().into() * rhs.clone().into())
+                  })
             .into()
     }
 }
@@ -366,15 +352,7 @@ mod test {
     fn dot() {
         let subject = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0), (5, 4.0)];
         let other = sparse_vec![(1, 0.1), (2, 0.2), (3, 0.3), (5, 0.4), (6, 0.5)];
-        let dot = subject.dot(other.into_iter());
-        expect!(dot).to(be_close_to(1.85));
-    }
-
-    #[test]
-    fn dot_from_ref() {
-        let subject = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0), (5, 4.0)];
-        let other = sparse_vec![(1, 0.1), (2, 0.2), (3, 0.3), (5, 0.4), (6, 0.5)];
-        let dot = (&subject).dot((&other).into_iter());
+        let dot = subject.dot(&other);
         expect!(dot).to(be_close_to(1.85));
     }
 
