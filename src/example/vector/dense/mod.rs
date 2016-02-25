@@ -151,27 +151,25 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
     }
 }
 
-impl<T, U, I> Sub<I> for Example<T>
+impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
     where T: Clone + Sub<T, Output = T>,
-          U: Clone + Into<T>,
-          I: IntoIterator<Item = U>
+          U: Clone + Into<T>
 {
     type Output = Example<T>;
-    fn sub(mut self, rhs: I) -> Self::Output {
+    fn sub(mut self, rhs: &'b Example<U>) -> Self::Output {
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs = lhs.clone() - rhs.into();
+            *lhs = lhs.clone() - rhs.clone().into();
         }
         self
     }
 }
 
-impl<'a, T, U, I> Sub<I> for &'a Example<T>
+impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
     where T: Clone + Sub<T, Output = T>,
-          U: Clone + Into<T>,
-          I: IntoIterator<Item = U>
+          U: Clone + Into<T>
 {
     type Output = Example<T>;
-    fn sub(self, rhs: I) -> Self::Output {
+    fn sub(self, rhs: &'b Example<U>) -> Self::Output {
         self.clone() - rhs
     }
 }
@@ -374,7 +372,7 @@ mod test {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
-        let result = subject - other;
+        let result = subject.sub(&other);
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -383,7 +381,7 @@ mod test {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
-        let result = (&subject) - other;
+        let result = (&subject).sub(&other);
         expect!(result).to(be_equal_to(expected));
     }
 
