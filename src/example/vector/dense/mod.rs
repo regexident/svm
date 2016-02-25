@@ -110,6 +110,7 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
 {
     type Output = Example<T>;
     fn add_scaled(mut self, rhs: &Example<U>, scale: f64) -> Self::Output {
+        debug_assert_eq!(self.len(), rhs.len());
         for (l, r) in self.0.iter_mut().zip(rhs) {
             let scaled: T = (r.clone().into() * scale).into();
             *l = l.clone() + scaled;
@@ -134,6 +135,7 @@ impl<'b, T, U> Add<&'b Example<U>> for Example<T>
 {
     type Output = Example<T>;
     fn add(mut self, rhs: &'b Example<U>) -> Self::Output {
+        debug_assert_eq!(self.len(), rhs.len());
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
             *lhs = lhs.clone() + rhs.clone().into();
         }
@@ -157,6 +159,7 @@ impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
 {
     type Output = Example<T>;
     fn sub(mut self, rhs: &'b Example<U>) -> Self::Output {
+        debug_assert_eq!(self.len(), rhs.len());
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
             *lhs = lhs.clone() - rhs.clone().into();
         }
@@ -368,6 +371,14 @@ mod test {
     }
 
     #[test]
+    #[should_panic]
+    fn add_malformed() {
+        let subject = dense_vec![1.0, 2.0, 3.0];
+        let other = dense_vec![1.0, 2.0];
+        let _ = subject + &other;
+    }
+
+    #[test]
     fn sub() {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
@@ -383,6 +394,14 @@ mod test {
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let result = (&subject) - &other;
         expect!(result).to(be_equal_to(expected));
+    }
+
+    #[test]
+    #[should_panic]
+    fn sub_malformed() {
+        let subject = dense_vec![1.0, 2.0, 3.0];
+        let other = dense_vec![1.0, 2.0];
+        let _ = subject - &other;
     }
 
     #[test]
