@@ -354,7 +354,7 @@ mod test {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
-        let result = subject.add(&other);
+        let result = subject + &other;
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -363,7 +363,7 @@ mod test {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
-        let result = (&subject).add(&other);
+        let result = (&subject) + &other;
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -372,7 +372,7 @@ mod test {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
-        let result = subject.sub(&other);
+        let result = subject - &other;
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -381,7 +381,7 @@ mod test {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
-        let result = (&subject).sub(&other);
+        let result = (&subject) - &other;
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -389,7 +389,7 @@ mod test {
     fn mul() {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
-        let result = subject.clone() * 2.0;
+        let result = subject * 2.0;
         expect!(result).to(be_equal_to(other));
     }
 
@@ -405,7 +405,7 @@ mod test {
     fn div() {
         let subject = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
         let other = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
-        let result = subject.clone() / 2.0;
+        let result = subject / 2.0;
         expect!(result).to(be_equal_to(other));
     }
 
