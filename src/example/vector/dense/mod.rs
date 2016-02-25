@@ -118,28 +118,26 @@ impl<'a, T, U, I> Dot<I> for &'a Example<T>
     }
 }
 
-impl<T, U, I> AddScaled<I, f64> for Example<T>
+impl<T, U> AddScaled<Example<U>, f64> for Example<T>
     where T: Clone + Add<T, Output = T> + From<f64>,
-          U: Clone + Into<f64>,
-          I: IntoIterator<Item = U>
+          U: Clone + Into<f64>
 {
     type Output = Example<T>;
-    fn add_scaled(mut self, rhs: I, scale: f64) -> Self::Output {
+    fn add_scaled(mut self, rhs: &Example<U>, scale: f64) -> Self::Output {
         for (l, r) in self.0.iter_mut().zip(rhs) {
-            let scaled: T = (r.into() * scale).into();
+            let scaled: T = (r.clone().into() * scale).into();
             *l = l.clone() + scaled;
         }
         self
     }
 }
 
-impl<'a, T, U, I> AddScaled<I, f64> for &'a Example<T>
+impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
     where T: Clone + Add<T, Output = T> + From<f64>,
-          U: Clone + Into<f64>,
-          I: IntoIterator<Item = U>
+          U: Clone + Into<f64>
 {
     type Output = Example<T>;
-    fn add_scaled(self, rhs: I, scale: f64) -> Self::Output {
+    fn add_scaled(self, rhs: &Example<U>, scale: f64) -> Self::Output {
         self.clone().add_scaled(rhs, scale)
     }
 }
@@ -291,7 +289,7 @@ where T: Clone + Add<T, Output = T> + Into<f64> {
     }
 
     fn update(self, factor: f64, example: &Example<T>) -> Self {
-        self.add_scaled(example.clone().into_iter(), factor)
+        self.add_scaled(example, factor)
     }
 
     fn margin(&self, rhs: &Example<T>) -> f64 {
@@ -364,7 +362,7 @@ mod test {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![4.0, 2.5, 1.0, 0.0, -1.0];
-        let result = subject.add_scaled(other, 2.0);
+        let result = subject.add_scaled(&other, 2.0);
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -373,7 +371,7 @@ mod test {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![4.0, 2.5, 1.0, 0.0, -1.0];
-        let result = (&subject).add_scaled(other, 2.0);
+        let result = (&subject).add_scaled(&other, 2.0);
         expect!(result).to(be_equal_to(expected));
     }
 

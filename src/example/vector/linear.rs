@@ -8,7 +8,7 @@ where Self: IntoIterator {
 
 pub trait AddScaled<RHS, S> {
     type Output;
-    fn add_scaled(self, rhs: RHS, scale: S) -> Self::Output;
+    fn add_scaled(self, rhs: &RHS, scale: S) -> Self::Output;
 }
 
 pub trait Zip<RHS = Self> {

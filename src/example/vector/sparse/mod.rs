@@ -112,14 +112,14 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
-    fn add_scaled(self, rhs: Example<U>, scale: f64) -> Self::Output {
+    fn add_scaled(self, rhs: &Example<U>, scale: f64) -> Self::Output {
         let zero = T::zero();
         let outer_join = self.into_iter().outer_join(rhs.into_iter());
         Example::from_iter(outer_join.filter_map(|(index, (lhs, rhs))| {
             let value = match (lhs, rhs) {
-                (Some(l), Some(r)) => l + (r.into() * scale).into(),
+                (Some(l), Some(r)) => l + (r.clone().into() * scale).into(),
                 (Some(l), None) => l,
-                (None, Some(r)) => (r.into() * scale).into(),
+                (None, Some(r)) => (r.clone().into() * scale).into(),
                 _ => unreachable!(),
             };
             if value != zero {
@@ -136,7 +136,7 @@ impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
-    fn add_scaled(self, rhs: Example<U>, scale: f64) -> Self::Output {
+    fn add_scaled(self, rhs: &Example<U>, scale: f64) -> Self::Output {
         self.clone().add_scaled(rhs, scale)
     }
 }
@@ -383,7 +383,7 @@ mod test {
         let subject = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0), (5, 4.0)];
         let other = sparse_vec![(1, 0.1), (2, 0.2), (3, 0.3), (5, 0.4)];
         let expected = sparse_vec![(0, 0.2), (1, 0.7), (2, 1.4), (3, 0.6), (4, 2.0), (5, 4.8)];
-        let result = subject.add_scaled(other, 2.0);
+        let result = subject.add_scaled(&other, 2.0);
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -392,7 +392,7 @@ mod test {
         let subject = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0), (5, 4.0)];
         let other = sparse_vec![(1, 0.1), (2, 0.2), (3, 0.3), (5, 0.4)];
         let expected = sparse_vec![(0, 0.2), (1, 0.7), (2, 1.4), (3, 0.6), (4, 2.0), (5, 4.8)];
-        let result = (&subject).add_scaled(other, 2.0);
+        let result = (&subject).add_scaled(&other, 2.0);
         expect!(result).to(be_equal_to(expected));
     }
 
