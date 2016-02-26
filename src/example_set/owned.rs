@@ -6,15 +6,15 @@ use std::ops::Range;
 
 pub struct ExampleSet<E>(Vec<E>) where E: ExampleTrait;
 
-impl<E> ExampleSet<E>
-    where E: ExampleTrait + Sized {
+impl<E> ExampleSet<E> where E: ExampleTrait + Sized
+{
     pub fn new(examples: Vec<E>) -> Self {
         ExampleSet(examples)
     }
 }
 
-impl<E> ExampleSetTrait for ExampleSet<E>
-    where E: ExampleTrait + Sized {
+impl<E> ExampleSetTrait for ExampleSet<E> where E: ExampleTrait + Sized
+{
     type Identifier = usize;
     type Example = E;
     type Identifiers = Range<usize>;
@@ -29,8 +29,8 @@ impl<E> ExampleSetTrait for ExampleSet<E>
     }
 }
 
-impl<E> IntoIterator for ExampleSet<E>
-where E: ExampleTrait + Sized {
+impl<E> IntoIterator for ExampleSet<E> where E: ExampleTrait + Sized
+{
     type Item = (usize, E);
     type IntoIter = IntoIter<E>;
     fn into_iter(self) -> Self::IntoIter {
@@ -38,8 +38,8 @@ where E: ExampleTrait + Sized {
     }
 }
 
-impl<'a, E> IntoIterator for &'a ExampleSet<E>
-where E: ExampleTrait + Sized {
+impl<'a, E> IntoIterator for &'a ExampleSet<E> where E: ExampleTrait + Sized
+{
     type Item = (usize, &'a E);
     type IntoIter = Iter<'a, E>;
     fn into_iter(self) -> Self::IntoIter {

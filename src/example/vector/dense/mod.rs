@@ -44,9 +44,14 @@ impl<T> Example<T> {
     }
 
     fn resize_if_necessary<U>(&mut self, rhs: &Example<U>)
-    where T: Clone + Default {
+        where T: Clone + Default
+    {
         let (self_len, rhs_len) = (self.len(), rhs.len());
-        let size = if self_len >= rhs_len { self_len } else { rhs_len };
+        let size = if self_len >= rhs_len {
+            self_len
+        } else {
+            rhs_len
+        };
         self.0.resize(size, Item(T::default()));
     }
 }
@@ -57,8 +62,7 @@ impl<T> ExampleTrait for Example<T> where T: Clone
 impl<T> VectorExampleTrait for Example<T> where T: Clone
 {}
 
-impl<T> VectorLinearExampleTrait for Example<T>
-where T: Clone + Add<T, Output = T> + Into<f64>
+impl<T> VectorLinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
 {
     type Weights = Example<f64>;
 }
@@ -101,9 +105,8 @@ impl<T, U> Dot<Example<U>> for Example<T>
     fn dot(&self, rhs: &Example<U>) -> Self::Output {
         self.into_iter()
             .zip(rhs)
-            .fold(0.0f64, |sum, (lhs, rhs)| {
-                sum + (lhs.clone().into() * rhs.clone().into())
-            })
+            .fold(0.0f64,
+                  |sum, (lhs, rhs)| sum + (lhs.clone().into() * rhs.clone().into()))
             .into()
     }
 }
@@ -272,7 +275,8 @@ impl<'a, T> Iterator for Iter<'a, T> {
 }
 
 impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
-where T: Clone + Add<T, Output = T> + Into<f64> {
+    where T: Clone + Add<T, Output = T> + Into<f64>
+{
     fn new() -> Self {
         Self::new(vec![])
     }

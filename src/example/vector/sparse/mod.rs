@@ -50,8 +50,7 @@ impl<T> ExampleTrait for Example<T> where T: Clone
 impl<T> VectorExampleTrait for Example<T> where T: Clone
 {}
 
-impl<T> VectorLinearExampleTrait for Example<T>
-where T: Clone + Add<T, Output = T> + Into<f64>
+impl<T> VectorLinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
 {
     type Weights = Example<f64>;
 }
@@ -94,9 +93,7 @@ impl<T, U> Dot<Example<U>> for Example<T>
         self.into_iter()
             .inner_join_map(rhs.into_iter())
             .fold(0.0f64,
-                  |sum, (_, (lhs, rhs))| {
-                      sum + (lhs.clone().into() * rhs.clone().into())
-                  })
+                  |sum, (_, (lhs, rhs))| sum + (lhs.clone().into() * rhs.clone().into()))
             .into()
     }
 }
@@ -314,7 +311,8 @@ impl<'a, T> OrderedMapIterator for Iter<'a, T> {
 }
 
 impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
-where T: Clone + Add<T, Output = T> + Into<f64> {
+    where T: Clone + Add<T, Output = T> + Into<f64>
+{
     fn new() -> Self {
         Self::new(vec![])
     }

@@ -10,7 +10,7 @@ use std::marker::PhantomData;
 pub struct Problem<L, E, S>
     where L: LabelTrait,
           E: ExampleTrait,
-          S: ExampleSetTrait<Example=E>
+          S: ExampleSetTrait<Example = E>
 {
     labels: (L, L),
     example_sets: (S, S),
@@ -20,12 +20,13 @@ pub struct Problem<L, E, S>
 impl<L, E, S> Problem<L, E, S>
     where L: LabelTrait,
           E: ExampleTrait,
-          S: ExampleSetTrait<Example=E> {
+          S: ExampleSetTrait<Example = E>
+{
     pub fn new(labels: (L, L), example_sets: (S, S)) -> Self {
         Problem {
             labels: labels,
             example_sets: example_sets,
-            phantom: PhantomData
+            phantom: PhantomData,
         }
     }
 }
@@ -33,7 +34,7 @@ impl<L, E, S> Problem<L, E, S>
 impl<L, E, S> ProblemTrait for Problem<L, E, S>
     where L: LabelTrait,
           E: ExampleTrait,
-          S: ExampleSetTrait<Example=E>
+          S: ExampleSetTrait<Example = E>
 {
     type Label = L;
     type Example = E;
@@ -54,7 +55,7 @@ impl<L, E, S> ProblemTrait for Problem<L, E, S>
 impl<L, E, S> BinaryProblemTrait for Problem<L, E, S>
     where L: LabelTrait,
           E: ExampleTrait,
-          S: ExampleSetTrait<Example=E>
+          S: ExampleSetTrait<Example = E>
 {
     fn labels<'a>(&'a self) -> (&'a L, &'a L) {
         (&self.labels.0, &self.labels.1)
