@@ -1,63 +1,80 @@
 pub use label::Trait as LabelTrait;
 pub use example::Trait as ExampleTrait;
-pub use example::vector::linear::Trait as LinearExampleTrait;
-pub use example::vector::nonlinear::Trait as NonLinearExampleTrait;
-pub use problem::binary::Trait as ProblemTrait;
-pub use problem::binary::linear::Trait as LinearProblemTrait;
-pub use problem::binary::nonlinear::Trait as NonLinearProblemTrait;
+pub use example_set::Trait as ExampleSetTrait;
+pub use problem::Trait as ProblemTrait;
+pub use problem::binary::Trait as BinaryProblemTrait;
 
-pub struct Problem<L, E>
+use std::iter::Enumerate;
+use std::marker::PhantomData;
+
+pub struct Problem<L, E, S>
     where L: LabelTrait,
-          E: ExampleTrait
+          E: ExampleTrait,
+          S: ExampleSetTrait<Example=E>
 {
     labels: (L, L),
-    examples: (Vec<E>, Vec<E>),
+    example_sets: (S, S),
+    phantom: PhantomData<E>,
 }
 
-impl<L, E> Problem<L, E>
+impl<L, E, S> Problem<L, E, S>
     where L: LabelTrait,
-          E: ExampleTrait + Sized {
-    pub fn new(labels: (L, L), examples: (Vec<E>, Vec<E>)) -> Self {
+          E: ExampleTrait,
+          S: ExampleSetTrait<Example=E> {
+    pub fn new(labels: (L, L), example_sets: (S, S)) -> Self {
         Problem {
             labels: labels,
-            examples: examples,
+            example_sets: example_sets,
+            phantom: PhantomData
         }
     }
 }
 
-impl<L, E> ProblemTrait for Problem<L, E>
+impl<L, E, S> ProblemTrait for Problem<L, E, S>
     where L: LabelTrait,
-          E: ExampleTrait
-{}
-
-impl<L, E> LinearProblemTrait for Problem<L, E>
-    where L: LabelTrait,
-          E: LinearExampleTrait
+          E: ExampleTrait,
+          S: ExampleSetTrait<Example=E>
 {
     type Label = L;
     type Example = E;
+    type ExampleSet = S;
 
-    fn labels<'a>(&'a self) -> &'a (L, L) {
-        &self.labels
-    }
-
-    fn examples<'a>(&'a self) -> (&'a [Self::Example], &'a [Self::Example]) {
-        (&self.examples.0[..], &self.examples.1[..])
+    fn example_set(&self, label: &Self::Label) -> &Self::ExampleSet {
+        let &(ref lhs_label, ref rhs_label) = &self.labels;
+        if lhs_label == label {
+            &self.example_sets.0
+        } else if rhs_label == label {
+            &self.example_sets.1
+        } else {
+            panic!("Unknown label.");
+        }
     }
 }
 
-impl<L, E> NonLinearProblemTrait for Problem<L, E>
+impl<L, E, S> BinaryProblemTrait for Problem<L, E, S>
     where L: LabelTrait,
-          E: NonLinearExampleTrait
+          E: ExampleTrait,
+          S: ExampleSetTrait<Example=E>
 {
-    type Label = L;
-    type Example = E;
-
-    fn labels<'a>(&'a self) -> &'a (L, L) {
-        &self.labels
+    fn labels<'a>(&'a self) -> (&'a L, &'a L) {
+        (&self.labels.0, &self.labels.1)
     }
+}
 
-    fn examples<'a>(&'a self) -> (&'a [Self::Example], &'a [Self::Example]) {
-        (&self.examples.0[..], &self.examples.1[..])
+pub struct IntoIter<E>(Enumerate<<Vec<E> as IntoIterator>::IntoIter>);
+
+impl<E> Iterator for IntoIter<E> {
+    type Item = (usize, E);
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+}
+
+pub struct Iter<'a, E>(Enumerate<<&'a [E] as IntoIterator>::IntoIter>) where E: 'a;
+
+impl<'a, E> Iterator for Iter<'a, E> {
+    type Item = (usize, &'a E);
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
     }
 }

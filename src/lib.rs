@@ -17,6 +17,7 @@ pub mod label;
 #[macro_use]
 pub mod example;
 
+pub mod example_set;
 pub mod problem;
 pub mod solution;
 pub mod solver;
