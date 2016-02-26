@@ -42,6 +42,13 @@ impl<T> Example<T> {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
+
+    fn resize_if_necessary<U>(&mut self, rhs: &Example<U>)
+    where T: Clone + Default {
+        let (self_len, rhs_len) = (self.len(), rhs.len());
+        let size = if self_len >= rhs_len { self_len } else { rhs_len };
+        self.0.resize(size, Item(T::default()));
+    }
 }
 
 impl<T> ExampleTrait for Example<T> where T: Clone
@@ -51,12 +58,9 @@ impl<T> VectorExampleTrait for Example<T> where T: Clone
 {}
 
 impl<T> VectorLinearExampleTrait for Example<T>
-where T: Clone + Add<T, Output = T> + Into<f64> {
+where T: Clone + Add<T, Output = T> + Into<f64>
+{
     type Weights = Example<f64>;
-
-    fn dimensionality(&self) -> usize {
-        self.len()
-    }
 }
 
 impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone
@@ -105,12 +109,12 @@ impl<T, U> Dot<Example<U>> for Example<T>
 }
 
 impl<T, U> AddScaled<Example<U>, f64> for Example<T>
-    where T: Clone + Add<T, Output = T> + From<f64>,
+    where T: Clone + Default + Add<T, Output = T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
     fn add_scaled(mut self, rhs: &Example<U>, scale: f64) -> Self::Output {
-        debug_assert_eq!(self.len(), rhs.len());
+        self.resize_if_necessary(rhs);
         for (l, r) in self.0.iter_mut().zip(rhs) {
             let scaled: T = (r.clone().into() * scale).into();
             *l = l.clone() + scaled;
@@ -120,7 +124,7 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
 }
 
 impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
-    where T: Clone + Add<T, Output = T> + From<f64>,
+    where T: Clone + Default + Add<T, Output = T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
@@ -130,12 +134,12 @@ impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
 }
 
 impl<'b, T, U> Add<&'b Example<U>> for Example<T>
-    where T: Clone + Add<T, Output = T>,
+    where T: Clone + Default + Add<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn add(mut self, rhs: &'b Example<U>) -> Self::Output {
-        debug_assert_eq!(self.len(), rhs.len());
+        self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
             *lhs = lhs.clone() + rhs.clone().into();
         }
@@ -144,7 +148,7 @@ impl<'b, T, U> Add<&'b Example<U>> for Example<T>
 }
 
 impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
-    where T: Clone + Add<T, Output = T>,
+    where T: Clone + Default + Add<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -154,12 +158,12 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
 }
 
 impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
-    where T: Clone + Sub<T, Output = T>,
+    where T: Clone + Default + Sub<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn sub(mut self, rhs: &'b Example<U>) -> Self::Output {
-        debug_assert_eq!(self.len(), rhs.len());
+        self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
             *lhs = lhs.clone() - rhs.clone().into();
         }
@@ -168,7 +172,7 @@ impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
 }
 
 impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
-    where T: Clone + Sub<T, Output = T>,
+    where T: Clone + Default + Sub<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -178,7 +182,7 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
 }
 
 impl<T, U> Mul<U> for Example<T>
-    where T: Clone + Mul<T, Output = T>,
+    where T: Clone + Default + Mul<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -192,7 +196,7 @@ impl<T, U> Mul<U> for Example<T>
 }
 
 impl<'a, T, U> Mul<U> for &'a Example<T>
-    where T: Clone + Mul<T, Output = T>,
+    where T: Clone + Default + Mul<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -202,7 +206,7 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
 }
 
 impl<T, U> Div<U> for Example<T>
-    where T: Clone + Div<T, Output = T>,
+    where T: Clone + Default + Div<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -216,7 +220,7 @@ impl<T, U> Div<U> for Example<T>
 }
 
 impl<'a, T, U> Div<U> for &'a Example<T>
-    where T: Clone + Div<T, Output = T>,
+    where T: Clone + Default + Div<T, Output = T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -269,8 +273,8 @@ impl<'a, T> Iterator for Iter<'a, T> {
 
 impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
 where T: Clone + Add<T, Output = T> + Into<f64> {
-    fn new(dimensionality: usize) -> Self {
-        Self::new(vec![0.0.into(); dimensionality])
+    fn new() -> Self {
+        Self::new(vec![])
     }
 
     fn update(self, factor: f64, example: &Example<T>) -> Self {
@@ -371,14 +375,6 @@ mod test {
     }
 
     #[test]
-    #[should_panic]
-    fn add_malformed() {
-        let subject = dense_vec![1.0, 2.0, 3.0];
-        let other = dense_vec![1.0, 2.0];
-        let _ = subject + &other;
-    }
-
-    #[test]
     fn sub() {
         let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
@@ -394,14 +390,6 @@ mod test {
         let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let result = (&subject) - &other;
         expect!(result).to(be_equal_to(expected));
-    }
-
-    #[test]
-    #[should_panic]
-    fn sub_malformed() {
-        let subject = dense_vec![1.0, 2.0, 3.0];
-        let other = dense_vec![1.0, 2.0];
-        let _ = subject - &other;
     }
 
     #[test]
