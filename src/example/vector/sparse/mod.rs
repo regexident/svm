@@ -10,6 +10,8 @@ pub use example::vector::nonlinear::Dot;
 pub use example::vector::linear::AddScaled;
 pub use example::Trait as ExampleTrait;
 pub use example::vector::Trait as VectorExampleTrait;
+pub use example::vector::linear::Trait as VectorLinearExampleTrait;
+pub use example::vector::linear::weights::Trait as VectorLinearExampleWeightsTrait;
 
 pub use example::vector::sparse::item::Item;
 pub use ordered_iter::OrderedMapIterator;
@@ -47,6 +49,12 @@ impl<T> ExampleTrait for Example<T> where T: Clone
 
 impl<T> VectorExampleTrait for Example<T> where T: Clone
 {}
+
+impl<T> VectorLinearExampleTrait for Example<T>
+where T: Clone + Add<T, Output = T> + Into<f64>
+{
+    type Weights = Example<f64>;
+}
 
 impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone
 {}
@@ -303,6 +311,21 @@ impl<'a, T> Iterator for Iter<'a, T> {
 impl<'a, T> OrderedMapIterator for Iter<'a, T> {
     type Key = usize;
     type Val = &'a T;
+}
+
+impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
+where T: Clone + Add<T, Output = T> + Into<f64> {
+    fn new() -> Self {
+        Self::new(vec![])
+    }
+
+    fn update(self, factor: f64, example: &Example<T>) -> Self {
+        self.add_scaled(example, factor)
+    }
+
+    fn margin(&self, rhs: &Example<T>) -> f64 {
+        self.dot(rhs)
+    }
 }
 
 #[cfg(test)]
