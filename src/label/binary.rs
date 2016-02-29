@@ -10,8 +10,8 @@ pub enum Error {
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label {
-    First,
-    Second,
+    Positive,
+    Negative,
 }
 
 impl LabelTrait for Label {
@@ -24,8 +24,8 @@ impl Not for Label {
     type Output = Self;
     fn not(self) -> Self::Output {
         match self {
-            Label::First => Label::Second,
-            Label::Second => Label::First,
+            Label::Positive => Label::Negative,
+            Label::Negative => Label::Positive,
         }
     }
 }
@@ -38,27 +38,27 @@ mod test {
 
     #[test]
     fn debug() {
-        expect!(format!("{:?}", Label::First)).to(be_equal_to("First"));
-        expect!(format!("{:?}", Label::Second)).to(be_equal_to("Second"));
+        expect!(format!("{:?}", Label::Positive)).to(be_equal_to("Positive"));
+        expect!(format!("{:?}", Label::Negative)).to(be_equal_to("Negative"));
     }
 
     #[test]
     fn is_member_of() {
-        expect!(Label::First.is_member_of(&Label::First)).to(be_true());
-        expect!(Label::Second.is_member_of(&Label::Second)).to(be_true());
+        expect!(Label::Positive.is_member_of(&Label::Positive)).to(be_true());
+        expect!(Label::Negative.is_member_of(&Label::Negative)).to(be_true());
 
-        expect!(Label::First.is_member_of(&Label::Second)).to(be_false());
-        expect!(Label::Second.is_member_of(&Label::First)).to(be_false());
+        expect!(Label::Positive.is_member_of(&Label::Negative)).to(be_false());
+        expect!(Label::Negative.is_member_of(&Label::Positive)).to(be_false());
     }
 
     #[test]
     fn not() {
         // should not be member of their own exlusive variants:
-        expect!(!Label::Second).to_not(be_equal_to(Label::Second));
-        expect!(!Label::First).to_not(be_equal_to(Label::First));
+        expect!(!Label::Negative).to_not(be_equal_to(Label::Negative));
+        expect!(!Label::Positive).to_not(be_equal_to(Label::Positive));
 
         // should be member of others' exlusive variants:
-        expect!(!Label::Second).to(be_equal_to(Label::First));
-        expect!(!Label::First).to(be_equal_to(Label::Second));
+        expect!(!Label::Negative).to(be_equal_to(Label::Positive));
+        expect!(!Label::Positive).to(be_equal_to(Label::Negative));
     }
 }

@@ -21,3 +21,4 @@ pub mod example_set;
 pub mod problem;
 pub mod solution;
 pub mod solver;
+pub mod model;

@@ -1,49 +1,36 @@
-use std::result;
+use example::vector::linear::Trait as LinearExampleTrait;
+use model::binary::Trait as BinaryModelTrait;
+use example::vector::linear::weights::Trait as WeightsTrait;
 
-use label::Label as LabelTrait;
-use example::Example as ExampleTrait;
-pub use example::vector::Linear as LinearExampleTrait;
-use model::binary::Model as BinaryModelTrait;
-
-pub type Result<M> = result::Result<M, Error>;
-
-#[derive(Debug)]
-pub enum Error {
-    OverlappingLabels,
-    Unknown,
+pub trait Trait: BinaryModelTrait
+where Self::Example: LinearExampleTrait {
+    type Weights: WeightsTrait<Self::Example>;
+    fn new(bias: f64, weights: Self::Weights) -> Self;
 }
 
-pub struct Model<L, E>
-where L: LabelTrait, E: LinearExampleTrait {
-    labels: (L, L),
+pub struct Model<E>
+where E: LinearExampleTrait {
     bias: f64,
     weights: <E as LinearExampleTrait>::Weights,
 }
 
-impl<L, E, W> Model<L, E>
-where L: LabelTrait, E: LinearExampleTrait<Weights=W> {
-    fn new(labels: (L, L), bias: f64, weights: W) -> Result<Self> {
-        if labels.0 == labels.1 {
-            return Err(Error::OverlappingLabels)
-        }
-        Ok(Model {
-            labels: labels,
-            bias: bias,
-            weights: weights,
-        })
+impl<E> BinaryModelTrait for Model<E>
+where E: LinearExampleTrait {
+    type Example = E;
+
+    fn margin(&self, example: &E) -> f64 {
+        self.bias + self.weights.margin(example)
     }
 }
 
-impl<L, E> BinaryModelTrait for Model<L, E>
-where L: LabelTrait, E: LinearExampleTrait {
-    type Label = L;
-    type Example = E;
+impl<E, W> Trait for Model<E>
+where E: LinearExampleTrait<Weights=W>, W: WeightsTrait<E> {
+    type Weights = W;
 
-    fn labels(&self) -> (&L, &L) {
-        (&self.labels.0, &self.labels.1)
-    }
-
-    fn margin(&self, example: &E) -> f64 {
-        self.bias + example.margin(&self.weights)
+    fn new(bias: f64, weights: W) -> Self {
+        Model {
+            bias: bias,
+            weights: weights,
+        }
     }
 }
