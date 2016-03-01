@@ -2,6 +2,8 @@ use example::vector::nonlinear::Trait as NonLinearExampleTrait;
 use kernel::Trait as KernelTrait;
 use model::binary::Trait as BinaryModelTrait;
 
+
+use std::fmt;
 pub trait Trait: BinaryModelTrait
 where Self::Example: NonLinearExampleTrait {
     type Kernel: KernelTrait<Self::Example>;
@@ -36,5 +38,27 @@ where E: NonLinearExampleTrait, K: KernelTrait<E> {
             supports: supports,
             kernel: kernel,
         }
+    }
+
+impl<K, E> fmt::Debug for Model<K, E>
+    where K: KernelTrait<E> + fmt::Debug,
+          E: NonLinearExampleTrait + fmt::Debug
+{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let _ = write!(f, "{{ ");
+        let _ = write!(f, "kernel: {:?}, ", self.kernel);
+        let _ = write!(f, "bias: {}, ", self.bias);
+        let _ = write!(f, "supports: [");
+        let mut first = true;
+        for &(ref alpha, ref support) in self.supports.iter() {
+            try! {
+                if !first { write!(f, ", {:?}: {}", support, alpha) }
+                else { write!(f, "{:?}: {}", support, alpha) }
+            }
+            first = false;
+        }
+        let _ = write!(f, "]");
+        let _ = write!(f, " }}");
+        Ok(())
     }
 }

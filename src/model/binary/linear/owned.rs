@@ -1,0 +1,64 @@
+use example::vector::linear::Trait as LinearExampleTrait;
+use model::Trait as ModelTrait;
+use model::binary::Trait as BinaryModelTrait;
+use example::vector::linear::weights::Trait as WeightsTrait;
+use model::binary::linear::Trait as BinaryLinearModelTrait;
+
+use label::binary::Label as BinaryLabel;
+
+use std::fmt;
+
+pub struct Model<E>
+    where E: LinearExampleTrait
+{
+    bias: f64,
+    weights: <E as LinearExampleTrait>::Weights,
+}
+
+impl<E> ModelTrait for Model<E> where E: LinearExampleTrait
+{
+    type Label = BinaryLabel;
+    type Example = E;
+}
+
+impl<E> BinaryModelTrait for Model<E> where E: LinearExampleTrait
+{
+    fn margin(&self, example: &E) -> f64 {
+        self.bias + self.weights.margin(example)
+    }
+}
+
+impl<E, W> BinaryLinearModelTrait for Model<E>
+    where E: LinearExampleTrait<Weights = W>,
+          W: WeightsTrait<E>
+{
+    type Weights = W;
+
+    fn new(bias: f64, weights: W) -> Self {
+        Model {
+            bias: bias,
+            weights: weights,
+        }
+    }
+
+    fn bias(&self) -> f64 {
+        self.bias
+    }
+
+    fn weights(&self) -> &Self::Weights {
+        &self.weights
+    }
+}
+
+impl<E> fmt::Debug for Model<E>
+    where E: LinearExampleTrait + fmt::Debug,
+          E::Weights: fmt::Debug
+{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let _ = write!(f, "{{ ");
+        let _ = write!(f, "bias: {}, ", self.bias);
+        let _ = write!(f, "weights: {:?}", self.weights);
+        let _ = write!(f, " }}");
+        Ok(())
+    }
+}

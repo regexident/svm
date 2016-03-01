@@ -3,6 +3,7 @@ pub use example_set::Trait as ExampleSetTrait;
 
 use std::iter::Enumerate;
 use std::ops::Range;
+use std::fmt;
 
 pub struct ExampleSet<E>(Vec<E>) where E: ExampleTrait;
 
@@ -26,6 +27,23 @@ impl<E> ExampleSetTrait for ExampleSet<E> where E: ExampleTrait + Sized
 
     fn get(&self, identifier: Self::Identifier) -> &E {
         &self.0[identifier]
+    }
+}
+
+impl<E> fmt::Debug for ExampleSet<E> where E: ExampleTrait + Sized + fmt::Debug
+{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let mut first = true;
+        let _ = write!(f, "[");
+        for (identifier, example) in self {
+            try! {
+                if !first { write!(f, ", {}: {:?}", identifier, example) }
+                else { write!(f, "{}: {:?}", identifier, example) }
+            }
+            first = false;
+        }
+        let _ = write!(f, "]");
+        Ok(())
     }
 }
 

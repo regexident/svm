@@ -1,7 +1,7 @@
 pub use kernel::Trait as KernelTrait;
 pub use example::vector::nonlinear::Trait as NonLinearVectorExampleTrait;
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct Kernel {
     gamma: f64,
     coeff: f64,

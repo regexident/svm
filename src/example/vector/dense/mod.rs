@@ -232,22 +232,15 @@ impl<'a, T, U> Div<U> for &'a Example<T>
     }
 }
 
-impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Display
-{
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Example{}", self)
-    }
-}
-
-impl<T> fmt::Display for Example<T> where T: Clone + fmt::Display
+impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut first = true;
         let _ = write!(f, "[");
-        for item in self.into_iter() {
+        for item in self {
             try! {
-                if !first { write!(f, ", {}", item) }
-                else { write!(f, "{}", item) }
+                if !first { write!(f, ", {:?}", item) }
+                else { write!(f, "{:?}", item) }
             }
             first = false;
         }
@@ -429,14 +422,8 @@ mod test {
     }
 
     #[test]
-    fn display() {
-        let v = Example::from_iter(vec![0.0, 0.25, 0.5, 0.75, 1.0].into_iter());
-        expect!(format!("{}", v)).to(be_equal_to("[0, 0.25, 0.5, 0.75, 1]"));
-    }
-
-    #[test]
     fn debug() {
         let v = Example::from_iter(vec![0.0, 0.25, 0.5, 0.75, 1.0].into_iter());
-        expect!(format!("{:?}", v)).to(be_equal_to("Example[0, 0.25, 0.5, 0.75, 1]"));
+        expect!(format!("{:?}", v)).to(be_equal_to("[0, 0.25, 0.5, 0.75, 1]"));
     }
 }

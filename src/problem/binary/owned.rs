@@ -62,6 +62,18 @@ impl<L, E, S> BinaryProblemTrait for Problem<L, E, S>
     }
 }
 
+impl<S> fmt::Debug for Problem<S>
+    where S: ExampleSetTrait + fmt::Debug,
+{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let _ = write!(f, "{{ ");
+        let _ = write!(f, "positive: {:?}, ", &(self.0[0]).1);
+        let _ = write!(f, "negative: {:?}", &(self.0[1]).1);
+        let _ = write!(f, " }}");
+        Ok(())
+    }
+}
+
 pub struct IntoIter<E>(Enumerate<<Vec<E> as IntoIterator>::IntoIter>);
 
 impl<E> Iterator for IntoIter<E> {

@@ -258,23 +258,16 @@ impl<'a, T, U> Div<U> for &'a Example<T>
     }
 }
 
-impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Display
-{
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Example{}", self)
-    }
-}
-
-impl<T> fmt::Display for Example<T> where T: Clone + fmt::Display
+impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut first = true;
         let _ = write!(f, "[");
-        for (index, value) in self.into_iter() {
-            try! {
-                if !first { write!(f, ", ({}, {})", index, value.clone()) }
-                else { write!(f, "({}, {})", index, value.clone()) }
-            }
+        for (index, value) in self {
+            let _ = try! {
+                if !first { write!(f, ", ({}, {:?})", index, value.clone()) }
+                else { write!(f, "({}, {:?})", index, value.clone()) }
+            };
             first = false;
         }
         let _ = write!(f, "]");
@@ -464,14 +457,8 @@ mod test {
     }
 
     #[test]
-    fn display() {
-        let v = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0)];
-        expect!(format!("{}", v)).to(be_equal_to("[(0, 0.2), (1, 0.5), (2, 1), (4, 2)]"));
-    }
-
-    #[test]
     fn debug() {
         let v = sparse_vec![(0, 0.2), (1, 0.5), (2, 1.0), (4, 2.0)];
-        expect!(format!("{:?}", v)).to(be_equal_to("Example[(0, 0.2), (1, 0.5), (2, 1), (4, 2)]"));
+        expect!(format!("{:?}", v)).to(be_equal_to("[(0, 0.2), (1, 0.5), (2, 1), (4, 2)]"));
     }
 }
