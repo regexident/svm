@@ -1,8 +1,9 @@
 pub mod owned;
 
-pub use label::Trait as LabelTrait;
-pub use problem::Trait as ProblemTrait;
+use problem::Trait as ProblemTrait;
 
-pub trait Trait: ProblemTrait {
-    fn labels(&self) -> (&Self::Label, &Self::Label);
+use label::binary::Label as BinaryLabel;
+
+pub trait Trait: ProblemTrait where Self: ProblemTrait<Label=BinaryLabel> {
+
 }

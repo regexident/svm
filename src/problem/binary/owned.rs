@@ -4,63 +4,41 @@ pub use example_set::Trait as ExampleSetTrait;
 pub use problem::Trait as ProblemTrait;
 pub use problem::binary::Trait as BinaryProblemTrait;
 
-use std::iter::Enumerate;
-use std::marker::PhantomData;
+pub use label::binary::Label as BinaryLabel;
 
-pub struct Problem<L, E, S>
-    where L: LabelTrait,
-          E: ExampleTrait,
-          S: ExampleSetTrait<Example = E>
-{
-    labels: (L, L),
-    example_sets: (S, S),
-    phantom: PhantomData<E>,
-}
+use std::fmt;
 
-impl<L, E, S> Problem<L, E, S>
-    where L: LabelTrait,
-          E: ExampleTrait,
-          S: ExampleSetTrait<Example = E>
+pub struct Problem<S>([(BinaryLabel, S); 2]) where S: ExampleSetTrait;
+
+impl<S> Problem<S>
+    where S: ExampleSetTrait
 {
-    pub fn new(labels: (L, L), example_sets: (S, S)) -> Self {
-        Problem {
-            labels: labels,
-            example_sets: example_sets,
-            phantom: PhantomData,
-        }
+    pub fn new(positive_examples: S, negative_examples: S) -> Self {
+        Problem([
+            (BinaryLabel::Positive, positive_examples),
+            (BinaryLabel::Negative, negative_examples),
+        ])
     }
 }
 
-impl<L, E, S> ProblemTrait for Problem<L, E, S>
-    where L: LabelTrait,
-          E: ExampleTrait,
-          S: ExampleSetTrait<Example = E>
+impl<S> ProblemTrait for Problem<S>
+    where S: ExampleSetTrait
 {
-    type Label = L;
-    type Example = E;
+    type Label = BinaryLabel;
+    type Example = S::Example;
     type ExampleSet = S;
 
     fn example_set(&self, label: &Self::Label) -> &Self::ExampleSet {
-        let &(ref lhs_label, ref rhs_label) = &self.labels;
-        if lhs_label == label {
-            &self.example_sets.0
-        } else if rhs_label == label {
-            &self.example_sets.1
-        } else {
-            panic!("Unknown label.");
+        match label {
+            &BinaryLabel::Positive => &(self.0[0]).1,
+            &BinaryLabel::Negative => &(self.0[1]).1
         }
     }
 }
 
-impl<L, E, S> BinaryProblemTrait for Problem<L, E, S>
-    where L: LabelTrait,
-          E: ExampleTrait,
-          S: ExampleSetTrait<Example = E>
-{
-    fn labels<'a>(&'a self) -> (&'a L, &'a L) {
-        (&self.labels.0, &self.labels.1)
-    }
-}
+impl<S> BinaryProblemTrait for Problem<S>
+    where S: ExampleSetTrait
+{}
 
 impl<S> fmt::Debug for Problem<S>
     where S: ExampleSetTrait + fmt::Debug,
@@ -74,19 +52,19 @@ impl<S> fmt::Debug for Problem<S>
     }
 }
 
-pub struct IntoIter<E>(Enumerate<<Vec<E> as IntoIterator>::IntoIter>);
-
-impl<E> Iterator for IntoIter<E> {
-    type Item = (usize, E);
-    fn next(&mut self) -> Option<Self::Item> {
-        self.0.next()
+impl<'a, S> IntoIterator for &'a Problem<S>
+where S: ExampleSetTrait + fmt::Debug, {
+    type Item = &'a (BinaryLabel, S);
+    type IntoIter = Iter<'a, (BinaryLabel, S)>;
+    fn into_iter(self) -> Self::IntoIter {
+        Iter(self.0.iter())
     }
 }
 
-pub struct Iter<'a, E>(Enumerate<<&'a [E] as IntoIterator>::IntoIter>) where E: 'a;
+pub struct Iter<'a, E>(<&'a [E] as IntoIterator>::IntoIter) where E: 'a;
 
-impl<'a, E> Iterator for Iter<'a, E> {
-    type Item = (usize, &'a E);
+impl<'a, T> Iterator for Iter<'a, T> {
+    type Item = &'a T;
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next()
     }
