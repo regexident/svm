@@ -5,6 +5,7 @@ use std::iter::Enumerate;
 use std::ops::Range;
 use std::fmt;
 
+#[derive(Clone, PartialEq, Eq)]
 pub struct ExampleSet<E>(Vec<E>) where E: ExampleTrait;
 
 impl<E> ExampleSet<E> where E: ExampleTrait + Sized
