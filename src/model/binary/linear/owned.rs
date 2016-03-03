@@ -1,7 +1,7 @@
 use example::vector::linear::Trait as LinearExampleTrait;
 use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
-use example::vector::linear::weights::Trait as WeightsTrait;
+use example::vector::linear::weights::Trait as LinearExampleWeightsTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
 
 use label::binary::Label as BinaryLabel;
@@ -30,7 +30,7 @@ impl<E> BinaryModelTrait for Model<E> where E: LinearExampleTrait
 
 impl<E, W> BinaryLinearModelTrait for Model<E>
     where E: LinearExampleTrait<Weights = W>,
-          W: WeightsTrait<E>
+          W: LinearExampleWeightsTrait<E>
 {
     type Weights = W;
 
@@ -47,6 +47,10 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
 
     fn weights(&self) -> &Self::Weights {
         &self.weights
+    }
+
+    fn into_tuple(self) -> (f64, Self::Weights) {
+        (self.bias, self.weights)
     }
 }
 
