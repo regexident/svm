@@ -310,12 +310,20 @@ impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
         Self::new(vec![])
     }
 
-    fn update(self, factor: f64, example: &Example<T>) -> Self {
+    fn apply_example(self, example: &Example<T>, factor: f64) -> Self {
         self.add_scaled(example, factor)
+    }
+
+    fn apply_gradient(self, gradient: &Self, factor: f64) -> Self {
+        self.add_scaled(gradient, factor)
     }
 
     fn margin(&self, rhs: &Example<T>) -> f64 {
         self.dot(rhs)
+    }
+
+    fn squared_magnitude(&self) -> f64 {
+        self.dot(&self)
     }
 }
 
