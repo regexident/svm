@@ -1,21 +1,12 @@
 use example::vector::nonlinear::Trait as NonLinearExampleTrait;
-use kernel::Trait as KernelTrait;
 use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
+use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
+use kernel::Trait as KernelTrait;
 
 use label::binary::Label as BinaryLabel;
 
 use std::fmt;
-
-pub trait Trait: BinaryModelTrait
-where Self::Example: NonLinearExampleTrait {
-    type Kernel: KernelTrait<Self::Example>;
-    fn new(kernel: Self::Kernel, bias: f64, supports: Vec<(f64, Self::Example)>) -> Self;
-
-    fn kernel(&self) -> &Self::Kernel;
-    fn bias(&self) -> f64;
-    fn supports(&self) -> &[(f64, Self::Example)];
-}
 
 pub struct Model<K, E> {
     kernel: K,
@@ -41,7 +32,7 @@ impl<K, E> BinaryModelTrait for Model<K, E>
     }
 }
 
-impl<K, E> Trait for Model<K, E>
+impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     where K: KernelTrait<E>,
           E: NonLinearExampleTrait
 {

@@ -6,6 +6,7 @@ use example::vector::linear::weights::Trait as LinearExampleWeightsTrait;
 
 pub trait Trait: BinaryModelTrait
 where Self::Example: LinearExampleTrait {
+    type LinearExample: LinearExampleTrait;
     type Weights: LinearExampleWeightsTrait<Self::Example>;
     fn new(bias: f64, weights: Self::Weights) -> Self;
 

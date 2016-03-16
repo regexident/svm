@@ -1,8 +1,8 @@
 use example::vector::linear::Trait as LinearExampleTrait;
 use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
-use example::vector::linear::weights::Trait as LinearExampleWeightsTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
+use example::vector::linear::weights::Trait as LinearExampleWeightsTrait;
 
 use label::binary::Label as BinaryLabel;
 
@@ -32,6 +32,7 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     where E: LinearExampleTrait<Weights = W>,
           W: LinearExampleWeightsTrait<E>
 {
+    type LinearExample = E;
     type Weights = W;
 
     fn new(bias: f64, weights: W) -> Self {
