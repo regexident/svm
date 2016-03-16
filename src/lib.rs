@@ -9,6 +9,7 @@
 extern crate expectest;
 
 extern crate ordered_iter;
+extern crate rand;
 
 pub mod cache;
 pub mod kernel;
