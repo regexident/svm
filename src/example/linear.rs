@@ -1,12 +1,7 @@
-use example::vector::Trait as VectorExampleTrait;
+use example::Trait as ExampleTrait;
 
-pub trait Trait: VectorExampleTrait {
+pub trait Trait: ExampleTrait {
     type Weights: self::weights::Trait<Self>;
-}
-
-pub trait AddScaled<RHS, S> {
-    type Output;
-    fn add_scaled(self, rhs: &RHS, scale: S) -> Self::Output;
 }
 
 pub mod weights {

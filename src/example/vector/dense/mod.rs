@@ -4,12 +4,11 @@ use std::fmt;
 pub use std::ops::{Add, Sub, Mul, Div};
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
 
-pub use example::vector::nonlinear::Dot;
-pub use example::vector::linear::AddScaled;
 pub use example::Trait as ExampleTrait;
-pub use example::vector::Trait as VectorExampleTrait;
-pub use example::vector::linear::Trait as VectorLinearExampleTrait;
-pub use example::vector::linear::weights::Trait as VectorLinearExampleWeightsTrait;
+pub use example::vector::{Dot, AddScaled, Trait as VectorExampleTrait};
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::nonlinear::Trait as NonLinearExampleTrait;
+pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
 
 pub use example::vector::dense::item::Item;
 
@@ -59,18 +58,21 @@ impl<T> Example<T> {
 impl<T> ExampleTrait for Example<T> where T: Clone
 {}
 
-impl<T> VectorExampleTrait for Example<T> where T: Clone
+impl<T> VectorExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + From<f64> + Into<f64> + Default
 {}
 
-impl<T> VectorLinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
+impl<T> LinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
 {
     type Weights = Example<f64>;
 }
 
+impl<T> NonLinearExampleTrait for Example<T> where T: Clone
+{}
+
 impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone
 {}
 
-impl<'a, T> VectorExampleTrait for &'a Example<T> where T: Clone
+impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone
 {}
 
 impl<T> FromIterator<T> for Example<T> where T: Clone
@@ -101,8 +103,7 @@ impl<T, U> Dot<Example<U>> for Example<T>
     where T: Clone + Into<f64>,
           U: Clone + Into<f64>
 {
-    type Output = f64;
-    fn dot(&self, rhs: &Example<U>) -> Self::Output {
+    fn dot(&self, rhs: &Example<U>) -> f64 {
         self.into_iter()
             .zip(rhs)
             .fold(0.0f64,
@@ -267,7 +268,7 @@ impl<'a, T> Iterator for Iter<'a, T> {
     }
 }
 
-impl<T> VectorLinearExampleWeightsTrait<Example<T>> for Example<f64>
+impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
     where T: Clone + Add<T, Output = T> + Into<f64>
 {
     fn new() -> Self {
