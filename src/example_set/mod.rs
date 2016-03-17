@@ -11,5 +11,5 @@ pub trait Trait {
     type Identifiers: IntoIterator<Item=Self::Identifier>;
 
     fn identifiers(&self) -> Self::Identifiers;
-    fn get(&self, identifier: Self::Identifier) -> &Self::Example;
+    fn get(&self, identifier: &Self::Identifier) -> &Self::Example;
 }

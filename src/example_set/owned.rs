@@ -26,8 +26,8 @@ impl<E> ExampleSetTrait for ExampleSet<E> where E: ExampleTrait + Sized
         0..len
     }
 
-    fn get(&self, identifier: Self::Identifier) -> &E {
-        &self.0[identifier]
+    fn get(&self, identifier: &Self::Identifier) -> &E {
+        &self.0[identifier.clone()]
     }
 }
 
