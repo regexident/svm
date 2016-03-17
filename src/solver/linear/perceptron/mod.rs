@@ -5,7 +5,8 @@ use std::f64;
 use example::linear::Trait as LinearExampleTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 use problem::binary::Trait as BinaryProblemTrait;
-use solver::linear::perceptron::step::{Trait as StepTrait, Input as StepInput, Output as StepOutput};
+use solver::linear::perceptron::step::{Trait as StepTrait, Input as StepInput,
+                                       Output as StepOutput};
 use model::binary::linear::Trait as BinaryLinearModelTrait;
 use solver::linear::{Action, Error, Trait, Input, Output};
 
@@ -20,13 +21,15 @@ impl<S> Solver<S> {
 }
 
 impl<S, P, M> Trait<P, M> for Solver<S>
-where S: StepTrait<P, M>,
-      P: BinaryProblemTrait<Example=M::Example>,
-      M::Example: LinearExampleTrait,
-      M: BinaryLinearModelTrait {
+    where S: StepTrait<P, M>,
+          P: BinaryProblemTrait<Example = M::Example>,
+          M::Example: LinearExampleTrait,
+          M: BinaryLinearModelTrait
+{
     type State = StepOutput<P, M>;
     fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<M>, Error>
-        where F: FnMut(&Self::State) -> Action {
+        where F: FnMut(&Self::State) -> Action
+    {
         let initial_model = M::new(0.0, <M::Weights as LinearExampleWeightsTrait<M::Example>>::new());
         let initial_delta = (0.0, <M::Weights as LinearExampleWeightsTrait<M::Example>>::new());
         let mut output = StepOutput {
@@ -48,7 +51,7 @@ where S: StepTrait<P, M>,
                         model: output.model,
                         delta: output.delta,
                     });
-                },
+                }
                 Action::Stop => {
                     break;
                 }
@@ -56,7 +59,7 @@ where S: StepTrait<P, M>,
         }
         Ok(Output {
             epochs: output.epoch,
-            model: output.model
+            model: output.model,
         })
     }
 }
@@ -89,9 +92,10 @@ mod test {
     struct DummyStep(f64);
 
     impl<P, M> StepTrait<P, M> for DummyStep
-    where P: BinaryProblemTrait<Example=M::Example>,
-          M: BinaryLinearModelTrait,
-          P::Example: LinearExampleTrait {
+        where P: BinaryProblemTrait<Example = M::Example>,
+              M: BinaryLinearModelTrait,
+              P::Example: LinearExampleTrait
+{
         fn eval(&mut self, input: StepInput<P, M>) -> StepOutput<P, M> {
             self.0 *= 0.75;
             StepOutput {
@@ -118,15 +122,17 @@ mod test {
         let step = DummyStep(1.0);
         let mut solver = Solver::new(step);
         let max_epochs = 10;
-        let result: Result<Model<Example<f64>>, SolverError> = solver.solve(problem, max_epochs, |state| {
-            let c: f64 = (state.epoch as u32).into();
-            let m: f64 = (max_epochs as u32).into();
-            let eta = 1.0 - (c / m);
-            let momentum = 0.0;
-            SolverAction::Continue {
-                eta: eta, momentum: momentum
-            }
-        });
+        let result: Result<Model<Example<f64>>, SolverError> =
+            solver.solve(problem, max_epochs, |state| {
+                let c: f64 = (state.epoch as u32).into();
+                let m: f64 = (max_epochs as u32).into();
+                let eta = 1.0 - (c / m);
+                let momentum = 0.0;
+                SolverAction::Continue {
+                    eta: eta,
+                    momentum: momentum,
+                }
+            });
         expect!(result).to(be_ok());
     }
 }

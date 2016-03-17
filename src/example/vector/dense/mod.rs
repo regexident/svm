@@ -58,7 +58,8 @@ impl<T> Example<T> {
 impl<T> ExampleTrait for Example<T> where T: Clone
 {}
 
-impl<T> VectorExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + From<f64> + Into<f64> + Default
+impl<T> VectorExampleTrait for Example<T>
+    where T: Clone + Add<T, Output = T> + From<f64> + Into<f64> + Default
 {}
 
 impl<T> LinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>

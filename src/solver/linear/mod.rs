@@ -6,7 +6,10 @@ use model::binary::linear::Trait as BinaryLinearModelTrait;
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Action {
-    Continue { eta: f64, momentum: f64 },
+    Continue {
+        eta: f64,
+        momentum: f64,
+    },
     Stop,
 }
 
@@ -30,6 +33,6 @@ where P: BinaryProblemTrait<Example=M::Example>,
       M::Example: LinearExampleTrait,
       M: BinaryLinearModelTrait {
     type State;
-    fn solve<F>(&mut self, input: Input<P>, mut callback: F)
-        -> Result<Output<M>, Error> where F: FnMut(&Self::State) -> Action;
+    fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<M>, Error>
+        where F: FnMut(&Self::State) -> Action;
 }

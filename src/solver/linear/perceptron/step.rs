@@ -10,9 +10,10 @@ use std::cmp;
 use rand;
 
 pub struct Input<P, M>
-    where P: BinaryProblemTrait<Example=M::Example>,
+    where P: BinaryProblemTrait<Example = M::Example>,
           M: BinaryLinearModelTrait,
-          P::Example: LinearExampleTrait, {
+          P::Example: LinearExampleTrait
+{
     pub eta: f64,
     pub momentum: f64,
     pub epoch: usize,
@@ -22,9 +23,10 @@ pub struct Input<P, M>
 }
 
 pub struct Output<P, M>
-    where P: BinaryProblemTrait<Example=M::Example>,
+    where P: BinaryProblemTrait<Example = M::Example>,
           M: BinaryLinearModelTrait,
-          P::Example: LinearExampleTrait, {
+          P::Example: LinearExampleTrait
+{
     pub error: f64,
     pub epoch: usize,
     pub problem: P,
@@ -64,9 +66,10 @@ impl Step {
 }
 
 impl<P, M> Trait<P, M> for Step
-where P: BinaryProblemTrait<Example=M::Example>,
-      M: BinaryLinearModelTrait,
-      P::Example: LinearExampleTrait {
+    where P: BinaryProblemTrait<Example = M::Example>,
+          M: BinaryLinearModelTrait,
+          P::Example: LinearExampleTrait
+{
     fn eval(&mut self, input: Input<P, M>) -> Output<P, M> {
         let sample_count = cmp::max(self.batch_size / 2, 1);
         let problem = input.problem;
@@ -76,15 +79,17 @@ where P: BinaryProblemTrait<Example=M::Example>,
         let initial = (0, 0.0, (0.0, zero_weights));
         let (count, total_error, delta) = {
             let positive_set = problem.example_set(&BinaryLabel::Positive);
-            let positive_batch = rand::sample(&mut self.rng, positive_set.identifiers(), sample_count);
-            let positives = positive_batch.into_iter().map(|identifier| {
-                (1.0, positive_set.get(&identifier))
-            });
+            let positive_batch = rand::sample(&mut self.rng,
+                                              positive_set.identifiers(),
+                                              sample_count);
+            let positives = positive_batch.into_iter()
+                                          .map(|identifier| (1.0, positive_set.get(&identifier)));
             let negative_set = problem.example_set(&BinaryLabel::Negative);
-            let negative_batch = rand::sample(&mut self.rng, negative_set.identifiers(), sample_count);
-            let negatives = negative_batch.into_iter().map(|identifier| {
-                (-1.0, negative_set.get(&identifier))
-            });
+            let negative_batch = rand::sample(&mut self.rng,
+                                              negative_set.identifiers(),
+                                              sample_count);
+            let negatives = negative_batch.into_iter()
+                                          .map(|identifier| (-1.0, negative_set.get(&identifier)));
             let results = positives.chain(negatives).filter_map(|(expected, example)| {
                 let margin = bias + weights.margin(example);
                 if (expected * margin) <= self.c {
@@ -99,13 +104,20 @@ where P: BinaryProblemTrait<Example=M::Example>,
                 let (expected, delta, example) = result;
                 let new_bias_delta = bias + eta * expected;
                 let new_weights_delta = weights.apply_example(example, eta * expected);
-                (count + 1, total_error + delta.abs(), (new_bias_delta, new_weights_delta))
+                (count + 1,
+                 total_error + delta.abs(),
+                 (new_bias_delta, new_weights_delta))
             })
         };
         let new_bias = (bias + delta.0) + (input.delta.0 * input.momentum);
-        let new_weights = weights.clone().apply_gradient(&delta.1, 1.0)
-                                         .apply_gradient(&input.delta.1, input.momentum);
-        let error = if count > 0 { total_error / f64::from(count)} else { 0.0 };
+        let new_weights = weights.clone()
+                                 .apply_gradient(&delta.1, 1.0)
+                                 .apply_gradient(&input.delta.1, input.momentum);
+        let error = if count > 0 {
+            total_error / f64::from(count)
+        } else {
+            0.0
+        };
         let epoch = input.epoch;
         let model = M::new(new_bias, new_weights);
         Output {
@@ -150,7 +162,7 @@ mod test {
             epoch: 0,
             problem: problem,
             model: model,
-            delta: delta
+            delta: delta,
         };
         let mut step = Step::stochastic(1.0);
         let Output { error, epoch: _, problem: _, model: _, delta: _ } = step.eval(input);

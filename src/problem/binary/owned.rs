@@ -10,19 +10,15 @@ use std::fmt;
 
 pub struct Problem<S>([(BinaryLabel, S); 2]) where S: ExampleSetTrait;
 
-impl<S> Problem<S>
-    where S: ExampleSetTrait
+impl<S> Problem<S> where S: ExampleSetTrait
 {
     pub fn new(positive_examples: S, negative_examples: S) -> Self {
-        Problem([
-            (BinaryLabel::Positive, positive_examples),
-            (BinaryLabel::Negative, negative_examples),
-        ])
+        Problem([(BinaryLabel::Positive, positive_examples),
+                 (BinaryLabel::Negative, negative_examples)])
     }
 }
 
-impl<S> ProblemTrait for Problem<S>
-    where S: ExampleSetTrait
+impl<S> ProblemTrait for Problem<S> where S: ExampleSetTrait
 {
     type Label = BinaryLabel;
     type Example = S::Example;
@@ -31,17 +27,15 @@ impl<S> ProblemTrait for Problem<S>
     fn example_set(&self, label: &Self::Label) -> &Self::ExampleSet {
         match label {
             &BinaryLabel::Positive => &(self.0[0]).1,
-            &BinaryLabel::Negative => &(self.0[1]).1
+            &BinaryLabel::Negative => &(self.0[1]).1,
         }
     }
 }
 
-impl<S> BinaryProblemTrait for Problem<S>
-    where S: ExampleSetTrait
+impl<S> BinaryProblemTrait for Problem<S> where S: ExampleSetTrait
 {}
 
-impl<S> fmt::Debug for Problem<S>
-    where S: ExampleSetTrait + fmt::Debug,
+impl<S> fmt::Debug for Problem<S> where S: ExampleSetTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
@@ -52,8 +46,8 @@ impl<S> fmt::Debug for Problem<S>
     }
 }
 
-impl<'a, S> IntoIterator for &'a Problem<S>
-where S: ExampleSetTrait + fmt::Debug, {
+impl<'a, S> IntoIterator for &'a Problem<S> where S: ExampleSetTrait + fmt::Debug
+{
     type Item = &'a (BinaryLabel, S);
     type IntoIter = Iter<'a, (BinaryLabel, S)>;
     fn into_iter(self) -> Self::IntoIter {
