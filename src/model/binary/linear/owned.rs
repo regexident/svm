@@ -1,8 +1,8 @@
-use example::vector::linear::Trait as LinearExampleTrait;
+use example::linear::Trait as LinearExampleTrait;
 use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
-use example::vector::linear::weights::Trait as LinearExampleWeightsTrait;
+use example::linear::weights::Trait as LinearExampleWeightsTrait;
 
 use label::binary::Label as BinaryLabel;
 

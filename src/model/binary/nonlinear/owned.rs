@@ -1,4 +1,4 @@
-use example::vector::nonlinear::Trait as NonLinearExampleTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
 use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;

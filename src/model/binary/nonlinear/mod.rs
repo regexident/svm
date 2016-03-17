@@ -1,6 +1,6 @@
 pub mod owned;
 
-use example::vector::nonlinear::Trait as NonLinearExampleTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
 use model::binary::Trait as BinaryModelTrait;
 use kernel::Trait as KernelTrait;
 
