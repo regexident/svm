@@ -1,8 +1,6 @@
-pub mod polynomial;
-pub mod sigmoid;
-pub mod gaussian;
+pub mod vector;
 
-pub use example::vector::nonlinear::Trait as ExampleTrait;
+pub use example::Trait as ExampleTrait;
 
 pub trait Trait<E>: Clone
 where E: ExampleTrait {
