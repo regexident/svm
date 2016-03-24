@@ -3,46 +3,66 @@ use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
 use kernel::Trait as KernelTrait;
+use example_set::Trait as ExampleSetTrait;
 
 use label::binary::Label as BinaryLabel;
 
 use std::fmt;
+use std::collections::HashMap;
 
-pub struct Model<K, E> {
+pub struct Model<K, S>
+    where S: ExampleSetTrait
+{
     kernel: K,
     bias: f64,
-    supports: Vec<(f64, E)>,
+    supports: S,
+    alphas: HashMap<S::Identifier, f64>,
 }
 
-impl<K, E> ModelTrait for Model<K, E> where E: NonLinearExampleTrait
+impl<K, S> ModelTrait for Model<K, S> where S: ExampleSetTrait
 {
     type Label = BinaryLabel;
-    type Example = E;
+    type Example = S::Example;
 }
 
-impl<K, E> BinaryModelTrait for Model<K, E>
-    where K: KernelTrait<E>,
-          E: NonLinearExampleTrait
+impl<K, S> BinaryModelTrait for Model<K, S>
+    where K: KernelTrait<S::Example>,
+          S: ExampleSetTrait,
+          S::Example: NonLinearExampleTrait
 {
-    fn margin(&self, example: &E) -> f64 {
-        let &Model { ref kernel, bias, ref supports } = self;
-        supports.iter().fold(bias, |sum, &(ref alpha, ref support)| {
+    fn margin(&self, example: &S::Example) -> f64 {
+        let &Model { ref kernel, bias, ref supports, ref alphas } = self;
+        supports.identifiers().into_iter().fold(bias, |sum, identifier| {
+            let support = supports.get(&identifier);
+            let alpha = alphas[&identifier];
             sum + alpha * kernel.eval(example, support)
         })
     }
 }
 
-impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
-    where K: KernelTrait<E>,
-          E: NonLinearExampleTrait
+impl<K, S> BinaryNonlinearModelTrait for Model<K, S>
+    where K: KernelTrait<S::Example>,
+          S: ExampleSetTrait,
+          S::Example: NonLinearExampleTrait
 {
     type Kernel = K;
+    type ExampleSet = S;
 
-    fn new(kernel: K, bias: f64, supports: Vec<(f64, E)>) -> Self {
+    fn new<I>(kernel: Self::Kernel) -> Self {
+        let bias = 0.0;
+        let supports = Self::ExampleSet::new();
+        let alphas = ;
+        Model::new_with<I>(kernel, bias: f64, supports: Self::ExampleSet, alphas: I)
+    }
+
+    fn new_with<I>(kernel: Self::Kernel, bias: f64, supports: Self::ExampleSet, alphas: I) -> Self
+        where I: IntoIterator<Item = (S::Identifier, f64)>
+    {
         Model {
             kernel: kernel,
             bias: bias,
             supports: supports,
+            alphas: alphas.into_iter().collect(),
         }
     }
 
@@ -54,29 +74,26 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
         self.bias
     }
 
-    fn supports(&self) -> &[(f64, Self::Example)] {
+    fn supports(&self) -> &Self::ExampleSet {
         &self.supports
+    }
+
+    fn alpha(&self, identifier: &<Self::ExampleSet as ExampleSetTrait>::Identifier) -> f64 {
+        self.alphas[identifier]
     }
 }
 
-impl<K, E> fmt::Debug for Model<K, E>
-    where K: KernelTrait<E> + fmt::Debug,
-          E: NonLinearExampleTrait + fmt::Debug
+impl<K, S> fmt::Debug for Model<K, S>
+    where K: KernelTrait<S::Example> + fmt::Debug,
+          S: ExampleSetTrait + fmt::Debug,
+          S::Identifier: fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "kernel: {:?}, ", self.kernel);
         let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "supports: [");
-        let mut first = true;
-        for &(ref alpha, ref support) in self.supports.iter() {
-            try! {
-                if !first { write!(f, ", {:?}: {}", support, alpha) }
-                else { write!(f, "{:?}: {}", support, alpha) }
-            }
-            first = false;
-        }
-        let _ = write!(f, "]");
+        let _ = write!(f, "supports: {:?}", self.supports);
+        let _ = write!(f, "alphas: {:?}", self.alphas);
         let _ = write!(f, " }}");
         Ok(())
     }

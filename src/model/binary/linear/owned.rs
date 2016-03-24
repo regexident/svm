@@ -35,7 +35,13 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     type LinearExample = E;
     type Weights = W;
 
-    fn new(bias: f64, weights: W) -> Self {
+    fn new() -> Self {
+        let bias = 0.0;
+        let weights = Self::Weights::new();
+        Model::new_with(bias, weights)
+    }
+
+    fn new_with(bias: f64, weights: W) -> Self {
         Model {
             bias: bias,
             weights: weights,

@@ -8,7 +8,8 @@ pub trait Trait: BinaryModelTrait
 where Self::Example: LinearExampleTrait {
     type LinearExample: LinearExampleTrait;
     type Weights: LinearExampleWeightsTrait<Self::Example>;
-    fn new(bias: f64, weights: Self::Weights) -> Self;
+    fn new() -> Self;
+    fn new_with(bias: f64, weights: Self::Weights) -> Self;
 
     fn bias(&self) -> f64;
     fn weights(&self) -> &Self::Weights;

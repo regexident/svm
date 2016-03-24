@@ -8,7 +8,7 @@ use std::hash::Hash;
 pub trait Trait {
     type Identifier: Eq + Hash + Clone;
     type Example: ExampleTrait;
-    type Identifiers: IntoIterator<Item=Self::Identifier>;
+    type Identifiers: IntoIterator<Item=Self::Identifier> + ExactSizeIterator;
 
     fn identifiers(&self) -> Self::Identifiers;
     fn get(&self, identifier: &Self::Identifier) -> &Self::Example;
