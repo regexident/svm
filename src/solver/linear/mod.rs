@@ -2,7 +2,6 @@ pub mod perceptron;
 
 use example::linear::Trait as LinearExampleTrait;
 use problem::binary::Trait as BinaryProblemTrait;
-use model::binary::linear::Trait as BinaryLinearModelTrait;
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Action {
@@ -18,21 +17,23 @@ pub enum Error {
     NotEnoughExamples,
 }
 
+#[derive(PartialEq, Debug)]
 pub struct Input<P> {
     pub epochs: usize,
     pub problem: P,
 }
 
-pub struct Output<M> {
-    pub epochs: usize,
-    pub model: M,
+#[derive(PartialEq, Debug)]
+pub struct Output<W> {
+    pub epoch: usize,
+    pub bias: f64,
+    pub weights: W,
 }
 
-pub trait Trait<P, M>
-where P: BinaryProblemTrait<Example=M::Example>,
-      M::Example: LinearExampleTrait,
-      M: BinaryLinearModelTrait {
+pub trait Trait<P>
+where P: BinaryProblemTrait,
+      P::Example: LinearExampleTrait {
     type State;
-    fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<M>, Error>
+    fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
         where F: FnMut(&Self::State) -> Action;
 }

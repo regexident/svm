@@ -1,5 +1,4 @@
 use example::linear::Trait as LinearExampleTrait;
-use example_set::Trait as ExampleSetTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
@@ -9,36 +8,35 @@ use label::binary::Label as BinaryLabel;
 use std::cmp;
 use rand;
 
-pub struct Input<P, M>
-    where P: BinaryProblemTrait<Example = M::Example>,
-          M: BinaryLinearModelTrait,
+pub struct Input<P>
+    where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
     pub eta: f64,
     pub momentum: f64,
     pub epoch: usize,
     pub problem: P,
-    pub model: M,
-    pub delta: (f64, M::Weights),
+    pub bias: f64,
+    pub weights: <P::Example as LinearExampleTrait>::Weights,
+    pub gradient: (f64, <P::Example as LinearExampleTrait>::Weights),
 }
 
-pub struct Output<P, M>
-    where P: BinaryProblemTrait<Example = M::Example>,
-          M: BinaryLinearModelTrait,
+pub struct Output<P>
+    where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
     pub error: f64,
     pub epoch: usize,
     pub problem: P,
-    pub model: M,
-    pub delta: (f64, M::Weights),
+    pub bias: f64,
+    pub weights: <P::Example as LinearExampleTrait>::Weights,
+    pub gradient: (f64, <P::Example as LinearExampleTrait>::Weights),
 }
 
-pub trait Trait<P, M>
-where P: BinaryProblemTrait<Example=M::Example>,
-      M: BinaryLinearModelTrait,
-      M::Example: LinearExampleTrait {
-    fn eval(&mut self, input: Input<P, M>) -> Output<P, M>;
+pub trait Trait<P>
+    where P: BinaryProblemTrait,
+          P::Example: LinearExampleTrait {
+    fn eval(&mut self, input: Input<P>) -> Output<P>;
 }
 
 pub struct Step {
@@ -65,31 +63,27 @@ impl Step {
     }
 }
 
-impl<P, M> Trait<P, M> for Step
-    where P: BinaryProblemTrait<Example = M::Example>,
-          M: BinaryLinearModelTrait,
+impl<P> Trait<P> for Step
+    where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn eval(&mut self, input: Input<P, M>) -> Output<P, M> {
+    fn eval(&mut self, input: Input<P>) -> Output<P> {
         let sample_count = cmp::max(self.batch_size / 2, 1);
         let problem = input.problem;
         let eta = input.eta;
-        let (bias, weights) = input.model.into_tuple();
-        let zero_weights = <M::Weights as LinearExampleWeightsTrait<M::Example>>::new();
-        let initial = (0, 0.0, (0.0, zero_weights));
-        let (count, total_error, delta) = {
-            let positive_set = problem.example_set(&BinaryLabel::Positive);
-            let positive_batch = rand::sample(&mut self.rng,
-                                              positive_set.identifiers(),
-                                              sample_count);
-            let positives = positive_batch.into_iter()
-                                          .map(|identifier| (1.0, positive_set.get(&identifier)));
-            let negative_set = problem.example_set(&BinaryLabel::Negative);
-            let negative_batch = rand::sample(&mut self.rng,
-                                              negative_set.identifiers(),
-                                              sample_count);
-            let negatives = negative_batch.into_iter()
-                                          .map(|identifier| (-1.0, negative_set.get(&identifier)));
+        let bias = input.bias;
+        let weights = input.weights;
+        let (count, total_error, gradient) = {
+            let positive_ids = problem.identifiers(&BinaryLabel::Positive);
+            let positive_batch = rand::sample(&mut self.rng, positive_ids, sample_count);
+            let positives = positive_batch.into_iter().map(|identifier| {
+                (1.0, problem.example(&identifier))
+            });
+            let negative_ids = problem.identifiers(&BinaryLabel::Negative);
+            let negative_batch = rand::sample(&mut self.rng, negative_ids, sample_count);
+            let negatives = negative_batch.into_iter().map(|identifier| {
+                (-1.0, problem.example(&identifier))
+            });
             let results = positives.chain(negatives).filter_map(|(expected, example)| {
                 let margin = bias + weights.margin(example);
                 if (expected * margin) <= self.c {
@@ -99,33 +93,30 @@ impl<P, M> Trait<P, M> for Step
                     None
                 }
             });
-            results.fold(initial, |acc, result| {
+            results.fold((0, 0.0, (0.0, <P::Example as LinearExampleTrait>::Weights::new())), |acc, result| {
                 let (count, total_error, (bias, weights)) = acc;
                 let (expected, delta, example) = result;
-                let new_bias_delta = bias + eta * expected;
-                let new_weights_delta = weights.apply_example(example, eta * expected);
-                (count + 1,
-                 total_error + delta.abs(),
-                 (new_bias_delta, new_weights_delta))
+                let bias_delta = bias + eta * expected;
+                let weights_delta = weights.apply_example(example, eta * expected);
+                (count + 1, total_error + delta.abs(), (bias_delta, weights_delta))
             })
         };
-        let new_bias = (bias + delta.0) + (input.delta.0 * input.momentum);
-        let new_weights = weights.clone()
-                                 .apply_gradient(&delta.1, 1.0)
-                                 .apply_gradient(&input.delta.1, input.momentum);
+        let new_bias = (bias + gradient.0) + (input.gradient.0 * input.momentum);
+        let new_weights = weights.apply_gradient(&input.gradient.1, input.momentum)
+                                 .apply_gradient(&gradient.1, 1.0);
         let error = if count > 0 {
             total_error / f64::from(count)
         } else {
             0.0
         };
         let epoch = input.epoch;
-        let model = M::new(new_bias, new_weights);
         Output {
             error: error,
             epoch: epoch,
             problem: problem,
-            model: model,
-            delta: delta,
+            bias: new_bias,
+            weights: new_weights,
+            gradient: gradient
         }
     }
 }
@@ -142,30 +133,27 @@ mod test {
     use model::binary::linear::Trait as ModelTrait;
 
     use example::vector::dense::Example;
-    use example_set::owned::ExampleSet;
     use problem::binary::owned::Problem;
-    use model::binary::linear::owned::Model;
 
     type TestExample = Example<f64>;
     type TestWeights = Example<f64>;
 
     #[test]
     fn solve() {
-        let positive_set = ExampleSet::new(vec![dense_vec![0.0, 0.1, 0.2]]);
-        let negative_set = ExampleSet::new(vec![dense_vec![-0.0, -0.1, -0.2]]);
-        let problem = Problem::new(positive_set, negative_set);
-        let model = Model::new(0.0, <TestWeights as WeightsTrait<TestExample>>::new());
-        let delta = (0.0, <TestWeights as WeightsTrait<TestExample>>::new());
+        let positives = vec![dense_vec![0.0, 0.1, 0.2]];
+        let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
+        let problem = Problem::new(positives, negatives);
         let input = Input {
             eta: 0.5,
             momentum: 0.0,
             epoch: 0,
             problem: problem,
-            model: model,
-            delta: delta,
+            bias: 0.0,
+            weights: <TestWeights as WeightsTrait<TestExample>>::new(),
+            gradient: (0.0, <TestWeights as WeightsTrait<TestExample>>::new())
         };
         let mut step = Step::stochastic(1.0);
-        let Output { error, epoch: _, problem: _, model: _, delta: _ } = step.eval(input);
+        let Output { error, epoch: _, problem: _, bias: _, weights: _, gradient: _ } = step.eval(input);
         expect!(error).to(be_close_to(1.0).delta(0.1));
     }
 }

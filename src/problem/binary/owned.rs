@@ -1,65 +1,62 @@
 pub use label::Trait as LabelTrait;
 pub use example::Trait as ExampleTrait;
-pub use example_set::Trait as ExampleSetTrait;
 pub use problem::Trait as ProblemTrait;
 pub use problem::binary::Trait as BinaryProblemTrait;
 
 pub use label::binary::Label as BinaryLabel;
 
+use std::ops::Range;
 use std::fmt;
 
-pub struct Problem<S>([(BinaryLabel, S); 2]) where S: ExampleSetTrait;
-
-impl<S> Problem<S> where S: ExampleSetTrait
-{
-    pub fn new(positive_examples: S, negative_examples: S) -> Self {
-        Problem([(BinaryLabel::Positive, positive_examples),
-                 (BinaryLabel::Negative, negative_examples)])
-    }
+pub struct Problem<E> where E: ExampleTrait {
+    examples: Vec<E>,
+    identifiers: (Range<usize>, Range<usize>)
 }
 
-impl<S> ProblemTrait for Problem<S> where S: ExampleSetTrait
+impl<E> Problem<E> where E: ExampleTrait
 {
-    type Label = BinaryLabel;
-    type Example = S::Example;
-    type ExampleSet = S;
-
-    fn example_set(&self, label: &Self::Label) -> &Self::ExampleSet {
-        match label {
-            &BinaryLabel::Positive => &(self.0[0]).1,
-            &BinaryLabel::Negative => &(self.0[1]).1,
+    pub fn new<I>(positive: I, negative: I) -> Self where I: IntoIterator<Item=E>, I::IntoIter: ExactSizeIterator {
+        let iters = (positive.into_iter(), negative.into_iter());
+        let counts = (iters.0.len(), iters.1.len());
+        let identifiers = (0..(counts.0), (counts.0)..(counts.0 + counts.1));
+        let examples: Vec<_> = iters.0.chain(iters.1).collect();
+        Problem {
+            examples: examples,
+            identifiers: identifiers,
         }
     }
 }
 
-impl<S> BinaryProblemTrait for Problem<S> where S: ExampleSetTrait
+impl<E> ProblemTrait for Problem<E> where E: ExampleTrait
+{
+    type Label = BinaryLabel;
+    type Example = E;
+    type Identifier = usize;
+    type Identifiers = Range<usize>;
+
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+        match label {
+            &BinaryLabel::Positive => (self.identifiers.0).clone(),
+            &BinaryLabel::Negative => (self.identifiers.1).clone(),
+        }
+    }
+
+    fn example(&self, identifier: &Self::Identifier) -> &E {
+        &self.examples[identifier.clone()]
+    }
+}
+
+impl<E> BinaryProblemTrait for Problem<E> where E: ExampleTrait
 {}
 
-impl<S> fmt::Debug for Problem<S> where S: ExampleSetTrait + fmt::Debug
+impl<E> fmt::Debug for Problem<E> where E: ExampleTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
-        let _ = write!(f, "positive: {:?}, ", &(self.0[0]).1);
-        let _ = write!(f, "negative: {:?}", &(self.0[1]).1);
+        let _ = write!(f, "examples: {:?}, ", self.examples);
+        let _ = write!(f, "positive: {:?}, ", self.identifiers.0);
+        let _ = write!(f, "negative: {:?}", self.identifiers.1);
         let _ = write!(f, " }}");
         Ok(())
-    }
-}
-
-impl<'a, S> IntoIterator for &'a Problem<S> where S: ExampleSetTrait + fmt::Debug
-{
-    type Item = &'a (BinaryLabel, S);
-    type IntoIter = Iter<'a, (BinaryLabel, S)>;
-    fn into_iter(self) -> Self::IntoIter {
-        Iter(self.0.iter())
-    }
-}
-
-pub struct Iter<'a, E>(<&'a [E] as IntoIterator>::IntoIter) where E: 'a;
-
-impl<'a, T> Iterator for Iter<'a, T> {
-    type Item = &'a T;
-    fn next(&mut self) -> Option<Self::Item> {
-        self.0.next()
     }
 }

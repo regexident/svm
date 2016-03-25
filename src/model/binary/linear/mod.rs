@@ -13,6 +13,4 @@ where Self::Example: LinearExampleTrait {
 
     fn bias(&self) -> f64;
     fn weights(&self) -> &Self::Weights;
-
-    fn into_tuple(self) -> (f64, Self::Weights);
 }

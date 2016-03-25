@@ -37,7 +37,7 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
 
     fn new() -> Self {
         let bias = 0.0;
-        let weights = Self::Weights::new();
+        let weights = W::new();
         Model::new_with(bias, weights)
     }
 
@@ -54,10 +54,6 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
 
     fn weights(&self) -> &Self::Weights {
         &self.weights
-    }
-
-    fn into_tuple(self) -> (f64, Self::Weights) {
-        (self.bias, self.weights)
     }
 }
 

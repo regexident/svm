@@ -1,68 +1,64 @@
 use example::nonlinear::Trait as NonLinearExampleTrait;
 use model::Trait as ModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
 use kernel::Trait as KernelTrait;
-use example_set::Trait as ExampleSetTrait;
 
 use label::binary::Label as BinaryLabel;
 
+use std::ops::Range;
 use std::fmt;
-use std::collections::HashMap;
 
-pub struct Model<K, S>
-    where S: ExampleSetTrait
+pub struct Model<K, E>
+    where E: NonLinearExampleTrait
 {
     kernel: K,
     bias: f64,
-    supports: S,
-    alphas: HashMap<S::Identifier, f64>,
+    supports: Vec<(E, f64)>,
 }
 
-impl<K, S> ModelTrait for Model<K, S> where S: ExampleSetTrait
+impl<K, E> ModelTrait for Model<K, E> where E: NonLinearExampleTrait
 {
     type Label = BinaryLabel;
-    type Example = S::Example;
+    type Example = E;
 }
 
-impl<K, S> BinaryModelTrait for Model<K, S>
-    where K: KernelTrait<S::Example>,
-          S: ExampleSetTrait,
-          S::Example: NonLinearExampleTrait
+impl<K, E> BinaryModelTrait for Model<K, E>
+    where K: KernelTrait<E>,
+          E: NonLinearExampleTrait
 {
-    fn margin(&self, example: &S::Example) -> f64 {
-        let &Model { ref kernel, bias, ref supports, ref alphas } = self;
-        supports.identifiers().into_iter().fold(bias, |sum, identifier| {
-            let support = supports.get(&identifier);
-            let alpha = alphas[&identifier];
+    fn margin(&self, example: &E) -> f64 {
+        let &Model { ref kernel, bias, ref supports } = self;
+        supports.into_iter().fold(bias, |sum, &(ref support, ref alpha)| {
             sum + alpha * kernel.eval(example, support)
         })
     }
 }
 
-impl<K, S> BinaryNonlinearModelTrait for Model<K, S>
-    where K: KernelTrait<S::Example>,
-          S: ExampleSetTrait,
-          S::Example: NonLinearExampleTrait
+impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
+    where K: KernelTrait<E>,
+          E: NonLinearExampleTrait
 {
+    type NonLinearExample = Self::Example;
     type Kernel = K;
-    type ExampleSet = S;
+    type Identifier = usize;
+    type Identifiers = Range<usize>;
 
-    fn new<I>(kernel: Self::Kernel) -> Self {
-        let bias = 0.0;
-        let supports = Self::ExampleSet::new();
-        let alphas = ;
-        Model::new_with<I>(kernel, bias: f64, supports: Self::ExampleSet, alphas: I)
+    fn new<P>(kernel: Self::Kernel, problem: &P) -> Self where P: BinaryProblemTrait<Example=Self::NonLinearExample> {
+        Model::new_with(kernel, problem, 0.0, vec![])
     }
 
-    fn new_with<I>(kernel: Self::Kernel, bias: f64, supports: Self::ExampleSet, alphas: I) -> Self
-        where I: IntoIterator<Item = (S::Identifier, f64)>
+    fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
+    where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)>
     {
+        let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
+            (problem.example(&identifier).clone(), alpha)
+        }).collect();
         Model {
             kernel: kernel,
             bias: bias,
             supports: supports,
-            alphas: alphas.into_iter().collect(),
         }
     }
 
@@ -74,26 +70,24 @@ impl<K, S> BinaryNonlinearModelTrait for Model<K, S>
         self.bias
     }
 
-    fn supports(&self) -> &Self::ExampleSet {
-        &self.supports
+    fn identifiers(&self) -> Self::Identifiers {
+        0..(self.supports.len())
     }
 
-    fn alpha(&self, identifier: &<Self::ExampleSet as ExampleSetTrait>::Identifier) -> f64 {
-        self.alphas[identifier]
+    fn support(&self, identifier: &Self::Identifier) -> &(Self::Example, f64) {
+        &self.supports[identifier.clone()]
     }
 }
 
-impl<K, S> fmt::Debug for Model<K, S>
-    where K: KernelTrait<S::Example> + fmt::Debug,
-          S: ExampleSetTrait + fmt::Debug,
-          S::Identifier: fmt::Debug
+impl<K, E> fmt::Debug for Model<K, E>
+where K: KernelTrait<E> + fmt::Debug,
+      E: NonLinearExampleTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "kernel: {:?}, ", self.kernel);
         let _ = write!(f, "bias: {}, ", self.bias);
         let _ = write!(f, "supports: {:?}", self.supports);
-        let _ = write!(f, "alphas: {:?}", self.alphas);
         let _ = write!(f, " }}");
         Ok(())
     }

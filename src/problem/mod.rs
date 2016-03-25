@@ -2,11 +2,15 @@ pub mod binary;
 
 pub use label::Trait as LabelTrait;
 pub use example::Trait as ExampleTrait;
-pub use example_set::Trait as ExampleSetTrait;
+
+use std::hash::Hash;
 
 pub trait Trait {
     type Label: LabelTrait;
     type Example: ExampleTrait;
-    type ExampleSet: ExampleSetTrait<Example=Self::Example>;
-    fn example_set(&self, label: &Self::Label) -> &Self::ExampleSet;
+    type Identifier: Eq + Hash + Clone;
+    type Identifiers: IntoIterator<Item=Self::Identifier> + ExactSizeIterator;
+
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
+    fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
 }
