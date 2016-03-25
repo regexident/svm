@@ -18,14 +18,14 @@ pub enum Error {
 }
 
 #[derive(PartialEq, Debug)]
-pub struct Input<P> {
-    pub epochs: usize,
-    pub problem: P,
+pub struct Input<'a, P> where P: 'a {
+    pub max_epochs: usize,
+    pub problem: &'a P,
 }
 
 #[derive(PartialEq, Debug)]
 pub struct Output<W> {
-    pub epoch: usize,
+    pub epochs: usize,
     pub bias: f64,
     pub weights: W,
 }
@@ -35,5 +35,5 @@ where P: BinaryProblemTrait,
       P::Example: LinearExampleTrait {
     type State;
     fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
-        where F: FnMut(&Self::State) -> Action;
+        where F: FnMut(usize, &Self::State) -> Action;
 }

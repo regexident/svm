@@ -5,8 +5,7 @@ use std::f64;
 use example::linear::Trait as LinearExampleTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 use problem::binary::Trait as BinaryProblemTrait;
-use solver::linear::perceptron::step::{Trait as StepTrait, Input as StepInput,
-                                       Output as StepOutput};
+use solver::linear::perceptron::step::{Trait as StepTrait, State as StepState};
 use solver::linear::{Action, Error, Trait, Input, Output};
 
 pub struct Solver<S> {
@@ -24,31 +23,23 @@ impl<S, P> Trait<P> for Solver<S>
           P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    type State = StepOutput<P>;
+    type State = StepState<P>;
     fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
-        where F: FnMut(&Self::State) -> Action
+        where F: FnMut(usize, &Self::State) -> Action
     {
-        let mut output = StepOutput {
-            error: f64::INFINITY,
-            epoch: 0,
-            problem: input.problem,
+        let mut epochs = 0;
+        let mut state = StepState {
             bias: 0.0,
             weights: <P::Example as LinearExampleTrait>::Weights::new(),
             gradient: (0.0, <P::Example as LinearExampleTrait>::Weights::new()),
+            error: f64::INFINITY,
         };
-        for epoch in 1..(input.epochs + 1) {
-            let action = callback(&output);
+        for epoch in 1..(input.max_epochs + 1) {
+            epochs = epoch;
+            let action = callback(epoch, &state);
             match action {
                 Action::Continue { eta, momentum } => {
-                    output = self.step.eval(StepInput {
-                        eta: eta,
-                        momentum: momentum,
-                        epoch: epoch,
-                        problem: output.problem,
-                        bias: output.bias,
-                        weights: output.weights,
-                        gradient: output.gradient,
-                    });
+                    state = self.step.eval(input.problem, eta, momentum, state);
                 }
                 Action::Stop => {
                     break;
@@ -56,9 +47,9 @@ impl<S, P> Trait<P> for Solver<S>
             }
         }
         Ok(Output {
-            epoch: output.epoch,
-            bias: output.bias,
-            weights: output.weights,
+            epochs: epochs,
+            bias: state.bias,
+            weights: state.weights,
         })
     }
 }
@@ -79,7 +70,7 @@ mod test {
     use example::vector::dense::Example;
     use problem::binary::owned::Problem;
     use solver::linear::Action as SolverAction;
-    use solver::linear::perceptron::step::{Input as StepInput, Output as StepOutput};
+    use solver::linear::perceptron::step::State as StepState;
     use solver::linear::{Trait as SolverTrait, Input as SolverInput, Output as SolverOutput, Error as SolverError};
 
     type TestExample = Example<f64>;
@@ -91,15 +82,13 @@ mod test {
         where P: BinaryProblemTrait,
               P::Example: LinearExampleTrait
 {
-        fn eval(&mut self, input: StepInput<P>) -> StepOutput<P> {
+        fn eval(&mut self, _: &P, _: f64, _: f64, state: StepState<P>) -> StepState<P> {
             self.0 *= 0.75;
-            StepOutput {
+            StepState {
+                bias: state.bias,
+                weights: state.weights,
+                gradient: state.gradient,
                 error: self.0,
-                epoch: input.epoch,
-                problem: input.problem,
-                bias: input.bias,
-                weights: input.weights,
-                gradient: input.gradient,
             }
         }
     }
@@ -120,10 +109,10 @@ mod test {
         let max_epochs = 10;
         let result: Result<SolverOutput<Example<f64>>, SolverError> =
             solver.solve(SolverInput {
-                epochs: max_epochs,
-                problem: problem,
-            }, |state| {
-                let c: f64 = (state.epoch as u32).into();
+                max_epochs: max_epochs,
+                problem: &problem,
+            }, |epoch, _| {
+                let c: f64 = (epoch as u32).into();
                 let m: f64 = (max_epochs as u32).into();
                 let eta = 1.0 - (c / m);
                 let momentum = 0.0;

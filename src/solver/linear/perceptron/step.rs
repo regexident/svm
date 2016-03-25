@@ -8,35 +8,20 @@ use label::binary::Label as BinaryLabel;
 use std::cmp;
 use rand;
 
-pub struct Input<P>
+pub struct State<P>
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    pub eta: f64,
-    pub momentum: f64,
-    pub epoch: usize,
-    pub problem: P,
     pub bias: f64,
     pub weights: <P::Example as LinearExampleTrait>::Weights,
     pub gradient: (f64, <P::Example as LinearExampleTrait>::Weights),
-}
-
-pub struct Output<P>
-    where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait
-{
     pub error: f64,
-    pub epoch: usize,
-    pub problem: P,
-    pub bias: f64,
-    pub weights: <P::Example as LinearExampleTrait>::Weights,
-    pub gradient: (f64, <P::Example as LinearExampleTrait>::Weights),
 }
 
 pub trait Trait<P>
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait {
-    fn eval(&mut self, input: Input<P>) -> Output<P>;
+    fn eval(&mut self, problem: &P, eta: f64, momentum: f64, state: State<P>) -> State<P>;
 }
 
 pub struct Step {
@@ -67,12 +52,8 @@ impl<P> Trait<P> for Step
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn eval(&mut self, input: Input<P>) -> Output<P> {
+    fn eval(&mut self, problem: &P, eta: f64, momentum: f64, state: State<P>) -> State<P> {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let problem = input.problem;
-        let eta = input.eta;
-        let bias = input.bias;
-        let weights = input.weights;
         let (count, total_error, gradient) = {
             let positive_ids = problem.identifiers(&BinaryLabel::Positive);
             let positive_batch = rand::sample(&mut self.rng, positive_ids, sample_count);
@@ -85,7 +66,7 @@ impl<P> Trait<P> for Step
                 (-1.0, problem.example(&identifier))
             });
             let results = positives.chain(negatives).filter_map(|(expected, example)| {
-                let margin = bias + weights.margin(example);
+                let margin = state.bias + state.weights.margin(example);
                 if (expected * margin) <= self.c {
                     let delta = expected - margin;
                     Some((expected, delta, example))
@@ -101,22 +82,19 @@ impl<P> Trait<P> for Step
                 (count + 1, total_error + delta.abs(), (bias_delta, weights_delta))
             })
         };
-        let new_bias = (bias + gradient.0) + (input.gradient.0 * input.momentum);
-        let new_weights = weights.apply_gradient(&input.gradient.1, input.momentum)
+        let new_bias = (state.bias + gradient.0) + (state.gradient.0 * momentum);
+        let new_weights = state.weights.apply_gradient(&state.gradient.1, momentum)
                                  .apply_gradient(&gradient.1, 1.0);
         let error = if count > 0 {
             total_error / f64::from(count)
         } else {
             0.0
         };
-        let epoch = input.epoch;
-        Output {
-            error: error,
-            epoch: epoch,
-            problem: problem,
+        State {
             bias: new_bias,
             weights: new_weights,
-            gradient: gradient
+            gradient: gradient,
+            error: error,
         }
     }
 }
@@ -143,17 +121,14 @@ mod test {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let input = Input {
-            eta: 0.5,
-            momentum: 0.0,
-            epoch: 0,
-            problem: problem,
+        let input = State {
             bias: 0.0,
             weights: <TestWeights as WeightsTrait<TestExample>>::new(),
-            gradient: (0.0, <TestWeights as WeightsTrait<TestExample>>::new())
+            gradient: (0.0, <TestWeights as WeightsTrait<TestExample>>::new()),
+            error: 0.0,
         };
         let mut step = Step::stochastic(1.0);
-        let Output { error, epoch: _, problem: _, bias: _, weights: _, gradient: _ } = step.eval(input);
+        let State { bias: _, weights: _, gradient: _, error } = step.eval(&problem, 0.5, 0.0, input);
         expect!(error).to(be_close_to(1.0).delta(0.1));
     }
 }
