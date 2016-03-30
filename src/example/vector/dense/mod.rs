@@ -237,14 +237,12 @@ impl<'a, T, U> Div<U> for &'a Example<T>
 impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let mut first = true;
         let _ = write!(f, "[");
-        for item in self {
+        for (index, item) in self.into_iter().enumerate() {
             try! {
-                if !first { write!(f, ", {:?}", item) }
+                if index > 0 { write!(f, ", {:?}", item) }
                 else { write!(f, "{:?}", item) }
             }
-            first = false;
         }
         let _ = write!(f, "]");
         Ok(())
