@@ -75,7 +75,7 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     }
 
     fn support(&self, identifier: &Self::Identifier) -> &(Self::Example, f64) {
-        &self.supports[identifier.clone()]
+        &self.supports[*identifier]
     }
 }
 

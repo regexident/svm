@@ -19,6 +19,7 @@ pub enum Label<T: Clone + Eq> {
 impl<T> Label<T> where T: Clone + Eq
 {
     pub fn path(&self) -> &Vec<T> {
+        #![allow(match_same_arms)]
         match *self {
             Label::Inclusive(ref path) => path,
             Label::Exclusive(ref path) => path,

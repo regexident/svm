@@ -111,10 +111,10 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
                 (None, Some(r)) => (r.clone().into() * scale).into(),
                 _ => unreachable!(),
             };
-            if value != zero {
-                Some((index, value))
-            } else {
+            if value == zero {
                 None
+            } else {
+                Some((index, value))
             }
         }))
     }
@@ -145,10 +145,10 @@ impl<'b, T, U> Add<&'b Example<U>> for Example<T>
                 (None, Some(r)) => r.clone().into(),
                 _ => unreachable!(),
             };
-            if value != zero {
-                Some((index, value))
-            } else {
+            if value == zero {
                 None
+            } else {
+                Some((index, value))
             }
         }))
     }
@@ -179,10 +179,10 @@ impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
                 (None, Some(r)) => r.clone().into(),
                 _ => unreachable!(),
             };
-            if value != zero {
-                Some((index, value))
-            } else {
+            if value == zero {
                 None
+            } else {
+                Some((index, value))
             }
         }))
     }
@@ -208,10 +208,10 @@ impl<T, U> Mul<U> for Example<T>
         let rhs_as_t = rhs.into();
         Example::from_iter(self.into_iter().filter_map(|(index, value)| {
             let new_value = value * rhs_as_t.clone();
-            if new_value != zero {
-                Some((index, new_value))
-            } else {
+            if new_value == zero {
                 None
+            } else {
+                Some((index, new_value))
             }
         }))
     }
@@ -237,10 +237,10 @@ impl<T, U> Div<U> for Example<T>
         let rhs_as_t = rhs.into();
         Example::from_iter(self.into_iter().filter_map(|(index, value)| {
             let new_value = value / rhs_as_t.clone();
-            if new_value != zero {
-                Some((index, new_value))
-            } else {
+            if new_value == zero {
                 None
+            } else {
+                Some((index, new_value))
             }
         }))
     }
@@ -261,7 +261,7 @@ impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Debug
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "[");
         for (fmt_idx, (index, value)) in self.into_iter().enumerate() {
-            let _ = try! {
+            try! {
                 if fmt_idx > 0 { write!(f, ", ({}, {:?})", index, value.clone()) }
                 else { write!(f, "({}, {:?})", index, value.clone()) }
             };
@@ -290,7 +290,7 @@ pub struct Iter<'a, T>(<&'a [Item<T>] as IntoIterator>::IntoIter) where T: 'a;
 impl<'a, T> Iterator for Iter<'a, T> {
     type Item = (usize, &'a T);
     fn next(&mut self) -> Option<Self::Item> {
-        self.0.next().map(|&Item((ref i, ref v))| (i.clone(), v))
+        self.0.next().map(|&Item((ref i, ref v))| (*i, v))
     }
 }
 
