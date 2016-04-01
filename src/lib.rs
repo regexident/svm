@@ -1,6 +1,7 @@
 #![cfg_attr(feature = "lint", allow(unstable_features))]
 #![cfg_attr(feature = "lint", feature(plugin))]
 #![cfg_attr(feature = "lint", plugin(clippy))]
+#![cfg_attr(feature = "lint", plugin(herbie_lint))]
 
 #![feature(zero_one)]
 

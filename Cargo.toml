@@ -8,12 +8,19 @@ ordered_iter = "0.1.0"
 rand = "0.3.13"
 
 [dependencies.clippy]
+version = "^0.0.58"
 optional = true
-version = "^0.0.37"
+
+[dependencies.herbie-lint]
+version = "^1.0.6"
+optional = true
+
+[dependencies.fold_while]
+path = "../fold_while"
 
 [dev-dependencies]
 expectest = "0.4.1"
 
 [features]
+lint = ["clippy", "herbie-lint"]
 default = []
-lint = ["clippy"]

@@ -15,11 +15,11 @@ pub enum Label<T: Clone + Eq> {
 impl<T> LabelTrait for Label<T> where T: Clone + Eq
 {
     fn is_member_of(&self, rhs: &Self) -> bool {
-        #![allow(match_same_arms)]
+        #![cfg_attr(feature = "lint", allow(match_same_arms))]
         match (self, rhs) {
-            (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) => l == r,
+            (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) |
             (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => l == r,
-            (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) => l != r,
+            (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) |
             (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => l != r,
         }
     }
