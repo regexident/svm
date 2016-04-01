@@ -4,8 +4,8 @@ pub use label::Trait as LabelTrait;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Error {
-    UnexpectedNanValue,
-    UnexpectedZeroValue,
+    Nan,
+    Zero,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
