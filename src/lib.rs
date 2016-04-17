@@ -9,6 +9,7 @@
 #[macro_use(expect)]
 extern crate expectest;
 
+extern crate itertools;
 extern crate ordered_iter;
 extern crate rand;
 

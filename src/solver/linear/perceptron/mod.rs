@@ -8,6 +8,9 @@ use problem::binary::Trait as BinaryProblemTrait;
 use solver::linear::perceptron::step::{Trait as StepTrait, State as StepState};
 use solver::linear::{Action, Error, Trait, Input, Output};
 
+use itertools::Itertools;
+use itertools::FoldWhile::{Continue, Done};
+
 pub struct Solver<S> {
     step: S,
 }
@@ -27,29 +30,28 @@ impl<S, P> Trait<P> for Solver<S>
     fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
         where F: FnMut(usize, &Self::State) -> Action
     {
-        let mut epochs = 0;
-        let mut state = StepState {
+        let initial_state = StepState {
             bias: 0.0,
             weights: <P::Example as LinearExampleTrait>::Weights::new(),
             gradient: (0.0, <P::Example as LinearExampleTrait>::Weights::new()),
             error: f64::INFINITY,
         };
-        for epoch in 1..(input.max_epochs + 1) {
-            epochs = epoch;
-            let action = callback(epoch, &state);
-            match action {
+        let epochs = 1..(input.max_epochs + 1);
+        let (epochs, final_state) = epochs.fold_while((0, initial_state), |(_, state), epoch| {
+            match callback(epoch, &state) {
                 Action::Continue { eta, momentum } => {
-                    state = self.step.eval(input.problem, eta, momentum, state);
+                    let new_state = self.step.eval(input.problem, eta, momentum, state);
+                    Continue((epoch, new_state))
                 }
                 Action::Stop => {
-                    break;
+                    Done((epoch, state))
                 }
             }
-        }
+        });
         Ok(Output {
             epochs: epochs,
-            bias: state.bias,
-            weights: state.weights,
+            bias: final_state.bias,
+            weights: final_state.weights,
         })
     }
 }
