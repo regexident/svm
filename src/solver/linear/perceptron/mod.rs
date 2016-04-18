@@ -1,11 +1,9 @@
 pub mod step;
 
-use std::f64;
-
 use example::linear::Trait as LinearExampleTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 use problem::binary::Trait as BinaryProblemTrait;
-use solver::linear::perceptron::step::{Trait as StepTrait, State as StepState};
+use solver::linear::perceptron::step::{Trait as StepTrait};
 use solver::linear::{Action, Error, Trait, Input, Output};
 
 use itertools::Itertools;
@@ -26,30 +24,30 @@ impl<S, P> Trait<P> for Solver<S>
           P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    type State = StepState<P>;
-    fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
-        where F: FnMut(usize, &Self::State) -> Action
+    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<Output<P>, Error>
+        where F: FnMut(&Output<P>, Output<P>, f64) -> Action<Output<P>>
     {
-        let initial_state = StepState {
+        let initial_state = Output {
             bias: 0.0,
             weights: <P::Example as LinearExampleTrait>::Weights::new(),
-            gradient: (0.0, <P::Example as LinearExampleTrait>::Weights::new()),
-            error: f64::INFINITY,
         };
         let epochs = 1..(input.max_epochs + 1);
-        let (epochs, final_state) = epochs.fold_while((0, initial_state), |(_, state), epoch| {
-            match callback(epoch, &state) {
-                Action::Continue { eta, momentum } => {
-                    let new_state = self.step.eval(input.problem, eta, momentum, state);
-                    Continue((epoch, new_state))
+        let final_state = epochs.fold_while(initial_state, |current_state, _epoch| {
+            let (error, gradient) = self.step.eval(input.problem, &current_state);
+            match policy(&current_state, gradient, error) {
+                Action::Continue(gradient) => {
+                    let new_state = Output {
+                        bias: current_state.bias + gradient.bias,
+                        weights: current_state.weights.apply_gradient(&gradient.weights),
+                    };
+                    Continue(new_state)
                 }
                 Action::Stop => {
-                    Done((epoch, state))
+                    Done(current_state)
                 }
             }
         });
         Ok(Output {
-            epochs: epochs,
             bias: final_state.bias,
             weights: final_state.weights,
         })
@@ -64,7 +62,6 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use solver::linear::perceptron::step::Trait as StepTrait;
     use example::linear::Trait as LinearExampleTrait;
     use example::linear::weights::Trait as LinearExampleWeightsTrait;
     use problem::binary::Trait as BinaryProblemTrait;
@@ -72,7 +69,8 @@ mod test {
     use example::vector::dense::Example;
     use problem::binary::owned::Problem;
     use solver::linear::Action as SolverAction;
-    use solver::linear::perceptron::step::State as StepState;
+    use solver::linear::perceptron::step::{Trait as StepTrait};
+
     use solver::linear::{Trait as SolverTrait, Input as SolverInput, Output as SolverOutput, Error as SolverError};
 
     type TestExample = Example<f64>;
@@ -84,14 +82,13 @@ mod test {
         where P: BinaryProblemTrait,
               P::Example: LinearExampleTrait
 {
-        fn eval(&mut self, _: &P, _: f64, _: f64, state: StepState<P>) -> StepState<P> {
+        fn eval(&mut self, _problem: &P, state: &SolverOutput<P>) -> (f64, SolverOutput<P>) {
             self.0 *= 0.75;
-            StepState {
-                bias: state.bias,
-                weights: state.weights,
-                gradient: state.gradient,
-                error: self.0,
-            }
+            let &SolverOutput { ref bias, ref weights } = state;
+            (self.0, SolverOutput {
+                bias: bias.clone(),
+                weights: weights.clone(),
+            })
         }
     }
 
@@ -109,19 +106,18 @@ mod test {
         let step = DummyStep(1.0);
         let mut solver = Solver::new(step);
         let max_epochs = 10;
-        let result: Result<SolverOutput<Example<f64>>, SolverError> =
+        let mut epoch = 0;
+        let result: Result<SolverOutput<Problem<Example<f64>>>, SolverError> =
             solver.solve(SolverInput {
                 max_epochs: max_epochs,
                 problem: &problem,
-            }, |epoch, _| {
+            }, |state, mut gradient, error| {
+                epoch += 1;
                 let c: f64 = (epoch as u32).into();
                 let m: f64 = (max_epochs as u32).into();
                 let eta = 1.0 - (c / m);
-                let momentum = 0.0;
-                SolverAction::Continue {
-                    eta: eta,
-                    momentum: momentum,
-                }
+                // gradient.weights FIXME!!
+                SolverAction::Continue(gradient)
             });
         expect!(result).to(be_ok());
     }

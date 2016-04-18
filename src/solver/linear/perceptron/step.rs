@@ -2,26 +2,16 @@ use example::linear::Trait as LinearExampleTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
-
 use label::binary::Label as BinaryLabel;
+use solver::linear::Output;
 
 use std::cmp;
 use rand;
 
-pub struct State<P>
-    where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait
-{
-    pub bias: f64,
-    pub weights: <P::Example as LinearExampleTrait>::Weights,
-    pub gradient: (f64, <P::Example as LinearExampleTrait>::Weights),
-    pub error: f64,
-}
-
 pub trait Trait<P>
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait {
-    fn eval(&mut self, problem: &P, eta: f64, momentum: f64, state: State<P>) -> State<P>;
+    fn eval(&mut self, problem: &P, state: &Output<P>) -> (f64, Output<P>);
 }
 
 pub struct Step {
@@ -46,15 +36,21 @@ impl Step {
             rng: rand::weak_rng(),
         }
     }
+
+    fn update_avg_error(previous_avg: f64, current: f64, count: usize) -> f64 {
+        (previous_avg * ((count - 1) as f64) / (count as f64)) + (current / (count as f64))
+    }
 }
 
 impl<P> Trait<P> for Step
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn eval(&mut self, problem: &P, eta: f64, momentum: f64, state: State<P>) -> State<P> {
+    // type Weights = <P::Example as LinearExampleTrait>::Weights;
+
+    fn eval(&mut self, problem: &P, state: &Output<P>) -> (f64, Output<P>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let (count, total_error, gradient) = {
+        let (error, gradient): (f64, Output<P>) = {
             let positive_ids = problem.identifiers(&BinaryLabel::Positive);
             let positive_batch = rand::sample(&mut self.rng, positive_ids, sample_count);
             let positives = positive_batch.into_iter().map(|identifier| {
@@ -74,28 +70,22 @@ impl<P> Trait<P> for Step
                     None
                 }
             });
-            results.fold((0, 0.0, (0.0, <P::Example as LinearExampleTrait>::Weights::new())), |acc, result| {
-                let (count, total_error, (bias, weights)) = acc;
+            let zero_gradient = Output {
+                bias: 0.0,
+                weights: <P::Example as LinearExampleTrait>::Weights::new(),
+            };
+            results.enumerate().fold((0.0, zero_gradient), |acc, (i, result)| {
+                let (error, gradient) = acc;
                 let (expected, delta, example) = result;
-                let bias_delta = bias + eta * expected;
-                let weights_delta = weights.apply_example(example, eta * expected);
-                (count + 1, total_error + delta.abs(), (bias_delta, weights_delta))
+                let new_error = Step::update_avg_error(error, delta.abs(), i + 1);
+                let new_gradient = Output {
+                    bias: gradient.bias + expected,
+                    weights: gradient.weights.apply_example(example, expected),
+                };
+                (new_error, new_gradient)
             })
         };
-        let new_bias = (state.bias + gradient.0) + (state.gradient.0 * momentum);
-        let new_weights = state.weights.apply_gradient(&state.gradient.1, momentum)
-                                 .apply_gradient(&gradient.1, 1.0);
-        let error = if count > 0 {
-            total_error / f64::from(count)
-        } else {
-            0.0
-        };
-        State {
-            bias: new_bias,
-            weights: new_weights,
-            gradient: gradient,
-            error: error,
-        }
+        (error, gradient)
     }
 }
 
@@ -113,6 +103,8 @@ mod test {
     use example::vector::dense::Example;
     use problem::binary::owned::Problem;
 
+    use solver::linear::Output;
+
     type TestExample = Example<f64>;
     type TestWeights = Example<f64>;
 
@@ -121,14 +113,12 @@ mod test {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let input = State {
+        let input = Output {
             bias: 0.0,
             weights: <TestWeights as WeightsTrait<TestExample>>::new(),
-            gradient: (0.0, <TestWeights as WeightsTrait<TestExample>>::new()),
-            error: 0.0,
         };
         let mut step = Step::stochastic(1.0);
-        let State { bias: _, weights: _, gradient: _, error } = step.eval(&problem, 0.5, 0.0, input);
+        let (error, gradient) = step.eval(&problem, &input);
         expect!(error).to(be_close_to(1.0).delta(0.1));
     }
 }

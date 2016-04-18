@@ -4,11 +4,8 @@ use example::linear::Trait as LinearExampleTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 
 #[derive(Clone, PartialEq, Debug)]
-pub enum Action {
-    Continue {
-        eta: f64,
-        momentum: f64,
-    },
+pub enum Action<S> {
+    Continue(S),
     Stop,
 }
 
@@ -23,17 +20,39 @@ pub struct Input<'a, P> where P: 'a {
     pub problem: &'a P,
 }
 
-#[derive(PartialEq, Debug)]
-pub struct Output<W> {
-    pub epochs: usize,
+pub struct Output<P>
+    where P: BinaryProblemTrait,
+          P::Example: LinearExampleTrait {
     pub bias: f64,
-    pub weights: W,
+    pub weights: <P::Example as LinearExampleTrait>::Weights,
+}
+
+impl<P> PartialEq<Output<P>> for Output<P>
+    where P: BinaryProblemTrait,
+          P::Example: LinearExampleTrait,
+          <P::Example as LinearExampleTrait>::Weights: PartialEq {
+    fn eq(&self, other: &Output<P>) -> bool {
+        self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
+    }
+}
+
+impl<P> ::std::fmt::Debug for Output<P>
+where P: BinaryProblemTrait,
+      P::Example: LinearExampleTrait,
+      <P::Example as LinearExampleTrait>::Weights: ::std::fmt::Debug
+{
+    fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
+        let _ = write!(f, "{{ ");
+        let _ = write!(f, "bias: {}, ", self.bias);
+        let _ = write!(f, "weights: {:?}", self.weights);
+        let _ = write!(f, " }}");
+        Ok(())
+    }
 }
 
 pub trait Trait<P>
 where P: BinaryProblemTrait,
       P::Example: LinearExampleTrait {
-    type State;
-    fn solve<F>(&mut self, input: Input<P>, mut callback: F) -> Result<Output<<P::Example as LinearExampleTrait>::Weights>, Error>
-        where F: FnMut(usize, &Self::State) -> Action;
+    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<Output<P>, Error>
+        where F: FnMut(&Output<P>, Output<P>, f64) -> Action<Output<P>>;
 }
