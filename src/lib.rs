@@ -23,3 +23,4 @@ pub mod example;
 pub mod problem;
 pub mod solver;
 pub mod model;
+pub mod gradient;
