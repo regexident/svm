@@ -1,7 +1,7 @@
 pub mod item;
 
 use std::fmt;
-pub use std::ops::{Add, Sub, Mul, Div};
+pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
 
 pub use example::Trait as ExampleTrait;
@@ -59,7 +59,7 @@ impl<T> ExampleTrait for Example<T> where T: Clone
 {}
 
 impl<T> VectorExampleTrait for Example<T>
-    where T: Clone + Add<T, Output = T> + From<f64> + Into<f64> + Default
+    where T: Clone + AddAssign<T> + From<f64> + Into<f64> + Default
 {}
 
 impl<T> LinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
@@ -114,7 +114,7 @@ impl<T, U> Dot<Example<U>> for Example<T>
 }
 
 impl<T, U> AddScaled<Example<U>, f64> for Example<T>
-    where T: Clone + Default + Add<T, Output = T> + From<f64>,
+    where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
@@ -122,14 +122,14 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
         self.resize_if_necessary(rhs);
         for (l, r) in self.0.iter_mut().zip(rhs) {
             let scaled: T = (r.clone().into() * scale).into();
-            *l = l.clone() + scaled;
+            *l += scaled;
         }
         self
     }
 }
 
 impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
-    where T: Clone + Default + Add<T, Output = T> + From<f64>,
+    where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
@@ -139,21 +139,18 @@ impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
 }
 
 impl<'b, T, U> Add<&'b Example<U>> for Example<T>
-    where T: Clone + Default + Add<T, Output = T>,
+    where T: Clone + Default + AddAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn add(mut self, rhs: &'b Example<U>) -> Self::Output {
-        self.resize_if_necessary(rhs);
-        for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs = lhs.clone() + rhs.clone().into();
-        }
+        self += rhs;
         self
     }
 }
 
 impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
-    where T: Clone + Default + Add<T, Output = T>,
+    where T: Clone + Default + AddAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -162,22 +159,34 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
     }
 }
 
+impl<'a, T, U> AddAssign<&'a Example<U>> for Example<T>
+    where T: Clone + Default + AddAssign<T>,
+          U: Clone + Into<T>
+{
+    fn add_assign(&mut self, rhs: &'a Example<U>) {
+        self.resize_if_necessary(rhs);
+        for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
+            *lhs += rhs.clone().into();
+        }
+    }
+}
+
 impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
-    where T: Clone + Default + Sub<T, Output = T>,
+    where T: Clone + Default + SubAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn sub(mut self, rhs: &'b Example<U>) -> Self::Output {
         self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs = lhs.clone() - rhs.clone().into();
+            *lhs -= rhs.clone().into();
         }
         self
     }
 }
 
 impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
-    where T: Clone + Default + Sub<T, Output = T>,
+    where T: Clone + Default + SubAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -186,22 +195,34 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
     }
 }
 
+impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
+    where T: Clone + Default + SubAssign<T>,
+          U: Clone + Into<T>
+{
+    fn sub_assign(&mut self, rhs: &'a Example<U>) {
+        self.resize_if_necessary(rhs);
+        for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
+            *lhs -= rhs.clone().into();
+        }
+    }
+}
+
 impl<T, U> Mul<U> for Example<T>
-    where T: Clone + Default + Mul<T, Output = T>,
+    where T: Clone + Default + MulAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn mul(mut self, rhs: U) -> Self::Output {
         let rhs_as_t = rhs.into();
         for lhs in &mut self.0 {
-            *lhs = lhs.clone() * rhs_as_t.clone();
+            *lhs *= rhs_as_t.clone();
         }
         self
     }
 }
 
 impl<'a, T, U> Mul<U> for &'a Example<T>
-    where T: Clone + Default + Mul<T, Output = T>,
+    where T: Clone + Default + MulAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -211,21 +232,21 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
 }
 
 impl<T, U> Div<U> for Example<T>
-    where T: Clone + Default + Div<T, Output = T>,
+    where T: Clone + Default + DivAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
     fn div(mut self, rhs: U) -> Self::Output {
         let rhs_as_t = rhs.into();
         for lhs in &mut self.0 {
-            *lhs = lhs.clone() / rhs_as_t.clone();
+            *lhs /= rhs_as_t.clone();
         }
         self
     }
 }
 
 impl<'a, T, U> Div<U> for &'a Example<T>
-    where T: Clone + Default + Div<T, Output = T>,
+    where T: Clone + Default + DivAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Example<T>;
@@ -278,8 +299,8 @@ impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
         self.add_scaled(example, factor)
     }
 
-    fn apply_gradient(self, gradient: &Self, factor: f64) -> Self {
-        self.add_scaled(gradient, factor)
+    fn apply_gradient(self, gradient: &Self) -> Self {
+        self.add(gradient)
     }
 
     fn margin(&self, rhs: &Example<T>) -> f64 {

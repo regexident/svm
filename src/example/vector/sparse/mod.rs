@@ -3,7 +3,7 @@ pub mod item;
 use std::fmt;
 use std::num::Zero;
 
-pub use std::ops::{Add, Sub, Mul, Div};
+pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 pub use std::iter::{IntoIterator, FromIterator};
 
 pub use example::Trait as ExampleTrait;
@@ -310,8 +310,8 @@ impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
         self.add_scaled(example, factor)
     }
 
-    fn apply_gradient(self, gradient: &Self, factor: f64) -> Self {
-        self.add_scaled(gradient, factor)
+    fn apply_gradient(self, gradient: &Self) -> Self {
+        self.add(gradient)
     }
 
     fn margin(&self, rhs: &Example<T>) -> f64 {

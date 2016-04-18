@@ -1,6 +1,6 @@
 pub use std::ops::{Deref, DerefMut};
 pub use std::cmp::{PartialOrd, Ordering};
-pub use std::ops::{Add, Sub, Mul, Div};
+pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Item<T>(pub (usize, T));
@@ -32,18 +32,18 @@ impl<T> DerefMut for Item<T> {
 }
 
 impl<T, U> Add<U> for Item<T>
-    where T: Add<T, Output = T>,
+    where T: AddAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
     fn add(mut self, rhs: U) -> Self::Output {
-        (self.0).1 = (self.0).1 + rhs.into();
+        self += rhs;
         self
     }
 }
 
 impl<'a, T, U> Add<U> for &'a Item<T>
-    where T: Clone + Add<T, Output = T>,
+    where T: Clone + AddAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
@@ -52,19 +52,28 @@ impl<'a, T, U> Add<U> for &'a Item<T>
     }
 }
 
+impl<T, U> AddAssign<U> for Item<T>
+    where T: AddAssign<T>,
+          U: Clone + Into<T>
+{
+    fn add_assign(&mut self, rhs: U) {
+        (self.0).1 += rhs.into();
+    }
+}
+
 impl<T, U> Sub<U> for Item<T>
-    where T: Sub<T, Output = T>,
+    where T: SubAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
     fn sub(mut self, rhs: U) -> Self::Output {
-        (self.0).1 = (self.0).1 - rhs.into();
+        self -= rhs;
         self
     }
 }
 
 impl<'a, T, U> Sub<U> for &'a Item<T>
-    where T: Clone + Sub<T, Output = T>,
+    where T: Clone + SubAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
@@ -73,19 +82,28 @@ impl<'a, T, U> Sub<U> for &'a Item<T>
     }
 }
 
+impl<T, U> SubAssign<U> for Item<T>
+    where T: SubAssign<T>,
+          U: Clone + Into<T>
+{
+    fn sub_assign(&mut self, rhs: U) {
+        (self.0).1 -= rhs.into();
+    }
+}
+
 impl<T, U> Mul<U> for Item<T>
-    where T: Mul<T, Output = T>,
+    where T: MulAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
     fn mul(mut self, rhs: U) -> Self::Output {
-        (self.0).1 = (self.0).1 * rhs.into();
+        self *= rhs;
         self
     }
 }
 
 impl<'a, T, U> Mul<U> for &'a Item<T>
-    where T: Clone + Mul<T, Output = T>,
+    where T: Clone + MulAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
@@ -94,24 +112,42 @@ impl<'a, T, U> Mul<U> for &'a Item<T>
     }
 }
 
+impl<T, U> MulAssign<U> for Item<T>
+    where T: MulAssign<T>,
+          U: Clone + Into<T>
+{
+    fn mul_assign(&mut self, rhs: U) {
+        (self.0).1 *= rhs.into();
+    }
+}
+
 impl<T, U> Div<U> for Item<T>
-    where T: Div<T, Output = T>,
+    where T: DivAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
     fn div(mut self, rhs: U) -> Self::Output {
-        (self.0).1 = (self.0).1 / rhs.into();
+        self /= rhs;
         self
     }
 }
 
 impl<'a, T, U> Div<U> for &'a Item<T>
-    where T: Clone + Div<T, Output = T>,
+    where T: Clone + DivAssign<T>,
           U: Clone + Into<T>
 {
     type Output = Item<T>;
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
+    }
+}
+
+impl<T, U> DivAssign<U> for Item<T>
+    where T: DivAssign<T>,
+          U: Clone + Into<T>
+{
+    fn div_assign(&mut self, rhs: U) {
+        (self.0).1 /= rhs.into();
     }
 }
 
