@@ -1,5 +1,3 @@
-pub mod item;
-
 use std::fmt;
 use std::num::Zero;
 
@@ -12,7 +10,6 @@ pub use example::linear::Trait as LinearExampleTrait;
 pub use example::nonlinear::Trait as NonLinearExampleTrait;
 pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
 
-pub use example::vector::sparse::item::Item;
 pub use ordered_iter::OrderedMapIterator;
 
 #[macro_export]
@@ -24,6 +21,9 @@ macro_rules! sparse_vec {
         Example::from_iter(vec![$(($i, $v),),*])
     };
 }
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct Item<T>(pub (usize, T));
 
 /// A sparse vector representation with efficient iteration.
 #[derive(Clone, PartialEq)]
@@ -331,7 +331,7 @@ mod test {
 
     macro_rules! itemize {
         ($vec:expr) => {
-            $vec.into_iter().map(|v| Item::from(v)).collect()
+            $vec.into_iter().map(|(i, v)| Item((i, v))).collect()
         };
     }
 

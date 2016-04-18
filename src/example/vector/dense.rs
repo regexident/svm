@@ -1,5 +1,3 @@
-pub mod item;
-
 use std::fmt;
 pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
@@ -9,8 +7,6 @@ pub use example::vector::{Dot, AddScaled, Trait as VectorExampleTrait};
 pub use example::linear::Trait as LinearExampleTrait;
 pub use example::nonlinear::Trait as NonLinearExampleTrait;
 pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
-
-pub use example::vector::dense::item::Item;
 
 #[macro_export]
 macro_rules! dense_vec {
@@ -24,6 +20,9 @@ macro_rules! dense_vec {
         Example::from_iter(vec![$($x,),*])
     };
 }
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Item<T>(pub T);
 
 /// A dense vector representation with efficient iteration.
 #[derive(Clone, PartialEq)]
@@ -122,7 +121,7 @@ impl<T, U> AddScaled<Example<U>, f64> for Example<T>
         self.resize_if_necessary(rhs);
         for (l, r) in self.0.iter_mut().zip(rhs) {
             let scaled: T = (r.clone().into() * scale).into();
-            *l += scaled;
+            l.0 += scaled;
         }
         self
     }
@@ -166,7 +165,7 @@ impl<'a, T, U> AddAssign<&'a Example<U>> for Example<T>
     fn add_assign(&mut self, rhs: &'a Example<U>) {
         self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs += rhs.clone().into();
+            lhs.0 += rhs.clone().into();
         }
     }
 }
@@ -179,7 +178,7 @@ impl<'b, T, U> Sub<&'b Example<U>> for Example<T>
     fn sub(mut self, rhs: &'b Example<U>) -> Self::Output {
         self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs -= rhs.clone().into();
+            lhs.0 -= rhs.clone().into();
         }
         self
     }
@@ -202,7 +201,7 @@ impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
     fn sub_assign(&mut self, rhs: &'a Example<U>) {
         self.resize_if_necessary(rhs);
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            *lhs -= rhs.clone().into();
+            lhs.0 -= rhs.clone().into();
         }
     }
 }
@@ -215,7 +214,7 @@ impl<T, U> Mul<U> for Example<T>
     fn mul(mut self, rhs: U) -> Self::Output {
         let rhs_as_t = rhs.into();
         for lhs in &mut self.0 {
-            *lhs *= rhs_as_t.clone();
+            lhs.0 *= rhs_as_t.clone();
         }
         self
     }
@@ -239,7 +238,7 @@ impl<T, U> Div<U> for Example<T>
     fn div(mut self, rhs: U) -> Self::Output {
         let rhs_as_t = rhs.into();
         for lhs in &mut self.0 {
-            *lhs /= rhs_as_t.clone();
+            lhs.0 /= rhs_as_t.clone();
         }
         self
     }
@@ -320,7 +319,7 @@ mod test {
 
     macro_rules! itemize {
         ($vec:expr) => {
-            $vec.into_iter().map(|v| Item::from(v)).collect()
+            $vec.into_iter().map(|v| Item(v)).collect()
         };
     }
 
