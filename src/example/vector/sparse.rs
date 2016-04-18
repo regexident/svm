@@ -200,7 +200,7 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
 
 impl<T, U> Mul<U> for Example<T>
     where T: Clone + Zero + PartialEq + Mul<T, Output = T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn mul(self, rhs: U) -> Self::Output {
@@ -219,7 +219,7 @@ impl<T, U> Mul<U> for Example<T>
 
 impl<'a, T, U> Mul<U> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Mul<T, Output = T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn mul(self, rhs: U) -> Self::Output {
@@ -227,9 +227,21 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
     }
 }
 
+impl<'a, T, U> MulAssign<U> for Example<T>
+    where T: Clone + Zero + PartialEq + MulAssign<T>,
+          U: Into<T>
+{
+    fn mul_assign(&mut self, rhs: U) {
+        let into: T = rhs.into();
+        for lhs in &mut self.0 {
+            (lhs.0).1 *= into.clone();
+        }
+    }
+}
+
 impl<T, U> Div<U> for Example<T>
     where T: Clone + Zero + PartialEq + Div<T, Output = T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn div(self, rhs: U) -> Self::Output {
@@ -248,11 +260,23 @@ impl<T, U> Div<U> for Example<T>
 
 impl<'a, T, U> Div<U> for &'a Example<T>
     where T: Clone + Zero + PartialEq + Div<T, Output = T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
+    }
+}
+
+impl<'a, T, U> DivAssign<U> for Example<T>
+    where T: Clone + Zero + PartialEq + DivAssign<T>,
+          U: Into<T>
+{
+    fn div_assign(&mut self, rhs: U) {
+        let into: T = rhs.into();
+        for lhs in &mut self.0 {
+            (lhs.0).1 /= into.clone();
+        }
     }
 }
 

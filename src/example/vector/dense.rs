@@ -208,21 +208,18 @@ impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
 
 impl<T, U> Mul<U> for Example<T>
     where T: Clone + Default + MulAssign<T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn mul(mut self, rhs: U) -> Self::Output {
-        let rhs_as_t = rhs.into();
-        for lhs in &mut self.0 {
-            lhs.0 *= rhs_as_t.clone();
-        }
+        self *= rhs;
         self
     }
 }
 
 impl<'a, T, U> Mul<U> for &'a Example<T>
     where T: Clone + Default + MulAssign<T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn mul(self, rhs: U) -> Self::Output {
@@ -230,27 +227,48 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
     }
 }
 
+impl<'a, T, U> MulAssign<U> for Example<T>
+    where T: Clone + Default + MulAssign<T>,
+          U: Into<T>
+{
+    fn mul_assign(&mut self, rhs: U) {
+        let into: T = rhs.into();
+        for lhs in &mut self.0 {
+            lhs.0 *= into.clone();
+        }
+    }
+}
+
 impl<T, U> Div<U> for Example<T>
     where T: Clone + Default + DivAssign<T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn div(mut self, rhs: U) -> Self::Output {
-        let rhs_as_t = rhs.into();
-        for lhs in &mut self.0 {
-            lhs.0 /= rhs_as_t.clone();
-        }
+        self /= rhs;
         self
     }
 }
 
 impl<'a, T, U> Div<U> for &'a Example<T>
     where T: Clone + Default + DivAssign<T>,
-          U: Clone + Into<T>
+          U: Into<T>
 {
     type Output = Example<T>;
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
+    }
+}
+
+impl<'a, T, U> DivAssign<U> for Example<T>
+    where T: Clone + Default + DivAssign<T>,
+          U: Into<T>
+{
+    fn div_assign(&mut self, rhs: U) {
+        let into: T = rhs.into();
+        for lhs in &mut self.0 {
+            lhs.0 /= into.clone();
+        }
     }
 }
 
