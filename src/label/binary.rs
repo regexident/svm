@@ -32,6 +32,15 @@ impl Not for Label {
     }
 }
 
+impl Into<f64> for Label {
+    fn into(self) -> f64 {
+        match self {
+            Label::Positive => 1.0,
+            Label::Negative => -1.0,
+        }
+    }
+}
+
 #[cfg(test)]
 mod test {
     use expectest::prelude::*;
