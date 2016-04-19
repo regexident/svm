@@ -45,10 +45,12 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
+    #[inline]
     fn new<P>(kernel: Self::Kernel, problem: &P) -> Self where P: BinaryProblemTrait<Example=Self::NonLinearExample> {
         Model::new_with(kernel, problem, 0.0, vec![])
     }
 
+    #[inline]
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
     where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)>
     {
@@ -62,6 +64,7 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
         }
     }
 
+    #[inline]
     fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
     where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)> {
         let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
@@ -73,18 +76,22 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
         self
     }
 
+    #[inline]
     fn kernel(&self) -> &Self::Kernel {
         &self.kernel
     }
 
+    #[inline]
     fn bias(&self) -> f64 {
         self.bias
     }
 
+    #[inline]
     fn identifiers(&self) -> Self::Identifiers {
         0..(self.supports.len())
     }
 
+    #[inline]
     fn support(&self, identifier: &Self::Identifier) -> &(Self::Example, f64) {
         &self.supports[*identifier]
     }

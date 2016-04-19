@@ -11,6 +11,7 @@ pub struct Gradient<E>
 
 impl<E> Gradient<E>
     where E: LinearExampleTrait {
+    #[inline]
     pub fn new() -> Self {
         Gradient {
             bias: 0.0,
@@ -18,6 +19,7 @@ impl<E> Gradient<E>
         }
     }
 
+    #[inline]
     pub fn new_with(bias: f64, weights: <E as LinearExampleTrait>::Weights) -> Self {
         Gradient {
             bias: bias,

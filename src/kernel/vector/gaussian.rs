@@ -7,6 +7,7 @@ pub struct Kernel {
 }
 
 impl Kernel {
+    #[inline]
     pub fn new(gamma: f64) -> Self {
         Kernel { gamma: gamma }
     }
@@ -14,6 +15,7 @@ impl Kernel {
 
 impl<E> KernelTrait<E> for Kernel where E: VectorExampleTrait
 {
+    #[inline]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         ((0.0 - self.gamma) * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
     }

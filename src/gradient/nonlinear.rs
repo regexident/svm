@@ -11,6 +11,7 @@ pub struct Gradient<P>
 
 impl<P> Gradient<P>
     where P: BinaryProblemTrait {
+    #[inline]
     pub fn new() -> Self {
         Gradient {
             bias: 0.0,
@@ -18,6 +19,7 @@ impl<P> Gradient<P>
         }
     }
 
+    #[inline]
     pub fn new_with(bias: f64, supports: HashMap<P::Identifier, f64>) -> Self {
         Gradient {
             bias: bias,

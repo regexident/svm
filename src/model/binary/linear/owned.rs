@@ -35,12 +35,14 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     type LinearExample = E;
     type Weights = W;
 
+    #[inline]
     fn new() -> Self {
         let bias = 0.0;
         let weights = W::new();
         Model::new_with(bias, weights)
     }
 
+    #[inline]
     fn new_with(bias: f64, weights: W) -> Self {
         Model {
             bias: bias,
@@ -48,16 +50,19 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
         }
     }
 
+    #[inline]
     fn update(mut self, bias: f64, weights: Self::Weights) -> Self {
         self.bias = bias;
         self.weights = weights;
         self
     }
 
+    #[inline]
     fn bias(&self) -> f64 {
         self.bias
     }
 
+    #[inline]
     fn weights(&self) -> &Self::Weights {
         &self.weights
     }

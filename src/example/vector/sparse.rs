@@ -30,14 +30,17 @@ pub struct Item<T>(pub (usize, T));
 pub struct Example<T>(Vec<Item<T>>);
 
 impl<T> Example<T> {
+    #[inline]
     pub fn new(items: Vec<Item<T>>) -> Example<T> {
         Example(items)
     }
 
+    #[inline]
     pub fn len(&self) -> usize {
         self.0.len()
     }
 
+    #[inline]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -61,6 +64,7 @@ impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone
 {}
 
 impl<T> FromIterator<(usize, T)> for Example<T> {
+    #[inline]
     fn from_iter<I: IntoIterator<Item = (usize, T)>>(iter: I) -> Self {
         let items = iter.into_iter().map(Item);
         Example::new(items.collect())
@@ -70,6 +74,7 @@ impl<T> FromIterator<(usize, T)> for Example<T> {
 impl<T> IntoIterator for Example<T> {
     type Item = (usize, T);
     type IntoIter = IntoIter<T>;
+    #[inline]
     fn into_iter(self) -> Self::IntoIter {
         IntoIter(self.0.into_iter())
     }
@@ -78,6 +83,7 @@ impl<T> IntoIterator for Example<T> {
 impl<'a, T> IntoIterator for &'a Example<T> {
     type Item = (usize, &'a T);
     type IntoIter = Iter<'a, T>;
+    #[inline]
     fn into_iter(self) -> Self::IntoIter {
         Iter(self.0.iter())
     }
@@ -87,6 +93,7 @@ impl<T, U> Dot<Example<U>> for Example<T>
     where T: Clone + Into<f64>,
           U: Clone + Into<f64>
 {
+    #[inline]
     fn dot(&self, rhs: &Example<U>) -> f64 {
         self.into_iter()
             .inner_join_map(rhs.into_iter())
@@ -125,6 +132,7 @@ impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
+    #[inline]
     fn add_scaled(self, rhs: &Example<U>, scale: f64) -> Self::Output {
         self.clone().add_scaled(rhs, scale)
     }
@@ -159,6 +167,7 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
           U: Clone + Into<T>
 {
     type Output = Example<T>;
+    #[inline]
     fn add(self, rhs: &'b Example<U>) -> Self::Output {
         self.clone() + rhs
     }
@@ -193,6 +202,7 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
           U: Clone + Into<T>
 {
     type Output = Example<T>;
+    #[inline]
     fn sub(self, rhs: &'b Example<U>) -> Self::Output {
         self.clone() - rhs
     }
@@ -222,6 +232,7 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
           U: Into<T>
 {
     type Output = Example<T>;
+    #[inline]
     fn mul(self, rhs: U) -> Self::Output {
         self.clone() * rhs
     }
@@ -231,6 +242,7 @@ impl<'a, T, U> MulAssign<U> for Example<T>
     where T: Clone + Zero + PartialEq + MulAssign<T>,
           U: Into<T>
 {
+    #[inline]
     fn mul_assign(&mut self, rhs: U) {
         let into: T = rhs.into();
         for lhs in &mut self.0 {
@@ -263,6 +275,7 @@ impl<'a, T, U> Div<U> for &'a Example<T>
           U: Into<T>
 {
     type Output = Example<T>;
+    #[inline]
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
     }
@@ -272,6 +285,7 @@ impl<'a, T, U> DivAssign<U> for Example<T>
     where T: Clone + Zero + PartialEq + DivAssign<T>,
           U: Into<T>
 {
+    #[inline]
     fn div_assign(&mut self, rhs: U) {
         let into: T = rhs.into();
         for lhs in &mut self.0 {
@@ -326,22 +340,27 @@ impl<'a, T> OrderedMapIterator for Iter<'a, T> {
 impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
     where T: Clone + Add<T, Output = T> + Into<f64>
 {
+    #[inline]
     fn new() -> Self {
         Self::new(vec![])
     }
 
+    #[inline]
     fn apply_example(self, example: &Example<T>, factor: f64) -> Self {
         self.add_scaled(example, factor)
     }
 
+    #[inline]
     fn apply_gradient(self, gradient: &Self) -> Self {
         self.add(gradient)
     }
 
+    #[inline]
     fn margin(&self, rhs: &Example<T>) -> f64 {
         self.dot(rhs)
     }
 
+    #[inline]
     fn squared_magnitude(&self) -> f64 {
         self.dot(&self)
     }

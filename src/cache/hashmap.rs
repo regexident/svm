@@ -11,6 +11,7 @@ pub struct Cache<K, V>
 
 impl<K, V> Cache<K, V> where K: Clone + Eq + Hash
 {
+    #[inline]
     pub fn new() -> Self {
         Cache { map: HashMap::new() }
     }
@@ -20,6 +21,7 @@ impl<K, V> CacheTrait for Cache<K, V> where K: Clone + Eq + Hash
 {
     type Key = K;
     type Value = V;
+    #[inline]
     fn get_or_insert<F>(&mut self, key: K, f: F) -> &V
         where F: FnOnce() -> V
     {

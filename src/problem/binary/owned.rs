@@ -34,6 +34,7 @@ impl<E> ProblemTrait for Problem<E> where E: ExampleTrait
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
+    #[inline]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         match *label {
             BinaryLabel::Positive => (self.identifiers.0).clone(),
@@ -41,6 +42,7 @@ impl<E> ProblemTrait for Problem<E> where E: ExampleTrait
         }
     }
 
+    #[inline]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         &self.examples[*identifier]
     }
