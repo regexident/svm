@@ -41,7 +41,8 @@ impl<S, P> Trait<P> for Solver<S>
                     let current_weights = current_model.weights().clone();
                     let new_bias = current_bias + gradient.bias;
                     let new_weights = current_weights.apply_gradient(&gradient.weights);
-                    Continue(Model::new_with(new_bias, new_weights))
+                    let new_model = current_model.update(new_bias, new_weights);
+                    Continue(new_model)
                 }
                 Action::Stop => {
                     Done(current_model)

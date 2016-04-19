@@ -48,6 +48,12 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
         }
     }
 
+    fn update(mut self, bias: f64, weights: Self::Weights) -> Self {
+        self.bias = bias;
+        self.weights = weights;
+        self
+    }
+
     fn bias(&self) -> f64 {
         self.bias
     }

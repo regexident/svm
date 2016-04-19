@@ -62,6 +62,17 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
         }
     }
 
+    fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
+    where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)> {
+        let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
+            (problem.example(&identifier).clone(), alpha)
+        }).collect();
+        self.kernel = kernel;
+        self.bias = bias;
+        self.supports = supports;
+        self
+    }
+
     fn kernel(&self) -> &Self::Kernel {
         &self.kernel
     }

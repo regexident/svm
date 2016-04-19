@@ -18,6 +18,9 @@ where Self::Example: NonLinearExampleTrait {
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
     where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)>;
 
+    fn update<P, I>(self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
+    where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)>;
+
     fn bias(&self) -> f64;
     fn kernel(&self) -> &Self::Kernel;
     fn identifiers(&self) -> Self::Identifiers;
