@@ -111,7 +111,7 @@ mod test {
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
         let model = Model::new();
-        let heuristic = Heuristic::new();
+        let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, heuristic);
         let (error, gradient) = step.eval(&problem, &model);
         expect!(gradient).to(be_equal_to(Gradient {
