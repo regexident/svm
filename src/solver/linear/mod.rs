@@ -18,14 +18,17 @@ pub enum Error {
 }
 
 #[derive(PartialEq, Debug)]
-pub struct Input<'a, P> where P: 'a {
+pub struct Input<'a, P>
+    where P: 'a
+{
     pub max_epochs: usize,
     pub problem: &'a P,
 }
 
 pub trait Trait<P>
-where P: BinaryProblemTrait,
-      P::Example: LinearExampleTrait {
+    where P: BinaryProblemTrait,
+          P::Example: LinearExampleTrait
+{
     fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<Model<P::Example>, Error>
         where F: FnMut(&Model<P::Example>, Gradient<P::Example>, f64) -> Action<Gradient<P::Example>>;
 }

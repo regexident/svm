@@ -12,16 +12,18 @@ pub struct Model<E>
     where E: LinearExampleTrait
 {
     bias: f64,
-    weights: <E as LinearExampleTrait>::Weights,
+    weights: E::Weights,
 }
 
-impl<E> ModelTrait for Model<E> where E: LinearExampleTrait
+impl<E> ModelTrait for Model<E>
+    where E: LinearExampleTrait
 {
     type Label = BinaryLabel;
     type Example = E;
 }
 
-impl<E> BinaryModelTrait for Model<E> where E: LinearExampleTrait
+impl<E> BinaryModelTrait for Model<E>
+    where E: LinearExampleTrait
 {
     fn margin(&self, example: &E) -> f64 {
         self.bias + self.weights.margin(example)

@@ -11,19 +11,22 @@ use itertools::Itertools;
 
 pub trait Trait<P>
     where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait {
+          P::Example: LinearExampleTrait
+{
     fn eval(&mut self, problem: &P, model: &Model<P::Example>) -> (f64, Gradient<P::Example>);
 }
 
 pub struct Step<H>
-    where H: HeuristicTrait {
+    where H: HeuristicTrait
+{
     c: f64,
     batch_size: usize,
     heuristic: H,
 }
 
 impl<H> Step<H>
-    where H: HeuristicTrait {
+    where H: HeuristicTrait
+{
     pub fn stochastic(c: f64, heuristic: H) -> Self {
         Step::mini_batch(c, 1, heuristic)
     }
@@ -52,13 +55,11 @@ impl<P, H> Trait<P> for Step<H>
             let heuristic_result = self.heuristic.next(problem, model, sample_count);
             let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
             let a_float_label: f64 = a_label.into();
-            let a = a_identifiers.into_iter().map(|identifier| {
-                (a_float_label, problem.example(&identifier))
-            });
+            let a = a_identifiers.into_iter()
+                                 .map(|identifier| (a_float_label, problem.example(&identifier)));
             let b_float_label: f64 = b_label.into();
-            let b = b_identifiers.into_iter().map(|identifier| {
-                (b_float_label, problem.example(&identifier))
-            });
+            let b = b_identifiers.into_iter()
+                                 .map(|identifier| (b_float_label, problem.example(&identifier)));
             let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
                 let margin = model.bias() + model.weights().margin(example);
                 if (expected * margin) <= self.c {
@@ -114,7 +115,8 @@ mod test {
         let mut step = Step::stochastic(1.0, heuristic);
         let (error, gradient) = step.eval(&problem, &model);
         expect!(gradient).to(be_equal_to(Gradient {
-            bias: 0.0, weights: dense_vec![0.0, 0.2, 0.4],
+            bias: 0.0,
+            weights: dense_vec![0.0, 0.2, 0.4],
         }));
         expect!(error).to(be_close_to(0.0).delta(0.1));
     }

@@ -5,7 +5,8 @@ use model::binary::Trait as BinaryModelTrait;
 use example::linear::weights::Trait as LinearExampleWeightsTrait;
 
 pub trait Trait: BinaryModelTrait
-where Self::Example: LinearExampleTrait {
+    where Self::Example: LinearExampleTrait
+{
     type LinearExample: LinearExampleTrait;
     type Weights: LinearExampleWeightsTrait<Self::Example>;
     fn new() -> Self;

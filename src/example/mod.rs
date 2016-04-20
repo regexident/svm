@@ -4,6 +4,4 @@ pub mod nonlinear;
 #[macro_use]
 pub mod vector;
 
-pub trait Trait: Clone {
-
-}
+pub trait Trait: Clone {}

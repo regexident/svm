@@ -17,7 +17,8 @@ impl Kernel {
     }
 }
 
-impl<E> KernelTrait<E> for Kernel where E: VectorExampleTrait
+impl<E> KernelTrait<E> for Kernel
+    where E: VectorExampleTrait
 {
     #[inline]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {

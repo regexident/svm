@@ -2,9 +2,7 @@ pub use std::ops::Not;
 
 pub use label::Trait as LabelTrait;
 
-pub trait Trait: LabelTrait {
-
-}
+pub trait Trait: LabelTrait {}
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
@@ -12,7 +10,8 @@ pub enum Label<T: Clone + Eq> {
     Exclusive(T),
 }
 
-impl<T> LabelTrait for Label<T> where T: Clone + Eq
+impl<T> LabelTrait for Label<T>
+    where T: Clone + Eq
 {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
@@ -26,10 +25,10 @@ impl<T> LabelTrait for Label<T> where T: Clone + Eq
     }
 }
 
-impl<T> Trait for Label<T> where T: Clone + Eq
-{}
+impl<T> Trait for Label<T> where T: Clone + Eq {}
 
-impl<T> Not for Label<T> where T: Clone + Eq
+impl<T> Not for Label<T>
+    where T: Clone + Eq
 {
     type Output = Label<T>;
     #[inline]

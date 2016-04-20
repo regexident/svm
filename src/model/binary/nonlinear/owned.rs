@@ -18,7 +18,8 @@ pub struct Model<K, E>
     supports: Vec<(E, f64)>,
 }
 
-impl<K, E> ModelTrait for Model<K, E> where E: NonLinearExampleTrait
+impl<K, E> ModelTrait for Model<K, E>
+    where E: NonLinearExampleTrait
 {
     type Label = BinaryLabel;
     type Example = E;
@@ -46,13 +47,17 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     type Identifiers = Range<usize>;
 
     #[inline]
-    fn new<P>(kernel: Self::Kernel, problem: &P) -> Self where P: BinaryProblemTrait<Example=Self::NonLinearExample> {
+    fn new<P>(kernel: Self::Kernel, problem: &P) -> Self
+        where P: BinaryProblemTrait<Example = Self::NonLinearExample>
+    {
         Model::new_with(kernel, problem, 0.0, vec![])
     }
 
     #[inline]
+    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-    where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)>
+        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+              I: IntoIterator<Item = (P::Identifier, f64)>
     {
         let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
             (problem.example(&identifier).clone(), alpha)
@@ -65,8 +70,11 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     }
 
     #[inline]
+    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-    where P: BinaryProblemTrait<Example=Self::NonLinearExample>, I: IntoIterator<Item=(P::Identifier, f64)> {
+        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+              I: IntoIterator<Item = (P::Identifier, f64)>
+    {
         let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
             (problem.example(&identifier).clone(), alpha)
         }).collect();
@@ -98,8 +106,8 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
 }
 
 impl<K, E> fmt::Debug for Model<K, E>
-where K: KernelTrait<E> + fmt::Debug,
-      E: NonLinearExampleTrait + fmt::Debug
+    where K: KernelTrait<E> + fmt::Debug,
+          E: NonLinearExampleTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");

@@ -16,7 +16,8 @@ pub enum Label<T: Clone + Eq> {
     Exclusive(Vec<T>),
 }
 
-impl<T> Label<T> where T: Clone + Eq
+impl<T> Label<T>
+    where T: Clone + Eq
 {
     #[inline]
     pub fn path(&self) -> &Vec<T> {
@@ -70,7 +71,8 @@ impl<T> Label<T> where T: Clone + Eq
     }
 }
 
-impl<T> LabelTrait for Label<T> where T: Clone + Eq
+impl<T> LabelTrait for Label<T>
+    where T: Clone + Eq
 {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
@@ -90,7 +92,8 @@ impl<T> LabelTrait for Label<T> where T: Clone + Eq
     }
 }
 
-impl<T> Trait for Label<T> where T: Clone + Eq
+impl<T> Trait for Label<T>
+    where T: Clone + Eq
 {
     #[inline]
     fn parent(&self) -> Option<Self> {
@@ -128,7 +131,8 @@ impl<T> Trait for Label<T> where T: Clone + Eq
     }
 }
 
-impl<T> Not for Label<T> where T: Clone + Eq
+impl<T> Not for Label<T>
+    where T: Clone + Eq
 {
     type Output = Label<T>;
     #[inline]

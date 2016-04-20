@@ -14,20 +14,22 @@ pub struct Heuristic {
 
 impl Heuristic {
     pub fn new() -> Self {
-        Heuristic {
-            rng: rand::weak_rng(),
-        }
+        Heuristic { rng: rand::weak_rng() }
     }
     fn labels() -> [BinaryLabel; 2] {
-        [
-            BinaryLabel::Positive,
-            BinaryLabel::Negative,
-        ]
+        [BinaryLabel::Positive, BinaryLabel::Negative]
     }
 }
 
 impl PrimalTrait for Heuristic {
-    fn next<P, M>(&mut self, problem: &P, _model: &M, max_count: usize) -> (BinaryLabel, Vec<P::Identifier>) where P: ProblemTrait, M: ModelTrait {
+    fn next<P, M>(&mut self,
+                  problem: &P,
+                  _model: &M,
+                  max_count: usize)
+                  -> (BinaryLabel, Vec<P::Identifier>)
+        where P: ProblemTrait,
+              M: ModelTrait
+    {
         let dice_roll = rand::random::<bool>();
         let ref label = Heuristic::labels()[dice_roll as usize];
         (label.clone(), rand::sample(&mut self.rng, problem.identifiers(label), max_count))
@@ -35,7 +37,14 @@ impl PrimalTrait for Heuristic {
 }
 
 impl DualTrait for Heuristic {
-    fn next<P, M>(&mut self, problem: &P, _model: &M, max_count: usize) -> ((BinaryLabel, Vec<P::Identifier>), (BinaryLabel, Vec<P::Identifier>)) where P: ProblemTrait, M: ModelTrait {
+    fn next<P, M>(&mut self,
+                  problem: &P,
+                  _model: &M,
+                  max_count: usize)
+                  -> ((BinaryLabel, Vec<P::Identifier>), (BinaryLabel, Vec<P::Identifier>))
+        where P: ProblemTrait,
+              M: ModelTrait
+    {
         let dice_roll = rand::random::<bool>();
         let ref first_label = Heuristic::labels()[dice_roll as usize];
         let ref second_label = Heuristic::labels()[!dice_roll as usize];

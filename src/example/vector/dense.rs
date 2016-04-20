@@ -57,28 +57,27 @@ impl<T> Example<T> {
     }
 }
 
-impl<T> ExampleTrait for Example<T> where T: Clone
-{}
+impl<T> ExampleTrait for Example<T> where T: Clone {}
 
 impl<T> VectorExampleTrait for Example<T>
     where T: Clone + AddAssign<T> + From<f64> + Into<f64> + Default
-{}
+{
+}
 
-impl<T> LinearExampleTrait for Example<T> where T: Clone + Add<T, Output = T> + Into<f64>
+impl<T> LinearExampleTrait for Example<T>
+    where T: Clone + Add<T, Output = T> + Into<f64>
 {
     type Weights = Example<f64>;
 }
 
-impl<T> NonLinearExampleTrait for Example<T> where T: Clone
-{}
+impl<T> NonLinearExampleTrait for Example<T> where T: Clone {}
 
-impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone
-{}
+impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone {}
 
-impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone
-{}
+impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone {}
 
-impl<T> FromIterator<T> for Example<T> where T: Clone
+impl<T> FromIterator<T> for Example<T>
+    where T: Clone
 {
     #[inline]
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
@@ -110,12 +109,11 @@ impl<T, U> Dot<Example<U>> for Example<T>
           U: Clone + Into<f64>
 {
     #[inline]
+    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: &Example<U>) -> f64 {
-        self.into_iter()
-            .zip(rhs)
-            .fold(0.0f64,
-                  |sum, (lhs, rhs)| sum + (lhs.clone().into() * rhs.clone().into()))
-            .into()
+        self.into_iter().zip(rhs).fold(0.0f64, |sum, (lhs, rhs)| {
+            sum + (lhs.clone().into() * rhs.clone().into())
+        }).into()
     }
 }
 
@@ -289,7 +287,8 @@ impl<'a, T, U> DivAssign<U> for Example<T>
     }
 }
 
-impl<T> fmt::Debug for Example<T> where T: Clone + fmt::Debug
+impl<T> fmt::Debug for Example<T>
+    where T: Clone + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "[");

@@ -4,13 +4,15 @@ use std::fmt;
 use std::collections::HashMap;
 
 pub struct Gradient<P>
-    where P: BinaryProblemTrait {
+    where P: BinaryProblemTrait
+{
     pub bias: f64,
     pub supports: HashMap<P::Identifier, f64>,
 }
 
 impl<P> Gradient<P>
-    where P: BinaryProblemTrait {
+    where P: BinaryProblemTrait
+{
     #[inline]
     pub fn new() -> Self {
         Gradient {
@@ -29,7 +31,8 @@ impl<P> Gradient<P>
 }
 
 impl<P> PartialEq<Gradient<P>> for Gradient<P>
-    where P: BinaryProblemTrait {
+    where P: BinaryProblemTrait
+{
     fn eq(&self, other: &Gradient<P>) -> bool {
         self.bias.eq(&other.bias) && self.supports.eq(&other.supports)
     }
@@ -37,7 +40,8 @@ impl<P> PartialEq<Gradient<P>> for Gradient<P>
 
 impl<P> fmt::Debug for Gradient<P>
     where P: BinaryProblemTrait,
-          P::Identifier: fmt::Debug {
+          P::Identifier: fmt::Debug
+{
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "bias: {}, ", self.bias);

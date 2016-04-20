@@ -9,7 +9,7 @@ pub trait Trait {
     type Label: LabelTrait;
     type Example: ExampleTrait;
     type Identifier: Eq + Hash + Clone;
-    type Identifiers: IntoIterator<Item=Self::Identifier> + ExactSizeIterator;
+    type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
