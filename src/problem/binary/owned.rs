@@ -1,12 +1,12 @@
-pub use label::Trait as LabelTrait;
+use std::ops::Range;
+use std::fmt;
+
 pub use example::Trait as ExampleTrait;
+pub use label::Trait as LabelTrait;
 pub use problem::Trait as ProblemTrait;
 pub use problem::binary::Trait as BinaryProblemTrait;
 
-pub use label::binary::Label as BinaryLabel;
-
-use std::ops::Range;
-use std::fmt;
+use label::binary::Label as BinaryLabel;
 
 pub struct Problem<E>
     where E: ExampleTrait

@@ -1,4 +1,4 @@
-pub use std::ops::Not;
+use std::ops::Not;
 
 pub use label::Trait as LabelTrait;
 

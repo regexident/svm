@@ -1,6 +1,6 @@
-use std::hash::Hash;
-
 pub mod hashmap;
+
+use std::hash::Hash;
 
 pub trait Trait {
     type Key: Clone + Eq + Hash;

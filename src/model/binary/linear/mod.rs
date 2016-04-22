@@ -1,8 +1,8 @@
 pub mod owned;
 
-use example::linear::Trait as LinearExampleTrait;
-use model::binary::Trait as BinaryModelTrait;
-use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use model::binary::Trait as BinaryModelTrait;
 
 pub trait Trait: BinaryModelTrait
     where Self::Example: LinearExampleTrait

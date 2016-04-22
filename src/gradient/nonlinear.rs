@@ -1,7 +1,7 @@
-use problem::binary::Trait as BinaryProblemTrait;
-
 use std::fmt;
 use std::collections::HashMap;
+
+pub use problem::binary::Trait as BinaryProblemTrait;
 
 pub struct Gradient<P>
     where P: BinaryProblemTrait

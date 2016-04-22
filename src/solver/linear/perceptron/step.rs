@@ -1,13 +1,14 @@
-use example::linear::Trait as LinearExampleTrait;
-use example::linear::weights::Trait as LinearExampleWeightsTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use model::binary::linear::Trait as BinaryLinearModelTrait;
-use model::binary::linear::owned::Model;
-use gradient::linear::Gradient;
-use heuristic::dual::Trait as HeuristicTrait;
-
 use std::cmp;
 use itertools::Itertools;
+
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use heuristic::dual::Trait as HeuristicTrait;
+pub use model::binary::linear::Trait as BinaryLinearModelTrait;
+pub use problem::binary::Trait as BinaryProblemTrait;
+
+use model::binary::linear::owned::Model;
+use gradient::linear::Gradient;
 
 pub trait Trait<P>
     where P: BinaryProblemTrait,
@@ -92,9 +93,6 @@ mod test {
     use super::*;
 
     use std::iter::FromIterator;
-
-    use example::linear::weights::Trait as WeightsTrait;
-    use model::binary::linear::Trait as ModelTrait;
 
     use example::vector::dense::Example;
     use problem::binary::owned::Problem;

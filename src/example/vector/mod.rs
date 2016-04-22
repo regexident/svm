@@ -4,7 +4,7 @@ pub mod dense;
 #[macro_use]
 pub mod sparse;
 
-use example::Trait as ExampleTrait;
+pub use example::Trait as ExampleTrait;
 
 pub trait AddScaled<RHS, S> {
     type Output;

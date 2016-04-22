@@ -1,8 +1,7 @@
-use problem::binary::Trait as ProblemTrait;
-use model::binary::Trait as ModelTrait;
-
-use heuristic::primal::Trait as PrimalTrait;
-use heuristic::dual::Trait as DualTrait;
+pub use problem::binary::Trait as ProblemTrait;
+pub use model::binary::Trait as ModelTrait;
+pub use heuristic::primal::Trait as PrimalTrait;
+pub use heuristic::dual::Trait as DualTrait;
 
 use label::binary::Label as BinaryLabel;
 

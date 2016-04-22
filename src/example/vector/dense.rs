@@ -3,10 +3,11 @@ pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssig
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
 
 pub use example::Trait as ExampleTrait;
-pub use example::vector::{Dot, AddScaled, Trait as VectorExampleTrait};
 pub use example::linear::Trait as LinearExampleTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
 pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use example::nonlinear::Trait as NonLinearExampleTrait;
+pub use example::vector::Trait as VectorExampleTrait;
+pub use example::vector::{Dot, AddScaled};
 
 #[macro_export]
 macro_rules! dense_vec {

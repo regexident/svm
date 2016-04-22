@@ -1,12 +1,12 @@
-use example::linear::Trait as LinearExampleTrait;
-use model::Trait as ModelTrait;
-use model::binary::Trait as BinaryModelTrait;
-use model::binary::linear::Trait as BinaryLinearModelTrait;
-use example::linear::weights::Trait as LinearExampleWeightsTrait;
+use std::fmt;
+
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use model::binary::Trait as BinaryModelTrait;
+pub use model::binary::linear::Trait as BinaryLinearModelTrait;
+pub use model::Trait as ModelTrait;
 
 use label::binary::Label as BinaryLabel;
-
-use std::fmt;
 
 pub struct Model<E>
     where E: LinearExampleTrait

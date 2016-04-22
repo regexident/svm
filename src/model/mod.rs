@@ -1,7 +1,7 @@
 pub mod binary;
 
-pub use label::Trait as LabelTrait;
 pub use example::Trait as ExampleTrait;
+pub use label::Trait as LabelTrait;
 
 pub trait Trait {
     type Label: LabelTrait;

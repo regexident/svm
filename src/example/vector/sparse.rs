@@ -1,14 +1,14 @@
 use std::fmt;
 use std::num::Zero;
-
-pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
+pub use std::ops::{Add, Sub, Mul, Div};
+pub use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign};
 pub use std::iter::{IntoIterator, FromIterator};
 
 pub use example::Trait as ExampleTrait;
-pub use example::vector::{Dot, AddScaled, Trait as VectorExampleTrait};
 pub use example::linear::Trait as LinearExampleTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
 pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use example::nonlinear::Trait as NonLinearExampleTrait;
+pub use example::vector::{Dot, AddScaled, Trait as VectorExampleTrait};
 
 pub use ordered_iter::OrderedMapIterator;
 

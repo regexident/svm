@@ -1,16 +1,18 @@
 pub mod step;
 
-use example::linear::Trait as LinearExampleTrait;
-use example::linear::weights::Trait as LinearExampleWeightsTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use solver::linear::perceptron::step::Trait as StepTrait;
-use solver::linear::{Action, Error, Trait, Input};
-use model::binary::linear::Trait as ModelTrait;
-use model::binary::linear::owned::Model;
-use gradient::linear::Gradient;
-
 use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
+
+pub use example::linear::Trait as LinearExampleTrait;
+pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use model::binary::linear::Trait as ModelTrait;
+pub use problem::binary::Trait as BinaryProblemTrait;
+pub use solver::linear::perceptron::step::Trait as StepTrait;
+pub use solver::linear::Trait;
+
+use solver::linear::{Action, Error, Input};
+use model::binary::linear::owned::Model;
+use gradient::linear::Gradient;
 
 pub struct Solver<S> {
     step: S,
@@ -58,16 +60,10 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use example::linear::Trait as LinearExampleTrait;
-    use example::linear::weights::Trait as LinearExampleWeightsTrait;
-    use problem::binary::Trait as BinaryProblemTrait;
-
     use example::vector::dense::Example;
     use problem::binary::owned::Problem;
-    use model::binary::linear::Trait as ModelTrait;
     use model::binary::linear::owned::Model;
-    use solver::linear::perceptron::step::Trait as StepTrait;
-    use solver::linear::{Action, Error, Trait, Input};
+    use solver::linear::{Action, Error, Input};
     use gradient::linear::Gradient;
 
     type TestExample = Example<f64>;
