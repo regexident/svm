@@ -42,6 +42,12 @@ mod test {
 
     impl VectorExampleTrait for TestExample {}
 
+    impl Default for TestExample {
+        fn default() -> Self {
+            TestExample
+        }
+    }
+
     impl AddScaled<TestExample, f64> for TestExample {
         type Output = Self;
         fn add_scaled(self, _: &Self, _: f64) -> Self {

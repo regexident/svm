@@ -4,7 +4,7 @@ pub use std::iter::{IntoIterator, FromIterator, Enumerate};
 
 pub use example::Trait as ExampleTrait;
 pub use example::linear::Trait as LinearExampleTrait;
-pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use weights::Trait as LinearExampleWeightsTrait;
 pub use example::nonlinear::Trait as NonLinearExampleTrait;
 pub use example::vector::Trait as VectorExampleTrait;
 pub use example::vector::{Dot, AddScaled};
@@ -76,6 +76,12 @@ impl<T> NonLinearExampleTrait for Example<T> where T: Clone {}
 impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone {}
 
 impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone {}
+
+impl<T> Default for Example<T> {
+    fn default() -> Self {
+        Self::new(vec![])
+    }
+}
 
 impl<T> FromIterator<T> for Example<T>
     where T: Clone

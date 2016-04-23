@@ -4,7 +4,7 @@ use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
 
 pub use example::linear::Trait as LinearExampleTrait;
-pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use weights::Trait as LinearExampleWeightsTrait;
 pub use model::binary::linear::Trait as ModelTrait;
 pub use problem::binary::Trait as BinaryProblemTrait;
 pub use solver::linear::perceptron::step::Trait as StepTrait;
@@ -108,7 +108,8 @@ mod test {
             epoch += 1;
             let c: f64 = (epoch as u32).into();
             let m: f64 = (max_epochs as u32).into();
-            let eta = 1.0 - (c / m);
+            let max_eta = 0.1;
+            let eta = max_eta * 1.0 - (c / m);
             gradient.bias *= eta;
             gradient.weights *= eta;
             Action::Continue(gradient)

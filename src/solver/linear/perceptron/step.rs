@@ -2,7 +2,7 @@ use std::cmp;
 use itertools::Itertools;
 
 pub use example::linear::Trait as LinearExampleTrait;
-pub use example::linear::weights::Trait as LinearExampleWeightsTrait;
+pub use weights::Trait as LinearExampleWeightsTrait;
 pub use heuristic::dual::Trait as HeuristicTrait;
 pub use model::binary::linear::Trait as BinaryLinearModelTrait;
 pub use problem::binary::Trait as BinaryProblemTrait;

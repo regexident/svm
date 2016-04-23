@@ -20,6 +20,7 @@ pub mod label;
 #[macro_use]
 pub mod example;
 
+pub mod weights;
 pub mod problem;
 pub mod solver;
 pub mod model;
