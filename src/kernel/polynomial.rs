@@ -33,7 +33,7 @@ mod test {
     use expectest::prelude::*;
 
     pub use example::Trait as ExampleTrait;
-    pub use vector::{AddScaled, Dot};
+    pub use vector::Dot;
 
     use super::*;
 
@@ -47,13 +47,6 @@ mod test {
     impl Default for TestExample {
         fn default() -> Self {
             TestExample
-        }
-    }
-
-    impl<'b> AddScaled<&'b TestExample, f64> for TestExample {
-        type Output = Self;
-        fn add_scaled(self, _: &'b TestExample, _: f64) -> Self {
-            self
         }
     }
 

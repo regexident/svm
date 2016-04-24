@@ -118,7 +118,7 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
     #[inline]
     #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: &'b Example<U>) -> f64 {
-        self.dot(rhs.into_iter().map(|v| v.clone()))
+        self.dot(rhs.into_iter())
     }
 }
 
@@ -144,8 +144,7 @@ impl<'b, T, U> AddScaled<&'b Example<U>, f64> for Example<T>
 
     #[inline]
     fn add_scaled(mut self, rhs: &'b Example<U>, scale: f64) -> Self::Output {
-        let mapped_rhs = rhs.into_iter().map(|v| v.clone());
-        self.add_assign_scaled(mapped_rhs, scale);
+        self.add_assign_scaled(rhs.into_iter(), scale);
         self
     }
 }
@@ -162,14 +161,13 @@ impl<'a, 'b, T, U> AddScaled<&'b Example<U>, f64> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> AddAssignScaled<&'a Example<U>> for Example<T>
+impl<'b, T, U> AddAssignScaled<&'b Example<U>> for Example<T>
     where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Clone + Into<f64>
 {
     #[inline]
-    fn add_assign_scaled(&mut self, rhs: &'a Example<U>, scale: f64) {
-        let iter = rhs.into_iter().map(|v| v.clone());
-        self.add_assign_scaled(iter, scale)
+    fn add_assign_scaled(&mut self, rhs: &'b Example<U>, scale: f64) {
+        self.add_assign_scaled(rhs.into_iter(), scale)
     }
 }
 
@@ -212,14 +210,13 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> AddAssign<&'a Example<U>> for Example<T>
+impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
     where T: Clone + Default + AddAssign<T>,
           U: Clone + Into<T>
 {
     #[inline]
-    fn add_assign(&mut self, rhs: &'a Example<U>) {
-        let iter = rhs.into_iter().map(|v| v.clone());
-        self.add_assign(iter)
+    fn add_assign(&mut self, rhs: &'b Example<U>) {
+        self.add_assign(rhs.into_iter())
     }
 }
 
@@ -260,14 +257,13 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
+impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
     where T: Clone + Default + SubAssign<T>,
           U: Clone + Into<T>
 {
     #[inline]
-    fn sub_assign(&mut self, rhs: &'a Example<U>) {
-        let iter = rhs.into_iter().map(|v| v.clone());
-        self.sub_assign(iter)
+    fn sub_assign(&mut self, rhs: &'b Example<U>) {
+        self.sub_assign(rhs.into_iter())
     }
 }
 
@@ -308,7 +304,7 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> MulAssign<U> for Example<T>
+impl<T, U> MulAssign<U> for Example<T>
     where T: Clone + Default + MulAssign<T>,
           U: Into<T>
 {
@@ -346,7 +342,7 @@ impl<'a, T, U> Div<U> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> DivAssign<U> for Example<T>
+impl<T, U> DivAssign<U> for Example<T>
     where T: Clone + Default + DivAssign<T>,
           U: Into<T>
 {

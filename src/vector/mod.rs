@@ -21,4 +21,4 @@ pub trait Dot<Rhs = Self> {
     fn dot(&self, rhs: Rhs) -> f64;
 }
 
-pub trait Trait: ExampleTrait + Default + for<'b> Dot<&'b Self> + for<'b> AddScaled<&'b Self, f64> {}
+pub trait Trait: ExampleTrait + Default + for<'b> Dot<&'b Self> {}

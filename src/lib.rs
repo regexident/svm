@@ -3,8 +3,6 @@
 #![cfg_attr(feature = "lint", plugin(clippy))]
 #![cfg_attr(feature = "lint", plugin(herbie_lint))]
 
-#![feature(zero_one)]
-
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;

@@ -195,12 +195,12 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> AddAssign<&'a Example<U>> for Example<T>
+impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
     where T: Clone + Default + PartialEq + Add<T, Output=T>,
           U: Clone + Into<T>
 {
     #[inline]
-    fn add_assign(&mut self, rhs: &'a Example<U>) {
+    fn add_assign(&mut self, rhs: &'b Example<U>) {
         let iter = rhs.into_iter().ordered_map_iterator();
         self.add_assign(iter)
     }
@@ -258,12 +258,12 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
+impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
     where T: Clone + Default + PartialEq + Sub<T, Output=T>,
           U: Clone + Into<T>
 {
     #[inline]
-    fn sub_assign(&mut self, rhs: &'a Example<U>) {
+    fn sub_assign(&mut self, rhs: &'b Example<U>) {
         let iter = rhs.into_iter().ordered_map_iterator();
         self.sub_assign(iter)
     }
@@ -329,7 +329,7 @@ impl<'a, T, U> Mul<U> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> MulAssign<U> for Example<T>
+impl<T, U> MulAssign<U> for Example<T>
     where T: Clone + Default + PartialEq + MulAssign<T>,
           U: Into<T>
 {
@@ -375,7 +375,7 @@ impl<'a, T, U> Div<U> for &'a Example<T>
     }
 }
 
-impl<'a, T, U> DivAssign<U> for Example<T>
+impl<T, U> DivAssign<U> for Example<T>
     where T: Clone + Default + PartialEq + DivAssign<T>,
           U: Into<T>
 {
