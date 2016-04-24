@@ -10,7 +10,7 @@ pub use problem::binary::Trait as BinaryProblemTrait;
 
 use label::binary::Label as BinaryLabel;
 
-pub struct Model<K, E>
+pub struct Model<E, K>
     where E: NonLinearExampleTrait
 {
     kernel: K,
@@ -18,14 +18,14 @@ pub struct Model<K, E>
     supports: Vec<(E, f64)>,
 }
 
-impl<K, E> ModelTrait for Model<K, E>
+impl<E, K> ModelTrait for Model<E, K>
     where E: NonLinearExampleTrait
 {
     type Label = BinaryLabel;
     type Example = E;
 }
 
-impl<K, E> BinaryModelTrait for Model<K, E>
+impl<E, K> BinaryModelTrait for Model<E, K>
     where K: KernelTrait<E>,
           E: NonLinearExampleTrait
 {
@@ -37,7 +37,7 @@ impl<K, E> BinaryModelTrait for Model<K, E>
     }
 }
 
-impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
+impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
     where K: KernelTrait<E>,
           E: NonLinearExampleTrait
 {
@@ -105,7 +105,7 @@ impl<K, E> BinaryNonlinearModelTrait for Model<K, E>
     }
 }
 
-impl<K, E> fmt::Debug for Model<K, E>
+impl<E, K> fmt::Debug for Model<E, K>
     where K: KernelTrait<E> + fmt::Debug,
           E: NonLinearExampleTrait + fmt::Debug
 {
