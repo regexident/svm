@@ -13,13 +13,13 @@ extern crate itertools;
 extern crate ordered_iter;
 extern crate rand;
 
+#[macro_use]
+pub mod vector;
+
 pub mod cache;
 pub mod kernel;
 pub mod label;
-
-#[macro_use]
 pub mod example;
-
 pub mod weights;
 pub mod problem;
 pub mod solver;

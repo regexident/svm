@@ -1,4 +1,6 @@
-pub mod vector;
+pub mod gaussian;
+pub mod polynomial;
+pub mod sigmoid;
 
 pub use example::Trait as ExampleTrait;
 

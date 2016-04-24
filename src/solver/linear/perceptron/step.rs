@@ -94,7 +94,7 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use example::vector::dense::Example;
+    use vector::dense::Example;
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
     use model::binary::linear::owned::Model;

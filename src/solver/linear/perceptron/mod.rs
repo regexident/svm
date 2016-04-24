@@ -60,7 +60,7 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use example::vector::dense::Example;
+    use vector::dense::Example;
     use problem::binary::owned::Problem;
     use model::binary::linear::owned::Model;
     use solver::linear::{Action, Error, Input};

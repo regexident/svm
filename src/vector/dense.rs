@@ -1,13 +1,14 @@
 use std::fmt;
 pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 pub use std::iter::{IntoIterator, FromIterator, Enumerate};
+pub use std::cmp::max;
 
 pub use example::Trait as ExampleTrait;
 pub use example::linear::Trait as LinearExampleTrait;
 pub use weights::Trait as LinearExampleWeightsTrait;
 pub use example::nonlinear::Trait as NonLinearExampleTrait;
-pub use example::vector::Trait as VectorExampleTrait;
-pub use example::vector::{Dot, AddScaled};
+pub use vector::Trait as VectorTrait;
+pub use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]
 macro_rules! dense_vec {
@@ -45,22 +46,17 @@ impl<T> Example<T> {
         self.len() == 0
     }
 
-    fn resize_if_necessary<U>(&mut self, rhs: &Example<U>)
+    fn resize_if_necessary(&mut self, min_len: usize)
         where T: Clone + Default
     {
-        let (self_len, rhs_len) = (self.len(), rhs.len());
-        let size = if self_len >= rhs_len {
-            self_len
-        } else {
-            rhs_len
-        };
+        let size = max(self.len(), min_len);
         self.0.resize(size, Item(T::default()));
     }
 }
 
 impl<T> ExampleTrait for Example<T> where T: Clone {}
 
-impl<T> VectorExampleTrait for Example<T>
+impl<T> VectorTrait for Example<T>
     where T: Clone + AddAssign<T> + From<f64> + Into<f64> + Default
 {
 }
@@ -96,57 +92,98 @@ impl<T> FromIterator<T> for Example<T>
 impl<T> IntoIterator for Example<T> {
     type Item = T;
     type IntoIter = IntoIter<T>;
+
     #[inline]
     fn into_iter(self) -> Self::IntoIter {
         IntoIter(self.0.into_iter())
     }
 }
 
-impl<'a, T> IntoIterator for &'a Example<T> {
-    type Item = &'a T;
+impl<'a, T> IntoIterator for &'a Example<T>
+    where T: Clone
+{
+    type Item = T;
     type IntoIter = Iter<'a, T>;
+
     #[inline]
     fn into_iter(self) -> Self::IntoIter {
         Iter(self.0.iter())
     }
 }
 
-impl<T, U> Dot<Example<U>> for Example<T>
+impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
     where T: Clone + Into<f64>,
           U: Clone + Into<f64>
 {
     #[inline]
     #[cfg_attr(rustfmt, rustfmt_skip)]
-    fn dot(&self, rhs: &Example<U>) -> f64 {
+    fn dot(&self, rhs: &'b Example<U>) -> f64 {
+        self.dot(rhs.into_iter().map(|v| v.clone()))
+    }
+}
+
+impl<T, U, I> Dot<I> for Example<T>
+    where T: Clone + Into<f64>,
+          U: Into<f64>,
+          I: Iterator<Item=U>
+{
+    #[inline]
+    #[cfg_attr(rustfmt, rustfmt_skip)]
+    fn dot(&self, rhs: I) -> f64 {
         self.into_iter().zip(rhs).fold(0.0f64, |sum, (lhs, rhs)| {
-            sum + (lhs.clone().into() * rhs.clone().into())
+            sum + (lhs.clone().into() * rhs.into())
         }).into()
     }
 }
 
-impl<T, U> AddScaled<Example<U>, f64> for Example<T>
+impl<'b, T, U> AddScaled<&'b Example<U>, f64> for Example<T>
     where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
-    fn add_scaled(mut self, rhs: &Example<U>, scale: f64) -> Self::Output {
-        self.resize_if_necessary(rhs);
-        for (l, r) in self.0.iter_mut().zip(rhs) {
-            let scaled: T = (r.clone().into() * scale).into();
-            l.0 += scaled;
-        }
+
+    #[inline]
+    fn add_scaled(mut self, rhs: &'b Example<U>, scale: f64) -> Self::Output {
+        let mapped_rhs = rhs.into_iter().map(|v| v.clone());
+        self.add_assign_scaled(mapped_rhs, scale);
         self
     }
 }
 
-impl<'a, T, U> AddScaled<Example<U>, f64> for &'a Example<T>
+impl<'a, 'b, T, U> AddScaled<&'b Example<U>, f64> for &'a Example<T>
     where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Clone + Into<f64>
 {
     type Output = Example<T>;
+
     #[inline]
-    fn add_scaled(self, rhs: &Example<U>, scale: f64) -> Self::Output {
+    fn add_scaled(self, rhs: &'b Example<U>, scale: f64) -> Self::Output {
         self.clone().add_scaled(rhs, scale)
+    }
+}
+
+impl<'a, T, U> AddAssignScaled<&'a Example<U>> for Example<T>
+    where T: Clone + Default + AddAssign<T> + From<f64>,
+          U: Clone + Into<f64>
+{
+    #[inline]
+    fn add_assign_scaled(&mut self, rhs: &'a Example<U>, scale: f64) {
+        let iter = rhs.into_iter().map(|v| v.clone());
+        self.add_assign_scaled(iter, scale)
+    }
+}
+
+impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
+    where T: Clone + Default + AddAssign<T> + From<f64>,
+          U: Into<f64>,
+          I: ExactSizeIterator<Item=U> {
+    #[inline]
+    fn add_assign_scaled(&mut self, rhs: I, scale: f64) {
+        self.resize_if_necessary(rhs.len());
+        for (l, r) in self.0.iter_mut().zip(rhs) {
+            let scaled: T = (r.into() * scale).into();
+            l.0 += scaled;
+        }
     }
 }
 
@@ -155,6 +192,7 @@ impl<'b, T, U> Add<&'b Example<U>> for Example<T>
           U: Clone + Into<T>
 {
     type Output = Example<T>;
+
     #[inline]
     fn add(mut self, rhs: &'b Example<U>) -> Self::Output {
         self += rhs;
@@ -167,6 +205,7 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
           U: Clone + Into<T>
 {
     type Output = Example<T>;
+
     #[inline]
     fn add(self, rhs: &'b Example<U>) -> Self::Output {
         self.clone() + rhs
@@ -179,9 +218,21 @@ impl<'a, T, U> AddAssign<&'a Example<U>> for Example<T>
 {
     #[inline]
     fn add_assign(&mut self, rhs: &'a Example<U>) {
-        self.resize_if_necessary(rhs);
+        let iter = rhs.into_iter().map(|v| v.clone());
+        self.add_assign(iter)
+    }
+}
+
+impl<T, U, I> AddAssign<I> for Example<T>
+    where T: Clone + Default + AddAssign<T>,
+          U: Into<T>,
+          I: ExactSizeIterator<Item=U>
+{
+    #[inline]
+    fn add_assign(&mut self, rhs: I) {
+        self.resize_if_necessary(rhs.len());
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            lhs.0 += rhs.clone().into();
+            lhs.0 += rhs.into();
         }
     }
 }
@@ -215,9 +266,21 @@ impl<'a, T, U> SubAssign<&'a Example<U>> for Example<T>
 {
     #[inline]
     fn sub_assign(&mut self, rhs: &'a Example<U>) {
-        self.resize_if_necessary(rhs);
+        let iter = rhs.into_iter().map(|v| v.clone());
+        self.sub_assign(iter)
+    }
+}
+
+impl<T, U, I> SubAssign<I> for Example<T>
+    where T: Clone + Default + SubAssign<T>,
+          U: Into<T>,
+          I: ExactSizeIterator<Item=U>
+{
+    #[inline]
+    fn sub_assign(&mut self, rhs: I) {
+        self.resize_if_necessary(rhs.len());
         for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
-            lhs.0 -= rhs.clone().into();
+            lhs.0 -= rhs.into();
         }
     }
 }
@@ -263,6 +326,7 @@ impl<T, U> Div<U> for Example<T>
           U: Into<T>
 {
     type Output = Example<T>;
+
     #[inline]
     fn div(mut self, rhs: U) -> Self::Output {
         self /= rhs;
@@ -275,6 +339,7 @@ impl<'a, T, U> Div<U> for &'a Example<T>
           U: Into<T>
 {
     type Output = Example<T>;
+
     #[inline]
     fn div(self, rhs: U) -> Self::Output {
         self.clone() / rhs
@@ -314,19 +379,45 @@ pub struct IntoIter<T>(<Vec<Item<T>> as IntoIterator>::IntoIter);
 
 impl<T> Iterator for IntoIter<T> {
     type Item = T;
+
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next().map(|i| i.0)
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl<T> ExactSizeIterator for IntoIter<T> {
+    fn len(&self) -> usize {
+        self.0.len()
     }
 }
 
 pub struct Iter<'a, T>(<&'a [Item<T>] as IntoIterator>::IntoIter) where T: 'a;
 
-impl<'a, T> Iterator for Iter<'a, T> {
-    type Item = &'a T;
+impl<'a, T> Iterator for Iter<'a, T>
+    where T: Clone
+{
+    type Item = T;
+
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
-        self.0.next().map(|i| &i.0)
+        self.0.next().map(|i| i.0.clone())
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl<'a, T> ExactSizeIterator for Iter<'a, T>
+    where T: Clone
+{
+    fn len(&self) -> usize {
+        self.0.len()
     }
 }
 
@@ -355,7 +446,7 @@ impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
 
     #[inline]
     fn squared_magnitude(&self) -> f64 {
-        self.dot(&self)
+        self.dot(self)
     }
 }
 
@@ -430,6 +521,16 @@ mod test {
     }
 
     #[test]
+    fn add_assign_scaled() {
+        let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
+        let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
+        let expected = dense_vec![4.0, 2.5, 1.0, 0.0, -1.0];
+        let mut result = subject;
+        result.add_assign_scaled(&other, 2.0);
+        expect!(result).to(be_equal_to(expected));
+    }
+
+    #[test]
     fn add() {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
@@ -444,6 +545,16 @@ mod test {
         let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
         let expected = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
         let result = (&subject) + &other;
+        expect!(result).to(be_equal_to(expected));
+    }
+
+    #[test]
+    fn add_assign() {
+        let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
+        let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
+        let expected = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
+        let mut result = subject;
+        result += &other;
         expect!(result).to(be_equal_to(expected));
     }
 
@@ -466,6 +577,16 @@ mod test {
     }
 
     #[test]
+    fn sub_assign() {
+        let subject = dense_vec![2.0, 1.5, 1.0, 1.0, 1.0];
+        let other = dense_vec![2.0, 1.0, 0.0, -1.0, -2.0];
+        let expected = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
+        let mut result = subject;
+        result -= &other;
+        expect!(result).to(be_equal_to(expected));
+    }
+
+    #[test]
     fn mul() {
         let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let other = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
@@ -482,6 +603,15 @@ mod test {
     }
 
     #[test]
+    fn mul_assign() {
+        let subject = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
+        let other = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
+        let mut result = subject;
+        result *= 2.0;
+        expect!(result).to(be_equal_to(other));
+    }
+
+    #[test]
     fn div() {
         let subject = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
         let other = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
@@ -494,6 +624,15 @@ mod test {
         let subject = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
         let other = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
         let result = (&subject) / 2.0;
+        expect!(result).to(be_equal_to(other));
+    }
+
+    #[test]
+    fn div_assign() {
+        let subject = dense_vec![0.0, 1.0, 2.0, 4.0, 6.0];
+        let other = dense_vec![0.0, 0.5, 1.0, 2.0, 3.0];
+        let mut result = subject;
+        result /= 2.0;
         expect!(result).to(be_equal_to(other));
     }
 
