@@ -64,7 +64,7 @@ impl<P, H> Trait<P> for Step<H>
             let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
                 let margin = model.bias() + model.weights().margin(example);
                 if (expected * margin) <= self.c {
-                    let error = expected - margin;
+                    let error = margin - expected;
                     Some((error, example))
                 } else {
                     None
@@ -114,7 +114,7 @@ mod test {
         let (error, gradient) = step.eval(&problem, &model);
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
-            weights: dense_vec![0.0, 0.2, 0.4],
+            weights: dense_vec![0.0, -0.2, -0.4],
         }));
         expect!(error).to(be_close_to(0.0).delta(0.1));
     }
