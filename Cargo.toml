@@ -4,22 +4,23 @@ name = "suvema"
 version = "0.1.0"
 
 [dependencies]
-itertools = "^0.4.12"
+itertools = "0.4.16"
 ordered_iter = "^0.1.0"
 rand = "^0.3.13"
 
+[dependencies.apply_attr]
+optional = true
+version = "0.2.1"
+
 [dependencies.clippy]
 optional = true
-version = "^0.0.58"
-
-# [dependencies.herbie-lint]
-# optional = true
-# version = "^1.0.6"
+version = "0.0.76"
 
 [dev-dependencies]
-expectest = "^0.4.1"
+expectest = "0.6.0"
+hprof = "0.1.3"
 
 [features]
 default = []
-# lint = ["clippy", "herbie-lint"]
 lint = ["clippy"]
+profile = ["apply_attr"]

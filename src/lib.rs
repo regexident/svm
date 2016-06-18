@@ -1,11 +1,9 @@
-#![cfg_attr(feature = "lint", allow(unstable_features))]
-#![cfg_attr(feature = "lint", feature(plugin))]
-#![cfg_attr(feature = "lint", plugin(clippy))]
-#![cfg_attr(feature = "lint", plugin(herbie_lint))]
-
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
+
+#[cfg(test)]
+extern crate hprof;
 
 extern crate itertools;
 extern crate ordered_iter;
