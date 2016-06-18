@@ -5,12 +5,7 @@ pub use problem::binary::Trait as BinaryProblemTrait;
 
 use model::binary::linear::owned::Model;
 use gradient::linear::Gradient;
-
-#[derive(Clone, PartialEq, Debug)]
-pub enum Action<S> {
-    Continue(S),
-    Stop,
-}
+use policy::linear::Action;
 
 #[derive(PartialEq, Debug)]
 pub enum Error {

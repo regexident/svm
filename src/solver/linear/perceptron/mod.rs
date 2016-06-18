@@ -10,9 +10,10 @@ pub use problem::binary::Trait as BinaryProblemTrait;
 pub use solver::linear::perceptron::step::Trait as StepTrait;
 pub use solver::linear::Trait;
 
-use solver::linear::{Action, Error, Input};
-use model::binary::linear::owned::Model;
+use policy::linear::Action;
 use gradient::linear::Gradient;
+use solver::linear::{Error, Input};
+use model::binary::linear::owned::Model;
 
 pub struct Solver<S> {
     step: S,
@@ -63,7 +64,8 @@ mod test {
     use vector::dense::Example;
     use problem::binary::owned::Problem;
     use model::binary::linear::owned::Model;
-    use solver::linear::{Action, Error, Input};
+    use policy::linear::Action;
+    use solver::linear::{Error, Input};
     use gradient::linear::Gradient;
 
     type TestExample = Example<f64>;

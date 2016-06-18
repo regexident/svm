@@ -15,12 +15,13 @@ mod linear {
     use suvema::model::binary::Trait as ModelTrait;
 
     use suvema::label::binary::Label;
-    use suvema::example::vector::dense::Example;
+    use suvema::vector::dense::Example;
     use suvema::problem::binary::owned::Problem;
     use suvema::model::binary::linear::owned::Model;
     use suvema::solver::linear::perceptron::Solver;
     use suvema::solver::linear::perceptron::step::Step;
-    use suvema::solver::linear::{Action, Error, Input};
+    use suvema::policy::linear::Action;
+    use suvema::solver::linear::{Error, Input};
     use suvema::heuristic::random::Heuristic;
 
     #[test]
@@ -38,7 +39,7 @@ mod linear {
         let heuristic = Heuristic::default();
         let step = Step::stochastic(c, heuristic);
         let mut solver = Solver::new(step);
-        let max_epochs = 10;
+        let max_epochs = 100;
         let mut epoch = 0;
         let result: Result<Model<Example<f64>>, Error> = solver.solve(Input {
             max_epochs: max_epochs,
@@ -47,7 +48,8 @@ mod linear {
             epoch += 1;
             let c: f64 = (epoch as u32).into();
             let m: f64 = (max_epochs as u32).into();
-            let eta = 1.0 - (c / m);
+            let max_eta = 0.1;
+            let eta = max_eta * 1.0 - (c / m);
             gradient.bias *= eta;
             gradient.weights *= eta;
             Action::Continue(gradient)
