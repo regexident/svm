@@ -98,7 +98,6 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
           U: Clone + Into<f64>
 {
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: &'b Example<U>) -> f64 {
         let iter = rhs.into_iter().map(|(k, v)| (k, v.clone())).ordered_map_iterator();
         self.dot(iter)
@@ -108,14 +107,15 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
 impl<T, U, I> Dot<I> for Example<T>
     where T: Clone + Into<f64>,
           U: Clone + Into<f64>,
-          I: OrderedMapIterator<Key=usize, Val=U>
+          I: OrderedMapIterator<Key = usize, Val = U>
 {
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: I) -> f64 {
-        self.into_iter().inner_join_map(rhs).fold(0.0f64, |sum, (_, (lhs, rhs))| {
-            sum + (lhs.clone().into() * rhs.clone().into())
-        }).into()
+        self.into_iter()
+            .inner_join_map(rhs)
+            .fold(0.0f64,
+                  |sum, (_, (lhs, rhs))| sum + (lhs.clone().into() * rhs.clone().into()))
+            .into()
     }
 }
 
@@ -147,25 +147,28 @@ impl<'a, 'b, T, U> AddScaled<&'b Example<U>, f64> for &'a Example<T>
 impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
     where T: Clone + Default + PartialEq + Add<T, Output = T> + From<f64>,
           U: Clone + Into<f64>,
-          I: OrderedMapIterator<Key=usize, Val=U> {
+          I: OrderedMapIterator<Key = usize, Val = U>
+{
     #[inline]
     fn add_assign_scaled(&mut self, rhs: I, scale: f64) {
         self.0 = {
             let zero = T::default();
             let outer_join = self.into_iter().outer_join(rhs.into_iter());
             outer_join.filter_map(|(index, (lhs, rhs))| {
-                let value = match (lhs, rhs) {
-                    (Some(l), Some(r)) => l + (r.into() * scale).into(),
-                    (Some(l), None) => l,
-                    (None, Some(r)) => (r.into() * scale).into(),
-                    _ => unreachable!(),
-                };
-                if value == zero {
-                    None
-                } else {
-                    Some((index, value))
-                }
-            }).map(Item).collect()
+                    let value = match (lhs, rhs) {
+                        (Some(l), Some(r)) => l + (r.into() * scale).into(),
+                        (Some(l), None) => l,
+                        (None, Some(r)) => (r.into() * scale).into(),
+                        _ => unreachable!(),
+                    };
+                    if value == zero {
+                        None
+                    } else {
+                        Some((index, value))
+                    }
+                })
+                .map(Item)
+                .collect()
         };
     }
 }
@@ -196,7 +199,7 @@ impl<'a, 'b, T, U> Add<&'b Example<U>> for &'a Example<T>
 }
 
 impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
-    where T: Clone + Default + PartialEq + Add<T, Output=T>,
+    where T: Clone + Default + PartialEq + Add<T, Output = T>,
           U: Clone + Into<T>
 {
     #[inline]
@@ -207,9 +210,9 @@ impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
 }
 
 impl<T, U, I> AddAssign<I> for Example<T>
-    where T: Clone + Default + PartialEq + Add<T, Output=T>,
+    where T: Clone + Default + PartialEq + Add<T, Output = T>,
           U: Into<T>,
-          I: OrderedMapIterator<Key=usize, Val=U>
+          I: OrderedMapIterator<Key = usize, Val = U>
 {
     #[inline]
     fn add_assign(&mut self, rhs: I) {
@@ -217,18 +220,20 @@ impl<T, U, I> AddAssign<I> for Example<T>
             let zero = T::default();
             let outer_join = self.into_iter().outer_join(rhs);
             outer_join.filter_map(|(index, (lhs, rhs))| {
-                let value = match (lhs, rhs) {
-                    (Some(l), Some(r)) => l + r.into(),
-                    (Some(l), None) => l,
-                    (None, Some(r)) => r.into(),
-                    _ => unreachable!(),
-                };
-                if value == zero {
-                    None
-                } else {
-                    Some((index, value))
-                }
-            }).map(Item).collect()
+                    let value = match (lhs, rhs) {
+                        (Some(l), Some(r)) => l + r.into(),
+                        (Some(l), None) => l,
+                        (None, Some(r)) => r.into(),
+                        _ => unreachable!(),
+                    };
+                    if value == zero {
+                        None
+                    } else {
+                        Some((index, value))
+                    }
+                })
+                .map(Item)
+                .collect()
         };
     }
 }
@@ -259,7 +264,7 @@ impl<'a, 'b, T, U> Sub<&'b Example<U>> for &'a Example<T>
 }
 
 impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
-    where T: Clone + Default + PartialEq + Sub<T, Output=T>,
+    where T: Clone + Default + PartialEq + Sub<T, Output = T>,
           U: Clone + Into<T>
 {
     #[inline]
@@ -272,7 +277,7 @@ impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
 impl<T, U, I> SubAssign<I> for Example<T>
     where T: Clone + Default + PartialEq + Sub<T, Output = T>,
           U: Into<T>,
-          I: OrderedMapIterator<Key=usize, Val=U>
+          I: OrderedMapIterator<Key = usize, Val = U>
 {
     #[inline]
     fn sub_assign(&mut self, rhs: I) {
@@ -280,18 +285,20 @@ impl<T, U, I> SubAssign<I> for Example<T>
             let zero = T::default();
             let outer_join = self.into_iter().outer_join(rhs);
             outer_join.filter_map(|(index, (lhs, rhs))| {
-                let value = match (lhs, rhs) {
-                    (Some(l), Some(r)) => l - r.into(),
-                    (Some(l), None) => l,
-                    (None, Some(r)) => r.into(),
-                    _ => unreachable!(),
-                };
-                if value == zero {
-                    None
-                } else {
-                    Some((index, value))
-                }
-            }).map(Item).collect()
+                    let value = match (lhs, rhs) {
+                        (Some(l), Some(r)) => l - r.into(),
+                        (Some(l), None) => l,
+                        (None, Some(r)) => r.into(),
+                        _ => unreachable!(),
+                    };
+                    if value == zero {
+                        None
+                    } else {
+                        Some((index, value))
+                    }
+                })
+                .map(Item)
+                .collect()
         };
     }
 }
@@ -422,7 +429,7 @@ impl<I> Iterator for OrderedMapIteratorWrapper<I>
 }
 
 impl<I, K, V> OrderedMapIterator for OrderedMapIteratorWrapper<I>
-    where I: Iterator<Item=(K, V)>
+    where I: Iterator<Item = (K, V)>
 {
     type Key = K;
     type Val = V;
@@ -434,7 +441,7 @@ trait OrderedMapIterable: Sized {
     }
 }
 
-impl<I, K, V> OrderedMapIterable for I where I: Iterator<Item=(K, V)> {}
+impl<I, K, V> OrderedMapIterable for I where I: Iterator<Item = (K, V)> {}
 
 pub struct IntoIter<T>(<Vec<Item<T>> as IntoIterator>::IntoIter);
 

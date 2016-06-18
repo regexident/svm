@@ -15,7 +15,6 @@ impl<T> LabelTrait for Label<T>
 {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
-        #![cfg_attr(feature = "lint", allow(match_same_arms))]
         match (self, rhs) {
             (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) |
             (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => l == r,

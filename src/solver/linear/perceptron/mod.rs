@@ -76,7 +76,7 @@ mod test {
     impl<P> StepTrait<P> for DummyStep
         where P: BinaryProblemTrait,
               P::Example: LinearExampleTrait
-{
+    {
         fn eval(&mut self,
                 _problem: &P,
                 _model: &Model<P::Example>)
@@ -86,7 +86,6 @@ mod test {
     }
 
     #[test]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn solve() {
         let positives = vec![
             dense_vec![1.0, 1.0],
@@ -101,19 +100,21 @@ mod test {
         let mut solver = Solver::new(step);
         let max_epochs = 10;
         let mut epoch = 0;
-        let result: Result<Model<Example<f64>>, Error> = solver.solve(Input {
-            max_epochs: max_epochs,
-            problem: &problem,
-        }, |_model, mut gradient, _error| {
-            epoch += 1;
-            let c: f64 = (epoch as u32).into();
-            let m: f64 = (max_epochs as u32).into();
-            let max_eta = 0.1;
-            let eta = max_eta * 1.0 - (c / m);
-            gradient.bias *= eta;
-            gradient.weights *= eta;
-            Action::Continue(gradient)
-        });
+        let result: Result<Model<Example<f64>>, Error> =
+            solver.solve(Input {
+                             max_epochs: max_epochs,
+                             problem: &problem,
+                         },
+                         |_model, mut gradient, _error| {
+                epoch += 1;
+                let c: f64 = (epoch as u32).into();
+                let m: f64 = (max_epochs as u32).into();
+                let max_eta = 0.1;
+                let eta = max_eta * 1.0 - (c / m);
+                gradient.bias *= eta;
+                gradient.weights *= eta;
+                Action::Continue(gradient)
+            });
         expect!(result).to(be_ok());
     }
 }

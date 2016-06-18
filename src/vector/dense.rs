@@ -56,10 +56,7 @@ impl<T> Example<T> {
 
 impl<T> ExampleTrait for Example<T> where T: Clone {}
 
-impl<T> VectorTrait for Example<T>
-    where T: Clone + AddAssign<T> + From<f64> + Into<f64> + Default
-{
-}
+impl<T> VectorTrait for Example<T> where T: Clone + AddAssign<T> + From<f64> + Into<f64> + Default {}
 
 impl<T> LinearExampleTrait for Example<T>
     where T: Clone + Add<T, Output = T> + Into<f64>
@@ -116,7 +113,6 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
           U: Clone + Into<f64>
 {
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: &'b Example<U>) -> f64 {
         self.dot(rhs.into_iter())
     }
@@ -125,14 +121,15 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
 impl<T, U, I> Dot<I> for Example<T>
     where T: Clone + Into<f64>,
           U: Into<f64>,
-          I: Iterator<Item=U>
+          I: Iterator<Item = U>
 {
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn dot(&self, rhs: I) -> f64 {
-        self.into_iter().zip(rhs).fold(0.0f64, |sum, (lhs, rhs)| {
-            sum + (lhs.clone().into() * rhs.into())
-        }).into()
+        self.into_iter()
+            .zip(rhs)
+            .fold(0.0f64,
+                  |sum, (lhs, rhs)| sum + (lhs.clone().into() * rhs.into()))
+            .into()
     }
 }
 
@@ -174,7 +171,8 @@ impl<'b, T, U> AddAssignScaled<&'b Example<U>> for Example<T>
 impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
     where T: Clone + Default + AddAssign<T> + From<f64>,
           U: Into<f64>,
-          I: ExactSizeIterator<Item=U> {
+          I: ExactSizeIterator<Item = U>
+{
     #[inline]
     fn add_assign_scaled(&mut self, rhs: I, scale: f64) {
         self.resize_if_necessary(rhs.len());
@@ -223,7 +221,7 @@ impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
 impl<T, U, I> AddAssign<I> for Example<T>
     where T: Clone + Default + AddAssign<T>,
           U: Into<T>,
-          I: ExactSizeIterator<Item=U>
+          I: ExactSizeIterator<Item = U>
 {
     #[inline]
     fn add_assign(&mut self, rhs: I) {
@@ -270,7 +268,7 @@ impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
 impl<T, U, I> SubAssign<I> for Example<T>
     where T: Clone + Default + SubAssign<T>,
           U: Into<T>,
-          I: ExactSizeIterator<Item=U>
+          I: ExactSizeIterator<Item = U>
 {
     #[inline]
     fn sub_assign(&mut self, rhs: I) {

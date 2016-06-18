@@ -20,8 +20,8 @@ pub mod primal {
 }
 
 pub mod dual {
-	pub use super::*;
-    
+    pub use super::*;
+
     use label::binary::Label as BinaryLabel;
 
     pub trait Trait {

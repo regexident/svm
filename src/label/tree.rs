@@ -21,7 +21,6 @@ impl<T> Label<T>
 {
     #[inline]
     pub fn path(&self) -> &Vec<T> {
-        #![cfg_attr(feature = "lint", allow(match_same_arms))]
         match *self {
             Label::Inclusive(ref path) |
             Label::Exclusive(ref path) => path,
@@ -56,10 +55,10 @@ impl<T> Label<T>
         };
         if let Some((inclusive, l, r)) = some {
             let common_path: Vec<_> = l.iter()
-                                       .zip(r.iter())
-                                       .take_while(|&(ref l, ref r)| l == r)
-                                       .map(|(v, _)| v.clone())
-                                       .collect();
+                .zip(r.iter())
+                .take_while(|&(ref l, ref r)| l == r)
+                .map(|(v, _)| v.clone())
+                .collect();
             if inclusive {
                 Some(Label::Inclusive(common_path))
             } else {
@@ -86,8 +85,8 @@ impl<T> LabelTrait for Label<T>
             (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => (false, true, l, r),
         };
         let equal_path = l_path.iter()
-                               .zip(r_path.iter())
-                               .fold(true, |flag, (l, r)| flag & (l == r));
+            .zip(r_path.iter())
+            .fold(true, |flag, (l, r)| flag & (l == r));
         (l_inclusive != r_inclusive) ^ equal_path
     }
 }

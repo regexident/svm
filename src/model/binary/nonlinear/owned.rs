@@ -54,14 +54,13 @@ impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
     }
 
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
         where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
               I: IntoIterator<Item = (P::Identifier, f64)>
     {
-        let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
-            (problem.example(&identifier).clone(), alpha)
-        }).collect();
+        let supports: Vec<_> = supports.into_iter()
+            .map(|(identifier, alpha)| (problem.example(&identifier).clone(), alpha))
+            .collect();
         Model {
             kernel: kernel,
             bias: bias,
@@ -70,14 +69,13 @@ impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
     }
 
     #[inline]
-    #[cfg_attr(rustfmt, rustfmt_skip)]
     fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
         where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
               I: IntoIterator<Item = (P::Identifier, f64)>
     {
-        let supports: Vec<_> = supports.into_iter().map(|(identifier, alpha)| {
-            (problem.example(&identifier).clone(), alpha)
-        }).collect();
+        let supports: Vec<_> = supports.into_iter()
+            .map(|(identifier, alpha)| (problem.example(&identifier).clone(), alpha))
+            .collect();
         self.kernel = kernel;
         self.bias = bias;
         self.supports = supports;
