@@ -40,7 +40,7 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     #[inline]
     fn new() -> Self {
         let bias = 0.0;
-        let weights = W::new();
+        let weights = W::default();
         Model::new_with(bias, weights)
     }
 

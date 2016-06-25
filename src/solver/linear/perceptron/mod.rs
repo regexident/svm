@@ -9,9 +9,9 @@ use model::binary::linear::Trait as ModelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use solver::linear::perceptron::step::Trait as StepTrait;
 use solver::linear::Trait;
+use policy::linear::Trait as LinearPolicyTrait;
 
-use policy::linear::Action;
-use gradient::linear::Gradient;
+use policy::Action;
 use solver::linear::{Error, Input};
 use model::binary::linear::owned::Model;
 
@@ -31,7 +31,7 @@ impl<S, P> Trait<P> for Solver<S>
           P::Example: LinearExampleTrait
 {
     fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<Model<P::Example>, Error>
-            where F: FnMut(&Model<P::Example>, Gradient<P::Example>, f64) -> Action<Gradient<P::Example>>
+        where F: LinearPolicyTrait<P::Example>
     {
         let initial_model = Model::new();
         let epochs = 1..(input.max_epochs + 1);
@@ -69,7 +69,8 @@ mod test {
     use vector::dense::Example;
     use problem::binary::owned::Problem;
     use model::binary::linear::owned::Model;
-    use policy::linear::Action;
+
+    use policy::Action;
     use solver::linear::{Error, Input};
     use gradient::linear::Gradient;
 
@@ -87,13 +88,18 @@ mod test {
         fn eval(&mut self,
                 _problem: &P,
                 _model: &Model<P::Example>)
-                -> (f64, Gradient<P::Example>) {
-            (0.0, Gradient::new())
+                -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) {
+            (0.0, Gradient::default())
         }
     }
 
     #[test]
     fn solve() {
+        type E = Example<f64>;
+        type M = Model<E>;
+        type W = <E as LinearExampleTrait>::Weights;
+        type G = Gradient<W>;
+
         let positives = vec![
             dense_vec![1.0, 1.0],
         ];
@@ -107,21 +113,20 @@ mod test {
         let mut solver = Solver::new(step);
         let max_epochs = 10;
         let mut epoch = 0;
-        let result: Result<Model<Example<f64>>, Error> =
-            solver.solve(Input {
-                             max_epochs: max_epochs,
-                             problem: &problem,
-                         },
-                         |_model, mut gradient, _error| {
-                epoch += 1;
-                let c: f64 = (epoch as u32).into();
-                let m: f64 = (max_epochs as u32).into();
-                let max_eta = 0.1;
-                let eta = max_eta * 1.0 - (c / m);
-                gradient.bias *= eta;
-                gradient.weights *= eta;
-                Action::Continue(gradient)
-            });
+        let result: Result<M, Error> = solver.solve(Input {
+                                                        max_epochs: max_epochs,
+                                                        problem: &problem,
+                                                    },
+                                                    |_model: &M, mut gradient: G, _error: f64| {
+            epoch += 1;
+            let c: f64 = (epoch as u32).into();
+            let m: f64 = (max_epochs as u32).into();
+            let max_eta = 0.1;
+            let eta = max_eta * 1.0 - (c / m);
+            gradient.bias *= eta;
+            gradient.weights *= eta;
+            Action::Continue(gradient)
+        });
         expect!(result).to(be_ok());
     }
 }

@@ -60,6 +60,7 @@ impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone {}
 impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone {}
 
 impl<T> Default for Example<T> {
+    #[inline]
     fn default() -> Self {
         Self::new(vec![])
     }
@@ -492,11 +493,6 @@ impl<'a, T> OrderedMapIterator for Iter<'a, T>
 impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
     where T: Clone + Add<T, Output = T> + Into<f64>
 {
-    #[inline]
-    fn new() -> Self {
-        Self::new(vec![])
-    }
-
     #[inline]
     fn apply_example(self, example: &Example<T>, factor: f64) -> Self {
         self.add_scaled(example, factor)

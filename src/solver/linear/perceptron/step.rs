@@ -14,7 +14,10 @@ pub trait Trait<P>
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn eval(&mut self, problem: &P, model: &Model<P::Example>) -> (f64, Gradient<P::Example>);
+    fn eval(&mut self,
+            problem: &P,
+            model: &Model<P::Example>)
+            -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>);
 }
 
 pub struct Step<H>
@@ -50,9 +53,12 @@ impl<P, H> Trait<P> for Step<H>
           P::Example: LinearExampleTrait,
           H: HeuristicTrait
 {
-    fn eval(&mut self, problem: &P, model: &Model<P::Example>) -> (f64, Gradient<P::Example>) {
+    fn eval(&mut self,
+            problem: &P,
+            model: &Model<P::Example>)
+            -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let (error, gradient): (f64, Gradient<P::Example>) = {
+        let (error, gradient): (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) = {
             let heuristic_result = self.heuristic.next(problem, model, sample_count);
             let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
             let a_float_label: f64 = a_label.into();
@@ -70,7 +76,7 @@ impl<P, H> Trait<P> for Step<H>
                     None
                 }
             });
-            results.enumerate().fold((0.0, Gradient::new()), |acc, (i, result)| {
+            results.enumerate().fold((0.0, Gradient::default()), |acc, (i, result)| {
                 let (avg_error, gradient) = acc;
                 let (error, example) = result;
                 let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);

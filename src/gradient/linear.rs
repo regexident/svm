@@ -1,28 +1,15 @@
 use std::fmt;
 
-use example::linear::Trait as LinearExampleTrait;
-use weights::Trait as LinearExampleWeightsTrait;
-
-pub struct Gradient<E>
-    where E: LinearExampleTrait
-{
+pub struct Gradient<W> {
     pub bias: f64,
-    pub weights: E::Weights,
+    pub weights: W,
 }
 
-impl<E> Gradient<E>
-    where E: LinearExampleTrait
+impl<W> Gradient<W>
+    where W: Default
 {
     #[inline]
-    pub fn new() -> Self {
-        Gradient {
-            bias: 0.0,
-            weights: E::Weights::new(),
-        }
-    }
-
-    #[inline]
-    pub fn new_with(bias: f64, weights: E::Weights) -> Self {
+    pub fn new_with(bias: f64, weights: W) -> Self {
         Gradient {
             bias: bias,
             weights: weights,
@@ -30,18 +17,28 @@ impl<E> Gradient<E>
     }
 }
 
-impl<E> PartialEq<Gradient<E>> for Gradient<E>
-    where E: LinearExampleTrait,
-          E::Weights: PartialEq
+impl<W> Default for Gradient<W>
+    where W: Default
 {
-    fn eq(&self, other: &Gradient<E>) -> bool {
+    #[inline]
+    fn default() -> Self {
+        Gradient {
+            bias: 0.0,
+            weights: W::default(),
+        }
+    }
+}
+
+impl<W> PartialEq<Gradient<W>> for Gradient<W>
+    where W: PartialEq
+{
+    fn eq(&self, other: &Gradient<W>) -> bool {
         self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
     }
 }
 
-impl<E> fmt::Debug for Gradient<E>
-    where E: LinearExampleTrait,
-          E::Weights: fmt::Debug
+impl<W> fmt::Debug for Gradient<W>
+    where W: fmt::Debug
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");

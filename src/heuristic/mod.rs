@@ -1,8 +1,6 @@
 pub mod random;
 
 pub mod primal {
-    use super::*;
-
     use label::binary::Label as BinaryLabel;
     use problem::binary::Trait as ProblemTrait;
     use model::binary::Trait as ModelTrait;
@@ -19,8 +17,6 @@ pub mod primal {
 }
 
 pub mod dual {
-    use super::*;
-
     use label::binary::Label as BinaryLabel;
     use problem::binary::Trait as ProblemTrait;
     use model::binary::Trait as ModelTrait;

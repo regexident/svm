@@ -2,10 +2,9 @@ pub mod perceptron;
 
 use example::linear::Trait as LinearExampleTrait;
 use problem::binary::Trait as BinaryProblemTrait;
+use policy::linear::Trait as LinearPolicyTrait;
 
 use model::binary::linear::owned::Model;
-use gradient::linear::Gradient;
-use policy::linear::Action;
 
 #[derive(PartialEq, Debug)]
 pub enum Error {
@@ -25,5 +24,5 @@ pub trait Trait<P>
           P::Example: LinearExampleTrait
 {
     fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<Model<P::Example>, Error>
-        where F: FnMut(&Model<P::Example>, Gradient<P::Example>, f64) -> Action<Gradient<P::Example>>;
+        where F: LinearPolicyTrait<P::Example>;
 }

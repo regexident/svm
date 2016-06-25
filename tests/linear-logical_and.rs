@@ -11,21 +11,28 @@ mod linear {
 
     use std::iter::FromIterator;
 
-    use suvema::solver::linear::Trait as SolverTrait;
+    use suvema::example::linear::Trait as LinearExampleTrait;
     use suvema::model::binary::Trait as ModelTrait;
+    use suvema::solver::linear::Trait as SolverTrait;
 
     use suvema::label::binary::Label;
     use suvema::vector::dense::Example;
+    use suvema::gradient::linear::Gradient;
     use suvema::problem::binary::owned::Problem;
     use suvema::model::binary::linear::owned::Model;
     use suvema::solver::linear::perceptron::Solver;
     use suvema::solver::linear::perceptron::step::Step;
-    use suvema::policy::linear::Action;
+    use suvema::policy::Action;
     use suvema::solver::linear::{Error, Input};
     use suvema::heuristic::random::Heuristic;
 
     #[test]
     fn logical_and() {
+        type E = Example<f64>;
+        type M = Model<E>;
+        type W = <E as LinearExampleTrait>::Weights;
+        type G = Gradient<W>;
+
         let positives = vec![
             dense_vec![1.0, 1.0],
         ];
@@ -41,10 +48,10 @@ mod linear {
         let mut solver = Solver::new(step);
         let max_epochs = 100;
         let mut epoch = 0;
-        let result: Result<Model<Example<f64>>, Error> = solver.solve(Input {
+        let result: Result<M, Error> = solver.solve(Input {
             max_epochs: max_epochs,
             problem: &problem,
-        }, |_model, mut gradient, _error| {
+        }, |_model: &M, mut gradient: G, _error: f64| {
             epoch += 1;
             let c: f64 = (epoch as u32).into();
             let m: f64 = (max_epochs as u32).into();
