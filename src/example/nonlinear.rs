@@ -1,3 +1,3 @@
-pub use example::Trait as ExampleTrait;
+use example::Trait as ExampleTrait;
 
 pub trait Trait: ExampleTrait {}

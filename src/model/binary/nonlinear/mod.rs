@@ -2,10 +2,10 @@ pub mod owned;
 
 use std::hash::Hash;
 
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
-pub use kernel::Trait as KernelTrait;
-pub use model::binary::Trait as BinaryModelTrait;
-pub use problem::binary::Trait as BinaryProblemTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
+use kernel::Trait as KernelTrait;
+use model::binary::Trait as BinaryModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 
 pub trait Trait: BinaryModelTrait
     where Self::Example: NonLinearExampleTrait

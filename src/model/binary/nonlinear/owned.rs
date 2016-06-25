@@ -1,12 +1,12 @@
 use std::ops::Range;
 use std::fmt;
 
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
-pub use kernel::Trait as KernelTrait;
-pub use model::Trait as ModelTrait;
-pub use model::binary::Trait as BinaryModelTrait;
-pub use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
-pub use problem::binary::Trait as BinaryProblemTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
+use kernel::Trait as KernelTrait;
+use model::Trait as ModelTrait;
+use model::binary::Trait as BinaryModelTrait;
+use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 
 use label::binary::Label as BinaryLabel;
 

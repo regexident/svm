@@ -4,9 +4,7 @@ pub mod dense;
 #[macro_use]
 pub mod sparse;
 
-pub use std::ops::AddAssign;
-
-pub use example::Trait as ExampleTrait;
+use example::Trait as ExampleTrait;
 
 pub trait AddScaled<Rhs = Self, S = f64> {
     type Output;

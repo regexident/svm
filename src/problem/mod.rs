@@ -2,8 +2,8 @@ pub mod binary;
 
 use std::hash::Hash;
 
-pub use example::Trait as ExampleTrait;
-pub use label::Trait as LabelTrait;
+use example::Trait as ExampleTrait;
+use label::Trait as LabelTrait;
 
 pub trait Trait {
     type Label: LabelTrait;

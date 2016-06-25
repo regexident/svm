@@ -1,10 +1,10 @@
 use std::fmt;
 
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use model::binary::Trait as BinaryModelTrait;
-pub use model::binary::linear::Trait as BinaryLinearModelTrait;
-pub use model::Trait as ModelTrait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
+use model::binary::Trait as BinaryModelTrait;
+use model::binary::linear::Trait as BinaryLinearModelTrait;
+use model::Trait as ModelTrait;
 
 use label::binary::Label as BinaryLabel;
 

@@ -3,12 +3,12 @@ pub mod step;
 use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
 
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use model::binary::linear::Trait as ModelTrait;
-pub use problem::binary::Trait as BinaryProblemTrait;
-pub use solver::linear::perceptron::step::Trait as StepTrait;
-pub use solver::linear::Trait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
+use model::binary::linear::Trait as ModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
+use solver::linear::perceptron::step::Trait as StepTrait;
+use solver::linear::Trait;
 
 use policy::linear::Action;
 use gradient::linear::Gradient;
@@ -60,6 +60,11 @@ mod test {
     use super::*;
 
     use std::iter::FromIterator;
+
+    use example::linear::Trait as LinearExampleTrait;
+    use problem::binary::Trait as BinaryProblemTrait;
+    use solver::linear::perceptron::step::Trait as StepTrait;
+    use solver::linear::Trait;
 
     use vector::dense::Example;
     use problem::binary::owned::Problem;

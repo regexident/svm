@@ -1,6 +1,6 @@
 use std::ops::Not;
 
-pub use label::Trait as LabelTrait;
+use label::Trait as LabelTrait;
 
 pub trait Trait: LabelTrait {}
 
@@ -44,6 +44,8 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use label::Trait as LabelTrait;
 
     #[test]
     fn debug() {

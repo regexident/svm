@@ -1,15 +1,15 @@
 use std::fmt;
-pub use std::ops::{Add, Sub, Mul, Div};
-pub use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign};
-pub use std::iter::{IntoIterator, FromIterator};
+use std::ops::{Add, Sub, Mul, Div};
+use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign};
+use std::iter::{IntoIterator, FromIterator};
 
-pub use example::Trait as ExampleTrait;
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
-pub use vector::{Dot, AddScaled, AddAssignScaled, Trait as VectorTrait};
+use ordered_iter::OrderedMapIterator;
 
-pub use ordered_iter::OrderedMapIterator;
+use example::Trait as ExampleTrait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
+use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]
 macro_rules! sparse_vec {
@@ -523,6 +523,10 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use std::iter::{IntoIterator, FromIterator};
+
+    use vector::{Dot, AddScaled};
 
     macro_rules! itemize {
         ($vec:expr) => {

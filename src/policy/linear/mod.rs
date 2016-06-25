@@ -1,5 +1,3 @@
-pub use example::linear::Trait as LinearExampleTrait;
-
 // use model::binary::linear::owned::Model;
 // use gradient::linear::Gradient;
 

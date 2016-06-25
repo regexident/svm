@@ -1,12 +1,11 @@
 pub mod random;
 
-pub use problem::binary::Trait as ProblemTrait;
-pub use model::binary::Trait as ModelTrait;
-
 pub mod primal {
-    pub use super::*;
+    use super::*;
 
     use label::binary::Label as BinaryLabel;
+    use problem::binary::Trait as ProblemTrait;
+    use model::binary::Trait as ModelTrait;
 
     pub trait Trait {
         fn next<P, M>(&mut self,
@@ -20,9 +19,11 @@ pub mod primal {
 }
 
 pub mod dual {
-    pub use super::*;
+    use super::*;
 
     use label::binary::Label as BinaryLabel;
+    use problem::binary::Trait as ProblemTrait;
+    use model::binary::Trait as ModelTrait;
 
     pub trait Trait {
         fn next<P, M>(&mut self,

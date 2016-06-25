@@ -1,7 +1,7 @@
 use std::fmt;
 
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
 
 pub struct Gradient<E>
     where E: LinearExampleTrait

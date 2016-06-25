@@ -1,7 +1,4 @@
-pub use example::Trait as ExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use vector::Trait as VectorTrait;
-pub use vector::{AddAssign, AddAssignScaled};
+use example::Trait as ExampleTrait;
 
 pub trait Trait<E>: Clone
     where E: ExampleTrait

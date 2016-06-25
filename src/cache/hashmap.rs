@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::hash::Hash;
 
-pub use cache::Trait as CacheTrait;
+use cache::Trait as CacheTrait;
 
 pub struct Cache<K, V>
     where K: Clone + Eq + Hash
@@ -36,6 +36,8 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use cache::Trait as CacheTrait;
 
     #[test]
     fn get_or_insert() {

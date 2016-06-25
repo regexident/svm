@@ -1,6 +1,6 @@
-pub use std::ops::Not;
+use std::ops::Not;
 
-pub use label::Trait as LabelTrait;
+use label::Trait as LabelTrait;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Error {
@@ -46,6 +46,8 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use label::Trait as LabelTrait;
 
     #[test]
     fn debug() {

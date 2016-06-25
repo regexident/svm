@@ -1,5 +1,5 @@
-pub use kernel::Trait as KernelTrait;
-pub use vector::Trait as VectorTrait;
+use kernel::Trait as KernelTrait;
+use vector::Trait as VectorTrait;
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Kernel {
@@ -32,8 +32,10 @@ impl<E> KernelTrait<E> for Kernel
 mod test {
     use expectest::prelude::*;
 
-    pub use example::Trait as ExampleTrait;
-    pub use vector::Dot;
+    use kernel::Trait as KernelTrait;
+    use vector::Trait as VectorTrait;
+    use example::Trait as ExampleTrait;
+    use vector::Dot;
 
     use super::*;
 

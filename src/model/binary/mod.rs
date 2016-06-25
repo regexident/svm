@@ -1,7 +1,7 @@
 pub mod linear;
 pub mod nonlinear;
 
-pub use model::Trait as ModelTrait;
+use model::Trait as ModelTrait;
 
 use label::binary::Label as BinaryLabel;
 

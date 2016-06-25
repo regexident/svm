@@ -1,11 +1,11 @@
 use std::cmp;
 use itertools::Itertools;
 
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use heuristic::dual::Trait as HeuristicTrait;
-pub use model::binary::linear::Trait as BinaryLinearModelTrait;
-pub use problem::binary::Trait as BinaryProblemTrait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
+use heuristic::dual::Trait as HeuristicTrait;
+use model::binary::linear::Trait as BinaryLinearModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 
 use model::binary::linear::owned::Model;
 use gradient::linear::Gradient;
@@ -93,6 +93,8 @@ mod test {
     use super::*;
 
     use std::iter::FromIterator;
+
+    use model::binary::linear::Trait as BinaryLinearModelTrait;
 
     use vector::dense::Example;
     use problem::binary::owned::Problem;

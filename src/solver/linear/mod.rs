@@ -1,7 +1,7 @@
 pub mod perceptron;
 
-pub use example::linear::Trait as LinearExampleTrait;
-pub use problem::binary::Trait as BinaryProblemTrait;
+use example::linear::Trait as LinearExampleTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 
 use model::binary::linear::owned::Model;
 use gradient::linear::Gradient;

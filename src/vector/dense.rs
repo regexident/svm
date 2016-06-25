@@ -1,14 +1,14 @@
 use std::fmt;
-pub use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
-pub use std::iter::{IntoIterator, FromIterator, Enumerate};
-pub use std::cmp::max;
+use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
+use std::iter::{IntoIterator, FromIterator};
+use std::cmp::max;
 
-pub use example::Trait as ExampleTrait;
-pub use example::linear::Trait as LinearExampleTrait;
-pub use weights::Trait as LinearExampleWeightsTrait;
-pub use example::nonlinear::Trait as NonLinearExampleTrait;
-pub use vector::Trait as VectorTrait;
-pub use vector::{Dot, AddScaled, AddAssignScaled};
+use example::Trait as ExampleTrait;
+use example::linear::Trait as LinearExampleTrait;
+use weights::Trait as LinearExampleWeightsTrait;
+use example::nonlinear::Trait as NonLinearExampleTrait;
+use vector::Trait as VectorTrait;
+use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]
 macro_rules! dense_vec {
@@ -449,6 +449,10 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use std::iter::{IntoIterator, FromIterator};
+
+    use vector::{Dot, AddScaled, AddAssignScaled};
 
     macro_rules! itemize {
         ($vec:expr) => {

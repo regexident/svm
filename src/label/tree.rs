@@ -1,6 +1,6 @@
 use std::ops::Not;
 
-pub use label::Trait as LabelTrait;
+use label::Trait as LabelTrait;
 
 pub trait Trait: LabelTrait {
     fn is_parent_of(&self, rhs: &Self) -> bool;
@@ -148,6 +148,8 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+
+    use label::Trait as LabelTrait;
 
     #[test]
     fn path() {
