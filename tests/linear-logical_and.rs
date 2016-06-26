@@ -21,7 +21,7 @@ mod linear {
     use suvema::problem::binary::owned::Problem;
     use suvema::model::binary::linear::owned::Model;
     use suvema::solver::linear::perceptron::Solver;
-    use suvema::solver::linear::perceptron::step::Step;
+    use suvema::step::linear::perceptron::Step;
     use suvema::policy::Action;
     use suvema::solver::linear::{Error, Input};
     use suvema::heuristic::random::Heuristic;

@@ -1,5 +1,3 @@
-pub mod step;
-
 use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
 
@@ -8,7 +6,7 @@ use weights::Trait as WeightsTrait;
 use model::binary::Trait as ModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use problem::binary::Trait as ProblemTrait;
-use solver::linear::perceptron::step::Trait as StepTrait;
+use step::linear::Trait as StepTrait;
 use solver::linear::Trait;
 use policy::linear::Trait as PolicyTrait;
 
@@ -66,7 +64,7 @@ mod test {
     use problem::binary::Trait as ProblemTrait;
     use model::binary::Trait as ModelTrait;
     use model::binary::linear::Trait as LinearModelTrait;
-    use solver::linear::perceptron::step::Trait as StepTrait;
+    use step::linear::Trait as StepTrait;
     use solver::linear::Trait;
 
     use vector::dense::Example;
