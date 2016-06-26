@@ -19,11 +19,10 @@ pub struct Input<'a, P>
     pub problem: &'a P,
 }
 
-pub trait Trait<P>
+pub trait Trait<P, M>
     where P: ProblemTrait,
-          P::Example: ExampleTrait
+          P::Example: ExampleTrait,
+          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
 {
-    fn solve<F, M>(&mut self, input: Input<P>, policy: F) -> Result<M, Error>
-        where F: PolicyTrait<M>,
-              M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>;
+    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<M, Error> where F: PolicyTrait<M>;
 }

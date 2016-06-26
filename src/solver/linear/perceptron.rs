@@ -23,14 +23,14 @@ impl<S> Solver<S> {
     }
 }
 
-impl<S, P> Trait<P> for Solver<S>
-    where S: StepTrait<P>,
+impl<S, P, M> Trait<P, M> for Solver<S>
+    where S: StepTrait<P, M>,
           P: ProblemTrait,
-          P::Example: ExampleTrait
+          P::Example: ExampleTrait,
+          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
 {
-    fn solve<F, M>(&mut self, input: Input<P>, mut policy: F) -> Result<M, Error>
-        where F: PolicyTrait<M>,
-              M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
+    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<M, Error>
+        where F: PolicyTrait<M>
     {
         let initial_model = M::default();
         let epochs = 1..(input.max_epochs + 1);
@@ -82,13 +82,12 @@ mod test {
 
     }
 
-    impl<P> StepTrait<P> for DummyStep
+    impl<P, M> StepTrait<P, M> for DummyStep
         where P: ProblemTrait,
-              P::Example: ExampleTrait
+              P::Example: ExampleTrait,
+              M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
     {
-        fn eval<M>(&mut self, _problem: &P, _model: &M) -> (f64, Gradient<M>)
-            where M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
-        {
+        fn eval(&mut self, _problem: &P, _model: &M) -> (f64, Gradient<M>) {
             (0.0, Gradient::default())
         }
     }

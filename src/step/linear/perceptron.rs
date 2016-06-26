@@ -39,14 +39,13 @@ impl<H> Step<H>
     }
 }
 
-impl<P, H> Trait<P> for Step<H>
+impl<P, M, H> Trait<P, M> for Step<H>
     where P: ProblemTrait,
           P::Example: ExampleTrait,
+          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>,
           H: HeuristicTrait
 {
-    fn eval<M>(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>)
-        where M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
-    {
+    fn eval(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
         let (error, gradient): (f64, Gradient<M>) = {
             let heuristic_result = self.heuristic.next(problem, model, sample_count);
