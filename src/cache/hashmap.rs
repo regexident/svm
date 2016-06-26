@@ -3,19 +3,11 @@ use std::hash::Hash;
 
 use cache::Trait as CacheTrait;
 
+#[derive(Default)]
 pub struct Cache<K, V>
     where K: Clone + Eq + Hash
 {
     map: HashMap<K, V>,
-}
-
-impl<K, V> Cache<K, V>
-    where K: Clone + Eq + Hash
-{
-    #[inline]
-    pub fn new() -> Self {
-        Cache { map: HashMap::new() }
-    }
 }
 
 impl<K, V> CacheTrait for Cache<K, V>
@@ -41,7 +33,7 @@ mod test {
 
     #[test]
     fn get_or_insert() {
-        let mut cache: Cache<usize, f64> = Cache::new();
+        let mut cache: Cache<usize, f64> = Cache::default();
         {
             // should call closure if key missing:
             let mut did_compute = false;

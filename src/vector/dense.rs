@@ -32,11 +32,6 @@ pub struct Example<T>(Vec<Item<T>>);
 
 impl<T> Example<T> {
     #[inline]
-    pub fn new(items: Vec<Item<T>>) -> Example<T> {
-        Example(items)
-    }
-
-    #[inline]
     pub fn len(&self) -> usize {
         self.0.len()
     }
@@ -73,7 +68,14 @@ impl<'a, T> NonlinearExampleTrait for &'a Example<T> where T: Clone {}
 impl<T> Default for Example<T> {
     #[inline]
     fn default() -> Self {
-        Self::new(vec![])
+        Self::from(vec![])
+    }
+}
+
+impl<T> From<Vec<Item<T>>> for Example<T> {
+    #[inline]
+    fn from(items: Vec<Item<T>>) -> Self {
+        Example(items)
     }
 }
 
@@ -82,8 +84,8 @@ impl<T> FromIterator<T> for Example<T>
 {
     #[inline]
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
-        let items = iter.into_iter().map(Item);
-        Example::new(items.collect())
+        let items: Vec<_> = iter.into_iter().map(Item).collect();
+        Example::from(items)
     }
 }
 
@@ -466,9 +468,9 @@ mod test {
     }
 
     #[test]
-    fn new() {
+    fn from() {
         let items: Vec<_> = itemize!(vec![0.0; 5]);
-        let subject = Example::new(items.clone());
+        let subject = Example::from(items.clone());
         expect!(subject.0).to(be_equal_to(items));
     }
 

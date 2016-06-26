@@ -3,6 +3,7 @@ use std::collections::HashMap;
 
 use model::binary::nonlinear::Trait as ModelTrait;
 
+#[derive(Default)]
 pub struct Gradient<M>
     where M: ModelTrait
 {
@@ -13,14 +14,6 @@ pub struct Gradient<M>
 impl<M> Gradient<M>
     where M: ModelTrait
 {
-    #[inline]
-    pub fn new() -> Self {
-        Gradient {
-            bias: 0.0,
-            supports: HashMap::new(),
-        }
-    }
-
     #[inline]
     pub fn new_with(bias: f64, supports: HashMap<M::Identifier, f64>) -> Self {
         Gradient {

@@ -92,6 +92,20 @@ impl<E, K> ModelTrait<E> for Model<E, K>
     }
 }
 
+impl<E, K> Default for Model<E, K>
+    where E: ExampleTrait,
+          K: KernelTrait<E> + Default
+{
+    #[inline]
+    fn default() -> Self {
+        Model {
+            kernel: K::default(),
+            bias: 0.0,
+            supports: vec![],
+        }
+    }
+}
+
 impl<E, K> fmt::Debug for Model<E, K>
     where E: ExampleTrait + fmt::Debug,
           K: KernelTrait<E> + fmt::Debug

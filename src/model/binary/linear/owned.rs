@@ -5,6 +5,7 @@ use weights::Trait as WeightsTrait;
 use model::binary::Trait as ModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 
+#[derive(Default)]
 pub struct Model<E>
     where E: ExampleTrait
 {
@@ -49,18 +50,6 @@ impl<E> ModelTrait<E> for Model<E>
     #[inline]
     fn margin(&self, example: &E) -> f64 {
         self.bias + self.weights.margin(example)
-    }
-}
-
-impl<E> Default for Model<E>
-    where E: ExampleTrait
-{
-    #[inline]
-    fn default() -> Self {
-        Model {
-            bias: 0.0,
-            weights: E::Weights::default(),
-        }
     }
 }
 

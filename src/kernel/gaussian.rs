@@ -33,18 +33,12 @@ mod test {
 
     use super::*;
 
-    #[derive(Clone)]
+    #[derive(Clone, Default)]
     struct TestExample;
 
     impl ExampleTrait for TestExample {}
 
     impl VectorTrait for TestExample {}
-
-    impl Default for TestExample {
-        fn default() -> Self {
-            TestExample
-        }
-    }
 
     impl<'b> Dot<&'b TestExample> for TestExample {
         fn dot(&self, _: &'b TestExample) -> f64 {
