@@ -1,5 +1,4 @@
 use problem::binary::Trait as ProblemTrait;
-use model::binary::Trait as ModelTrait;
 use heuristic::primal::Trait as PrimalTrait;
 use heuristic::dual::Trait as DualTrait;
 
@@ -29,8 +28,7 @@ impl PrimalTrait for Heuristic {
                   _model: &M,
                   max_count: usize)
                   -> (BinaryLabel, Vec<P::Identifier>)
-        where P: ProblemTrait,
-              M: ModelTrait
+        where P: ProblemTrait
     {
         let dice_roll = rand::random::<bool>();
         let label = &Heuristic::labels()[dice_roll as usize];
@@ -44,8 +42,7 @@ impl DualTrait for Heuristic {
                   _model: &M,
                   max_count: usize)
                   -> ((BinaryLabel, Vec<P::Identifier>), (BinaryLabel, Vec<P::Identifier>))
-        where P: ProblemTrait,
-              M: ModelTrait
+        where P: ProblemTrait
     {
         let dice_roll = rand::random::<bool>();
         let first_label = &Heuristic::labels()[dice_roll as usize];

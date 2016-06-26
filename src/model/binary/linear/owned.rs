@@ -4,9 +4,6 @@ use example::linear::Trait as LinearExampleTrait;
 use weights::Trait as LinearExampleWeightsTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
-use model::Trait as ModelTrait;
-
-use label::binary::Label as BinaryLabel;
 
 pub struct Model<E>
     where E: LinearExampleTrait
@@ -15,26 +12,11 @@ pub struct Model<E>
     weights: E::Weights,
 }
 
-impl<E> ModelTrait for Model<E>
-    where E: LinearExampleTrait
-{
-    type Label = BinaryLabel;
-    type Example = E;
-}
-
-impl<E> BinaryModelTrait for Model<E>
-    where E: LinearExampleTrait
-{
-    fn margin(&self, example: &E) -> f64 {
-        self.bias + self.weights.margin(example)
-    }
-}
-
 impl<E, W> BinaryLinearModelTrait for Model<E>
     where E: LinearExampleTrait<Weights = W>,
           W: LinearExampleWeightsTrait<E>
 {
-    type LinearExample = E;
+    type Example = E;
     type Weights = W;
 
     #[inline]
@@ -67,6 +49,15 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     #[inline]
     fn weights(&self) -> &Self::Weights {
         &self.weights
+    }
+}
+
+impl<E> BinaryModelTrait<E> for Model<E>
+    where E: LinearExampleTrait
+{
+    #[inline]
+    fn margin(&self, example: &E) -> f64 {
+        self.bias + self.weights.margin(example)
     }
 }
 

@@ -4,25 +4,22 @@ use std::hash::Hash;
 
 use example::nonlinear::Trait as NonLinearExampleTrait;
 use kernel::Trait as KernelTrait;
-use model::binary::Trait as BinaryModelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 
-pub trait Trait: BinaryModelTrait
-    where Self::Example: NonLinearExampleTrait
-{
-    type NonLinearExample: NonLinearExampleTrait;
+pub trait Trait {
+    type Example: NonLinearExampleTrait;
     type Kernel: KernelTrait<Self::Example>;
     type Identifier: Eq + Hash + Clone;
     type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
     fn new<P>(kernel: Self::Kernel, problem: &P) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>;
+        where P: BinaryProblemTrait<Example = Self::Example>;
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+        where P: BinaryProblemTrait<Example = Self::Example>,
               I: IntoIterator<Item = (P::Identifier, f64)>;
 
     fn update<P, I>(self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+        where P: BinaryProblemTrait<Example = Self::Example>,
               I: IntoIterator<Item = (P::Identifier, f64)>;
 
     fn bias(&self) -> f64;

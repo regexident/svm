@@ -3,59 +3,35 @@ use std::fmt;
 
 use example::nonlinear::Trait as NonLinearExampleTrait;
 use kernel::Trait as KernelTrait;
-use model::Trait as ModelTrait;
 use model::binary::Trait as BinaryModelTrait;
 use model::binary::nonlinear::Trait as BinaryNonlinearModelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 
-use label::binary::Label as BinaryLabel;
-
-pub struct Model<E, K>
-    where E: NonLinearExampleTrait
-{
+pub struct Model<E, K> {
     kernel: K,
     bias: f64,
     supports: Vec<(E, f64)>,
 }
 
-impl<E, K> ModelTrait for Model<E, K>
-    where E: NonLinearExampleTrait
-{
-    type Label = BinaryLabel;
-    type Example = E;
-}
-
-impl<E, K> BinaryModelTrait for Model<E, K>
-    where K: KernelTrait<E>,
-          E: NonLinearExampleTrait
-{
-    fn margin(&self, example: &E) -> f64 {
-        let &Model { ref kernel, bias, ref supports } = self;
-        supports.into_iter().fold(bias, |sum, &(ref support, ref alpha)| {
-            sum + alpha * kernel.eval(example, support)
-        })
-    }
-}
-
 impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
-    where K: KernelTrait<E>,
-          E: NonLinearExampleTrait
+    where E: NonLinearExampleTrait,
+          K: KernelTrait<E>
 {
-    type NonLinearExample = Self::Example;
+    type Example = E;
     type Kernel = K;
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
     #[inline]
     fn new<P>(kernel: Self::Kernel, problem: &P) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>
+        where P: BinaryProblemTrait<Example = Self::Example>
     {
         Model::new_with(kernel, problem, 0.0, vec![])
     }
 
     #[inline]
     fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+        where P: BinaryProblemTrait<Example = Self::Example>,
               I: IntoIterator<Item = (P::Identifier, f64)>
     {
         let supports: Vec<_> = supports.into_iter()
@@ -70,7 +46,7 @@ impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
 
     #[inline]
     fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: BinaryProblemTrait<Example = Self::NonLinearExample>,
+        where P: BinaryProblemTrait<Example = Self::Example>,
               I: IntoIterator<Item = (P::Identifier, f64)>
     {
         let supports: Vec<_> = supports.into_iter()
@@ -103,9 +79,22 @@ impl<E, K> BinaryNonlinearModelTrait for Model<E, K>
     }
 }
 
+impl<E, K> BinaryModelTrait<E> for Model<E, K>
+    where E: NonLinearExampleTrait,
+          K: KernelTrait<E>
+{
+    #[inline]
+    fn margin(&self, example: &E) -> f64 {
+        let &Model { ref kernel, bias, ref supports } = self;
+        supports.into_iter().fold(bias, |sum, &(ref support, ref alpha)| {
+            sum + alpha * kernel.eval(example, support)
+        })
+    }
+}
+
 impl<E, K> fmt::Debug for Model<E, K>
-    where K: KernelTrait<E> + fmt::Debug,
-          E: NonLinearExampleTrait + fmt::Debug
+    where E: NonLinearExampleTrait + fmt::Debug,
+          K: KernelTrait<E> + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
