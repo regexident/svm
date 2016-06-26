@@ -1,8 +1,8 @@
 pub mod perceptron;
 
-use example::linear::Trait as LinearExampleTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use policy::linear::Trait as LinearPolicyTrait;
+use example::linear::Trait as ExampleTrait;
+use problem::binary::Trait as ProblemTrait;
+use policy::linear::Trait as PolicyTrait;
 
 use model::binary::linear::owned::Model as OwnedModel;
 
@@ -20,9 +20,9 @@ pub struct Input<'a, P>
 }
 
 pub trait Trait<P>
-    where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait
+    where P: ProblemTrait,
+          P::Example: ExampleTrait
 {
     fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<OwnedModel<P::Example>, Error>
-        where F: LinearPolicyTrait<OwnedModel<P::Example>>;
+        where F: PolicyTrait<OwnedModel<P::Example>>;
 }

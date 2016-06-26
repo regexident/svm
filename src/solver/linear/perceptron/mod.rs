@@ -3,13 +3,13 @@ pub mod step;
 use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
 
-use example::linear::Trait as LinearExampleTrait;
-use weights::Trait as LinearExampleWeightsTrait;
+use example::linear::Trait as ExampleTrait;
+use weights::Trait as WeightsTrait;
 use model::binary::linear::Trait as ModelTrait;
-use problem::binary::Trait as BinaryProblemTrait;
+use problem::binary::Trait as ProblemTrait;
 use solver::linear::perceptron::step::Trait as StepTrait;
 use solver::linear::Trait;
-use policy::linear::Trait as LinearPolicyTrait;
+use policy::linear::Trait as PolicyTrait;
 
 use policy::Action;
 use solver::linear::{Error, Input};
@@ -27,11 +27,11 @@ impl<S> Solver<S> {
 
 impl<S, P> Trait<P> for Solver<S>
     where S: StepTrait<P>,
-          P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait
+          P: ProblemTrait,
+          P::Example: ExampleTrait
 {
     fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<OwnedModel<P::Example>, Error>
-        where F: LinearPolicyTrait<OwnedModel<P::Example>>
+        where F: PolicyTrait<OwnedModel<P::Example>>
     {
         let initial_model = OwnedModel::new();
         let epochs = 1..(input.max_epochs + 1);
@@ -61,8 +61,8 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use example::linear::Trait as LinearExampleTrait;
-    use problem::binary::Trait as BinaryProblemTrait;
+    use example::linear::Trait as ExampleTrait;
+    use problem::binary::Trait as ProblemTrait;
     use solver::linear::perceptron::step::Trait as StepTrait;
     use solver::linear::Trait;
 
@@ -82,8 +82,8 @@ mod test {
     }
 
     impl<P> StepTrait<P> for DummyStep
-        where P: BinaryProblemTrait,
-              P::Example: LinearExampleTrait
+        where P: ProblemTrait,
+              P::Example: ExampleTrait
     {
         fn eval(&mut self,
                 _problem: &P,
@@ -97,7 +97,7 @@ mod test {
     fn solve() {
         type E = Example<f64>;
         type M = OwnedModel<E>;
-        type W = <E as LinearExampleTrait>::Weights;
+        type W = <E as ExampleTrait>::Weights;
         type G = Gradient<M>;
 
         let positives = vec![

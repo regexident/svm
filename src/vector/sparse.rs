@@ -7,8 +7,8 @@ use ordered_iter::OrderedMapIterator;
 
 use example::Trait as ExampleTrait;
 use example::linear::Trait as LinearExampleTrait;
-use weights::Trait as LinearExampleWeightsTrait;
-use example::nonlinear::Trait as NonLinearExampleTrait;
+use example::nonlinear::Trait as NonlinearExampleTrait;
+use weights::Trait as WeightsTrait;
 use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]
@@ -53,11 +53,11 @@ impl<T> LinearExampleTrait for Example<T>
     type Weights = Example<f64>;
 }
 
-impl<T> NonLinearExampleTrait for Example<T> where T: Clone {}
+impl<T> NonlinearExampleTrait for Example<T> where T: Clone {}
 
 impl<'a, T> ExampleTrait for &'a Example<T> where T: Clone {}
 
-impl<'a, T> NonLinearExampleTrait for &'a Example<T> where T: Clone {}
+impl<'a, T> NonlinearExampleTrait for &'a Example<T> where T: Clone {}
 
 impl<T> Default for Example<T> {
     #[inline]
@@ -490,7 +490,7 @@ impl<'a, T> OrderedMapIterator for Iter<'a, T>
     type Val = T;
 }
 
-impl<T> LinearExampleWeightsTrait<Example<T>> for Example<f64>
+impl<T> WeightsTrait<Example<T>> for Example<f64>
     where T: Clone + Add<T, Output = T> + Into<f64>
 {
     #[inline]

@@ -1,20 +1,20 @@
 use std::fmt;
 
-use example::linear::Trait as LinearExampleTrait;
-use weights::Trait as LinearExampleWeightsTrait;
-use model::binary::Trait as BinaryModelTrait;
-use model::binary::linear::Trait as BinaryLinearModelTrait;
+use example::linear::Trait as ExampleTrait;
+use weights::Trait as WeightsTrait;
+use model::binary::Trait as ModelTrait;
+use model::binary::linear::Trait as LinearModelTrait;
 
 pub struct Model<E>
-    where E: LinearExampleTrait
+    where E: ExampleTrait
 {
     bias: f64,
     weights: E::Weights,
 }
 
-impl<E, W> BinaryLinearModelTrait for Model<E>
-    where E: LinearExampleTrait<Weights = W>,
-          W: LinearExampleWeightsTrait<E>
+impl<E, W> LinearModelTrait for Model<E>
+    where E: ExampleTrait<Weights = W>,
+          W: WeightsTrait<E>
 {
     type Example = E;
     type Weights = W;
@@ -52,8 +52,8 @@ impl<E, W> BinaryLinearModelTrait for Model<E>
     }
 }
 
-impl<E> BinaryModelTrait<E> for Model<E>
-    where E: LinearExampleTrait
+impl<E> ModelTrait<E> for Model<E>
+    where E: ExampleTrait
 {
     #[inline]
     fn margin(&self, example: &E) -> f64 {
@@ -62,7 +62,7 @@ impl<E> BinaryModelTrait<E> for Model<E>
 }
 
 impl<E> fmt::Debug for Model<E>
-    where E: LinearExampleTrait + fmt::Debug,
+    where E: ExampleTrait + fmt::Debug,
           E::Weights: fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

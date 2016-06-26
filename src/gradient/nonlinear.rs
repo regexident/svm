@@ -1,17 +1,17 @@
 use std::fmt;
 use std::collections::HashMap;
 
-use model::binary::nonlinear::Trait as BinaryNonLinearModelTrait;
+use model::binary::nonlinear::Trait as ModelTrait;
 
 pub struct Gradient<M>
-    where M: BinaryNonLinearModelTrait
+    where M: ModelTrait
 {
     pub bias: f64,
     pub supports: HashMap<M::Identifier, f64>,
 }
 
 impl<M> Gradient<M>
-    where M: BinaryNonLinearModelTrait
+    where M: ModelTrait
 {
     #[inline]
     pub fn new() -> Self {
@@ -31,7 +31,7 @@ impl<M> Gradient<M>
 }
 
 impl<M> PartialEq<Gradient<M>> for Gradient<M>
-    where M: BinaryNonLinearModelTrait
+    where M: ModelTrait
 {
     fn eq(&self, other: &Gradient<M>) -> bool {
         self.bias.eq(&other.bias) && self.supports.eq(&other.supports)
@@ -39,7 +39,7 @@ impl<M> PartialEq<Gradient<M>> for Gradient<M>
 }
 
 impl<M> fmt::Debug for Gradient<M>
-    where M: BinaryNonLinearModelTrait,
+    where M: ModelTrait,
           M::Identifier: fmt::Debug
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {

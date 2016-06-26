@@ -1,18 +1,18 @@
 use std::cmp;
 use itertools::Itertools;
 
-use example::linear::Trait as LinearExampleTrait;
-use weights::Trait as LinearExampleWeightsTrait;
+use example::linear::Trait as ExampleTrait;
+use weights::Trait as WeightsTrait;
 use heuristic::dual::Trait as HeuristicTrait;
-use model::binary::linear::Trait as BinaryLinearModelTrait;
-use problem::binary::Trait as BinaryProblemTrait;
+use model::binary::linear::Trait as ModelTrait;
+use problem::binary::Trait as ProblemTrait;
 
 use model::binary::linear::owned::Model as OwnedModel;
 use gradient::linear::Gradient;
 
 pub trait Trait<P>
-    where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait
+    where P: ProblemTrait,
+          P::Example: ExampleTrait
 {
     fn eval(&mut self,
             problem: &P,
@@ -49,8 +49,8 @@ impl<H> Step<H>
 }
 
 impl<P, H> Trait<P> for Step<H>
-    where P: BinaryProblemTrait,
-          P::Example: LinearExampleTrait,
+    where P: ProblemTrait,
+          P::Example: ExampleTrait,
           H: HeuristicTrait
 {
     fn eval(&mut self,
@@ -100,7 +100,7 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use model::binary::linear::Trait as BinaryLinearModelTrait;
+    use model::binary::linear::Trait as ModelTrait;
 
     use vector::dense::Example;
     use problem::binary::owned::Problem;
