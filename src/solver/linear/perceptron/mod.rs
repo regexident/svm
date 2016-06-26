@@ -13,7 +13,7 @@ use policy::linear::Trait as LinearPolicyTrait;
 
 use policy::Action;
 use solver::linear::{Error, Input};
-use model::binary::linear::owned::Model;
+use model::binary::linear::owned::Model as OwnedModel;
 
 pub struct Solver<S> {
     step: S,
@@ -30,10 +30,10 @@ impl<S, P> Trait<P> for Solver<S>
           P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<Model<P::Example>, Error>
-        where F: LinearPolicyTrait<P::Example>
+    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<OwnedModel<P::Example>, Error>
+        where F: LinearPolicyTrait<OwnedModel<P::Example>>
     {
-        let initial_model = Model::new();
+        let initial_model = OwnedModel::new();
         let epochs = 1..(input.max_epochs + 1);
         let final_model = epochs.fold_while(initial_model, |current_model, _epoch| {
             let (error, gradient) = self.step.eval(input.problem, &current_model);
@@ -68,7 +68,7 @@ mod test {
 
     use vector::dense::Example;
     use problem::binary::owned::Problem;
-    use model::binary::linear::owned::Model;
+    use model::binary::linear::owned::Model as OwnedModel;
 
     use policy::Action;
     use solver::linear::{Error, Input};
@@ -87,8 +87,8 @@ mod test {
     {
         fn eval(&mut self,
                 _problem: &P,
-                _model: &Model<P::Example>)
-                -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) {
+                _model: &OwnedModel<P::Example>)
+                -> (f64, Gradient<OwnedModel<P::Example>>) {
             (0.0, Gradient::default())
         }
     }
@@ -96,9 +96,9 @@ mod test {
     #[test]
     fn solve() {
         type E = Example<f64>;
-        type M = Model<E>;
+        type M = OwnedModel<E>;
         type W = <E as LinearExampleTrait>::Weights;
-        type G = Gradient<W>;
+        type G = Gradient<M>;
 
         let positives = vec![
             dense_vec![1.0, 1.0],

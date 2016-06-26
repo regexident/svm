@@ -1,17 +1,17 @@
 use std::fmt;
 use std::collections::HashMap;
 
-use problem::binary::Trait as BinaryProblemTrait;
+use model::binary::nonlinear::Trait as BinaryNonLinearModelTrait;
 
-pub struct Gradient<P>
-    where P: BinaryProblemTrait
+pub struct Gradient<M>
+    where M: BinaryNonLinearModelTrait
 {
     pub bias: f64,
-    pub supports: HashMap<P::Identifier, f64>,
+    pub supports: HashMap<M::Identifier, f64>,
 }
 
-impl<P> Gradient<P>
-    where P: BinaryProblemTrait
+impl<M> Gradient<M>
+    where M: BinaryNonLinearModelTrait
 {
     #[inline]
     pub fn new() -> Self {
@@ -22,7 +22,7 @@ impl<P> Gradient<P>
     }
 
     #[inline]
-    pub fn new_with(bias: f64, supports: HashMap<P::Identifier, f64>) -> Self {
+    pub fn new_with(bias: f64, supports: HashMap<M::Identifier, f64>) -> Self {
         Gradient {
             bias: bias,
             supports: supports,
@@ -30,17 +30,17 @@ impl<P> Gradient<P>
     }
 }
 
-impl<P> PartialEq<Gradient<P>> for Gradient<P>
-    where P: BinaryProblemTrait
+impl<M> PartialEq<Gradient<M>> for Gradient<M>
+    where M: BinaryNonLinearModelTrait
 {
-    fn eq(&self, other: &Gradient<P>) -> bool {
+    fn eq(&self, other: &Gradient<M>) -> bool {
         self.bias.eq(&other.bias) && self.supports.eq(&other.supports)
     }
 }
 
-impl<P> fmt::Debug for Gradient<P>
-    where P: BinaryProblemTrait,
-          P::Identifier: fmt::Debug
+impl<M> fmt::Debug for Gradient<M>
+    where M: BinaryNonLinearModelTrait,
+          M::Identifier: fmt::Debug
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");

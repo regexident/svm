@@ -4,7 +4,7 @@ use example::linear::Trait as LinearExampleTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use policy::linear::Trait as LinearPolicyTrait;
 
-use model::binary::linear::owned::Model;
+use model::binary::linear::owned::Model as OwnedModel;
 
 #[derive(PartialEq, Debug)]
 pub enum Error {
@@ -23,6 +23,6 @@ pub trait Trait<P>
     where P: BinaryProblemTrait,
           P::Example: LinearExampleTrait
 {
-    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<Model<P::Example>, Error>
-        where F: LinearPolicyTrait<P::Example>;
+    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<OwnedModel<P::Example>, Error>
+        where F: LinearPolicyTrait<OwnedModel<P::Example>>;
 }

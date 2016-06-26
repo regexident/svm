@@ -31,7 +31,7 @@ mod linear {
         type E = Example<f64>;
         type M = Model<E>;
         type W = <E as LinearExampleTrait>::Weights;
-        type G = Gradient<W>;
+        type G = Gradient<M>;
 
         let positives = vec![
             dense_vec![1.0, 1.0],

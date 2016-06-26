@@ -7,7 +7,7 @@ use heuristic::dual::Trait as HeuristicTrait;
 use model::binary::linear::Trait as BinaryLinearModelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 
-use model::binary::linear::owned::Model;
+use model::binary::linear::owned::Model as OwnedModel;
 use gradient::linear::Gradient;
 
 pub trait Trait<P>
@@ -16,8 +16,8 @@ pub trait Trait<P>
 {
     fn eval(&mut self,
             problem: &P,
-            model: &Model<P::Example>)
-            -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>);
+            model: &OwnedModel<P::Example>)
+            -> (f64, Gradient<OwnedModel<P::Example>>);
 }
 
 pub struct Step<H>
@@ -55,10 +55,10 @@ impl<P, H> Trait<P> for Step<H>
 {
     fn eval(&mut self,
             problem: &P,
-            model: &Model<P::Example>)
-            -> (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) {
+            model: &OwnedModel<P::Example>)
+            -> (f64, Gradient<OwnedModel<P::Example>>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let (error, gradient): (f64, Gradient<<P::Example as LinearExampleTrait>::Weights>) = {
+        let (error, gradient): (f64, Gradient<OwnedModel<P::Example>>) = {
             let heuristic_result = self.heuristic.next(problem, model, sample_count);
             let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
             let a_float_label: f64 = a_label.into();
@@ -105,7 +105,7 @@ mod test {
     use vector::dense::Example;
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
-    use model::binary::linear::owned::Model;
+    use model::binary::linear::owned::Model as OwnedModel;
     use heuristic::random::Heuristic;
 
     type TestExample = Example<f64>;
@@ -116,7 +116,7 @@ mod test {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let model = Model::new();
+        let model = OwnedModel::new();
         let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, heuristic);
         let (error, gradient) = step.eval(&problem, &model);
