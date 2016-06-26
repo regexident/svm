@@ -5,7 +5,8 @@ use itertools::FoldWhile::{Continue, Done};
 
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
-use model::binary::linear::Trait as ModelTrait;
+use model::binary::Trait as ModelTrait;
+use model::binary::linear::Trait as LinearModelTrait;
 use problem::binary::Trait as ProblemTrait;
 use solver::linear::perceptron::step::Trait as StepTrait;
 use solver::linear::Trait;
@@ -13,7 +14,6 @@ use policy::linear::Trait as PolicyTrait;
 
 use policy::Action;
 use solver::linear::{Error, Input};
-use model::binary::linear::owned::Model as OwnedModel;
 
 pub struct Solver<S> {
     step: S,
@@ -30,10 +30,11 @@ impl<S, P> Trait<P> for Solver<S>
           P: ProblemTrait,
           P::Example: ExampleTrait
 {
-    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<OwnedModel<P::Example>, Error>
-        where F: PolicyTrait<OwnedModel<P::Example>>
+    fn solve<F, M>(&mut self, input: Input<P>, mut policy: F) -> Result<M, Error>
+        where F: PolicyTrait<M>,
+              M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
     {
-        let initial_model = OwnedModel::new();
+        let initial_model = M::default();
         let epochs = 1..(input.max_epochs + 1);
         let final_model = epochs.fold_while(initial_model, |current_model, _epoch| {
             let (error, gradient) = self.step.eval(input.problem, &current_model);
@@ -63,6 +64,8 @@ mod test {
 
     use example::linear::Trait as ExampleTrait;
     use problem::binary::Trait as ProblemTrait;
+    use model::binary::Trait as ModelTrait;
+    use model::binary::linear::Trait as LinearModelTrait;
     use solver::linear::perceptron::step::Trait as StepTrait;
     use solver::linear::Trait;
 
@@ -85,10 +88,9 @@ mod test {
         where P: ProblemTrait,
               P::Example: ExampleTrait
     {
-        fn eval(&mut self,
-                _problem: &P,
-                _model: &OwnedModel<P::Example>)
-                -> (f64, Gradient<OwnedModel<P::Example>>) {
+        fn eval<M>(&mut self, _problem: &P, _model: &M) -> (f64, Gradient<M>)
+            where M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
+        {
             (0.0, Gradient::default())
         }
     }

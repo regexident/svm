@@ -4,20 +4,18 @@ use itertools::Itertools;
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
 use heuristic::dual::Trait as HeuristicTrait;
-use model::binary::linear::Trait as ModelTrait;
+use model::binary::Trait as ModelTrait;
+use model::binary::linear::Trait as LinearModelTrait;
 use problem::binary::Trait as ProblemTrait;
 
-use model::binary::linear::owned::Model as OwnedModel;
 use gradient::linear::Gradient;
 
 pub trait Trait<P>
     where P: ProblemTrait,
           P::Example: ExampleTrait
 {
-    fn eval(&mut self,
-            problem: &P,
-            model: &OwnedModel<P::Example>)
-            -> (f64, Gradient<OwnedModel<P::Example>>);
+    fn eval<M>(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>)
+        where M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>;
 }
 
 pub struct Step<H>
@@ -53,12 +51,11 @@ impl<P, H> Trait<P> for Step<H>
           P::Example: ExampleTrait,
           H: HeuristicTrait
 {
-    fn eval(&mut self,
-            problem: &P,
-            model: &OwnedModel<P::Example>)
-            -> (f64, Gradient<OwnedModel<P::Example>>) {
+    fn eval<M>(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>)
+        where M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
+    {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let (error, gradient): (f64, Gradient<OwnedModel<P::Example>>) = {
+        let (error, gradient): (f64, Gradient<M>) = {
             let heuristic_result = self.heuristic.next(problem, model, sample_count);
             let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
             let a_float_label: f64 = a_label.into();
@@ -100,8 +97,6 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use model::binary::linear::Trait as ModelTrait;
-
     use vector::dense::Example;
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
@@ -116,7 +111,7 @@ mod test {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let model = OwnedModel::new();
+        let model = OwnedModel::default();
         let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, heuristic);
         let (error, gradient) = step.eval(&problem, &model);

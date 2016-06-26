@@ -2,9 +2,9 @@ pub mod perceptron;
 
 use example::linear::Trait as ExampleTrait;
 use problem::binary::Trait as ProblemTrait;
+use model::binary::Trait as ModelTrait;
+use model::binary::linear::Trait as LinearModelTrait;
 use policy::linear::Trait as PolicyTrait;
-
-use model::binary::linear::owned::Model as OwnedModel;
 
 #[derive(PartialEq, Debug)]
 pub enum Error {
@@ -23,6 +23,7 @@ pub trait Trait<P>
     where P: ProblemTrait,
           P::Example: ExampleTrait
 {
-    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<OwnedModel<P::Example>, Error>
-        where F: PolicyTrait<OwnedModel<P::Example>>;
+    fn solve<F, M>(&mut self, input: Input<P>, policy: F) -> Result<M, Error>
+        where F: PolicyTrait<M>,
+              M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>;
 }

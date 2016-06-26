@@ -12,22 +12,13 @@ pub struct Model<E>
     weights: E::Weights,
 }
 
-impl<E, W> LinearModelTrait for Model<E>
-    where E: ExampleTrait<Weights = W>,
-          W: WeightsTrait<E>
+impl<E> LinearModelTrait for Model<E>
+    where E: ExampleTrait
 {
     type Example = E;
-    type Weights = W;
 
     #[inline]
-    fn new() -> Self {
-        let bias = 0.0;
-        let weights = W::default();
-        Model::new_with(bias, weights)
-    }
-
-    #[inline]
-    fn new_with(bias: f64, weights: W) -> Self {
+    fn new_with(bias: f64, weights: E::Weights) -> Self {
         Model {
             bias: bias,
             weights: weights,
@@ -35,7 +26,7 @@ impl<E, W> LinearModelTrait for Model<E>
     }
 
     #[inline]
-    fn update(mut self, bias: f64, weights: Self::Weights) -> Self {
+    fn update(mut self, bias: f64, weights: E::Weights) -> Self {
         self.bias = bias;
         self.weights = weights;
         self
@@ -47,7 +38,7 @@ impl<E, W> LinearModelTrait for Model<E>
     }
 
     #[inline]
-    fn weights(&self) -> &Self::Weights {
+    fn weights(&self) -> &E::Weights {
         &self.weights
     }
 }
@@ -58,6 +49,18 @@ impl<E> ModelTrait<E> for Model<E>
     #[inline]
     fn margin(&self, example: &E) -> f64 {
         self.bias + self.weights.margin(example)
+    }
+}
+
+impl<E> Default for Model<E>
+    where E: ExampleTrait
+{
+    #[inline]
+    fn default() -> Self {
+        Model {
+            bias: 0.0,
+            weights: E::Weights::default(),
+        }
     }
 }
 
