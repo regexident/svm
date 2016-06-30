@@ -506,7 +506,7 @@ impl<T> WeightsTrait<Example<T>> for Example<f64>
     }
 
     #[inline]
-    fn margin(&self, rhs: &Example<T>) -> f64 {
+    fn dot_product(&self, rhs: &Example<T>) -> f64 {
         self.dot(rhs)
     }
 

@@ -7,22 +7,13 @@ use model::binary::linear::Trait as LinearModelTrait;
 use policy::linear::Trait as PolicyTrait;
 
 #[derive(PartialEq, Debug)]
-pub enum Error {
-    NotEnoughExamples,
-}
-
-#[derive(PartialEq, Debug)]
-pub struct Input<'a, P>
-    where P: 'a
-{
-    pub max_epochs: usize,
-    pub problem: &'a P,
-}
+pub enum Error {}
 
 pub trait Trait<P, M>
     where P: ProblemTrait,
           P::Example: ExampleTrait,
-          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
+          M: ModelTrait<P::Example>,
+          M: LinearModelTrait<Example = P::Example>
 {
-    fn solve<F>(&mut self, input: Input<P>, policy: F) -> Result<M, Error> where F: PolicyTrait<M>;
+    fn solve<F>(&mut self, problem: &P, policy: F) -> Result<M, Error> where F: PolicyTrait<M>;
 }

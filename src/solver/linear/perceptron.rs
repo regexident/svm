@@ -2,7 +2,6 @@ use itertools::Itertools;
 use itertools::FoldWhile::{Continue, Done};
 
 use example::linear::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
 use model::binary::Trait as ModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use problem::binary::Trait as ProblemTrait;
@@ -11,7 +10,7 @@ use solver::linear::Trait;
 use policy::linear::Trait as PolicyTrait;
 
 use policy::Action;
-use solver::linear::{Error, Input};
+use solver::linear::Error;
 
 pub struct Solver<S> {
     step: S,
@@ -27,28 +26,24 @@ impl<S, P, M> Trait<P, M> for Solver<S>
     where S: StepTrait<P, M>,
           P: ProblemTrait,
           P::Example: ExampleTrait,
-          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>
+          M: ModelTrait<P::Example>,
+          M: LinearModelTrait<Example = P::Example>
 {
-    fn solve<F>(&mut self, input: Input<P>, mut policy: F) -> Result<M, Error>
+    fn solve<F>(&mut self, problem: &P, mut policy: F) -> Result<M, Error>
         where F: PolicyTrait<M>
     {
         let initial_model = M::default();
-        let epochs = 1..(input.max_epochs + 1);
-        let final_model = epochs.fold_while(initial_model, |current_model, _epoch| {
-            let (error, gradient) = self.step.eval(input.problem, &current_model);
+        let epochs = 1..;
+        Ok(epochs.fold_while(initial_model, |current_model, _epoch| {
+            let (error, gradient) = self.step.eval(problem, &current_model);
             match policy(&current_model, gradient, error) {
                 Action::Continue(gradient) => {
-                    let current_bias = current_model.bias();
-                    let current_weights = current_model.weights().clone();
-                    let new_bias = current_bias + gradient.bias;
-                    let new_weights = current_weights.apply_gradient(&gradient.weights);
-                    let new_model = current_model.update(new_bias, new_weights);
+                    let new_model = current_model.update(gradient);
                     Continue(new_model)
                 }
                 Action::Stop => Done(current_model),
             }
-        });
-        Ok(final_model)
+        }))
     }
 }
 
@@ -72,7 +67,7 @@ mod test {
     use model::binary::linear::owned::Model as OwnedModel;
 
     use policy::Action;
-    use solver::linear::{Error, Input};
+    use solver::linear::Error;
     use gradient::linear::Gradient;
 
     type TestExample = Example<f64>;
@@ -112,20 +107,21 @@ mod test {
         let mut solver = Solver::new(step);
         let max_epochs = 10;
         let mut epoch = 0;
-        let result: Result<M, Error> = solver.solve(Input {
-                                                        max_epochs: max_epochs,
-                                                        problem: &problem,
-                                                    },
-                                                    |_model: &M, mut gradient: G, _error: f64| {
-            epoch += 1;
-            let c: f64 = (epoch as u32).into();
-            let m: f64 = (max_epochs as u32).into();
-            let max_eta = 0.1;
-            let eta = max_eta * 1.0 - (c / m);
-            gradient.bias *= eta;
-            gradient.weights *= eta;
-            Action::Continue(gradient)
-        });
+        let result: Result<M, Error> =
+            solver.solve(&problem, |_model: &M, mut gradient: G, _error: f64| {
+                epoch += 1;
+                let c: f64 = (epoch as u32).into();
+                let m: f64 = (max_epochs as u32).into();
+                let max_eta = 0.1;
+                let eta = max_eta * 1.0 - (c / m);
+                gradient.bias *= eta;
+                gradient.weights *= eta;
+                if epoch < 100 {
+                    Action::Continue(gradient)
+                } else {
+                    Action::Stop
+                }
+            });
         expect!(result).to(be_ok());
     }
 }

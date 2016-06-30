@@ -38,6 +38,7 @@ impl<M> PartialEq<Gradient<M>> for Gradient<M>
     where M: ModelTrait,
           <M::Example as ExampleTrait>::Weights: PartialEq
 {
+    #[inline]
     fn eq(&self, other: &Gradient<M>) -> bool {
         self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
     }

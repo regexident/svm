@@ -3,7 +3,7 @@ use itertools::Itertools;
 
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
-use heuristic::dual::Trait as HeuristicTrait;
+use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::Trait as ModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use problem::binary::Trait as ProblemTrait;
@@ -47,37 +47,34 @@ impl<P, M, H> Trait<P, M> for Step<H>
 {
     fn eval(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let (error, gradient): (f64, Gradient<M>) = {
-            let heuristic_result = self.heuristic.next(problem, model, sample_count);
-            let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
-            let a_float_label: f64 = a_label.into();
-            let a = a_identifiers.into_iter()
-                .map(|identifier| (a_float_label, problem.example(&identifier)));
-            let b_float_label: f64 = b_label.into();
-            let b = b_identifiers.into_iter()
-                .map(|identifier| (b_float_label, problem.example(&identifier)));
-            let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
-                let margin = model.bias() + model.weights().margin(example);
-                if (expected * margin) <= self.c {
-                    let error = margin - expected;
-                    Some((error, example))
-                } else {
-                    None
-                }
-            });
-            results.enumerate().fold((0.0, Gradient::default()), |acc, (i, result)| {
-                let (avg_error, gradient) = acc;
-                let (error, example) = result;
-                let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
-                let adjusted_error = error / ((i + 1) as f64);
-                let new_error = adjusted_avg_error + adjusted_error;
-                let new_bias = gradient.bias + error;
-                let new_weights = gradient.weights.apply_example(example, error);
-                let new_gradient = Gradient::new_with(new_bias, new_weights);
-                (new_error, new_gradient)
-            })
-        };
-        (error, gradient)
+        let heuristic_result = self.heuristic.next(problem, model, sample_count);
+        let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
+        let a_float_label: f64 = a_label.into();
+        let a = a_identifiers.into_iter()
+            .map(|identifier| (a_float_label, problem.example(&identifier)));
+        let b_float_label: f64 = b_label.into();
+        let b = b_identifiers.into_iter()
+            .map(|identifier| (b_float_label, problem.example(&identifier)));
+        let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
+            let margin = model.margin(example);
+            if (expected * margin) <= self.c {
+                let error = margin - expected;
+                Some((error, example))
+            } else {
+                None
+            }
+        });
+        results.enumerate().fold((0.0, Gradient::default()), |acc, (i, result)| {
+            let (avg_error, gradient) = acc;
+            let (error, example) = result;
+            let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
+            let adjusted_error = error / ((i + 1) as f64);
+            let new_error = adjusted_avg_error + adjusted_error;
+            let new_bias = gradient.bias + error;
+            let new_weights = gradient.weights.apply_example(example, error);
+            let new_gradient = Gradient::new_with(new_bias, new_weights);
+            (new_error, new_gradient)
+        })
     }
 }
 
@@ -95,7 +92,7 @@ mod test {
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
     use model::binary::linear::owned::Model as OwnedModel;
-    use heuristic::random::Heuristic;
+    use heuristic::linear::random::Heuristic;
 
     type TestExample = Example<f64>;
     type TestWeights = Example<f64>;

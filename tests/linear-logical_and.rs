@@ -23,8 +23,8 @@ mod linear {
     use suvema::solver::linear::perceptron::Solver;
     use suvema::step::linear::perceptron::Step;
     use suvema::policy::Action;
-    use suvema::solver::linear::{Error, Input};
-    use suvema::heuristic::random::Heuristic;
+    use suvema::solver::linear::Error;
+    use suvema::heuristic::linear::random::Heuristic;
 
     #[test]
     fn logical_and() {
@@ -48,10 +48,7 @@ mod linear {
         let mut solver = Solver::new(step);
         let max_epochs = 100;
         let mut epoch = 0;
-        let result: Result<M, Error> = solver.solve(Input {
-            max_epochs: max_epochs,
-            problem: &problem,
-        }, |_model: &M, mut gradient: G, _error: f64| {
+        let result: Result<M, Error> = solver.solve(&problem, |_model: &M, mut gradient: G, _error: f64| {
             epoch += 1;
             let c: f64 = (epoch as u32).into();
             let m: f64 = (max_epochs as u32).into();
@@ -59,7 +56,11 @@ mod linear {
             let eta = max_eta * 1.0 - (c / m);
             gradient.bias *= eta;
             gradient.weights *= eta;
-            Action::Continue(gradient)
+            if epoch < 100 {
+                Action::Continue(gradient)
+            } else {
+                Action::Stop
+            }
         });
         let model = result.ok().unwrap();
         for example in positives {
