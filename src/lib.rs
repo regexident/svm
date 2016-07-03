@@ -18,7 +18,7 @@ pub mod label;
 pub mod example;
 pub mod weights;
 pub mod problem;
-pub mod solver;
+pub mod optimizer;
 pub mod model;
 pub mod gradient;
 pub mod heuristic;

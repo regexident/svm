@@ -1,4 +1,5 @@
-use problem::binary::Trait as ProblemTrait;
+use example::linear::Trait as ExampleTrait;
+use model::binary::linear::optimizable::Trait as ModelTrait;
 use heuristic::linear::Trait;
 
 use label::binary::Label as BinaryLabel;
@@ -22,18 +23,18 @@ impl Default for Heuristic {
 }
 
 impl Trait for Heuristic {
-    fn next<P, M>(&mut self,
-                  problem: &P,
-                  _model: &M,
-                  max_count: usize)
-                  -> ((BinaryLabel, Vec<P::Identifier>), (BinaryLabel, Vec<P::Identifier>))
-        where P: ProblemTrait
+    fn next<M>(&mut self,
+               model: &M,
+               max_count: usize)
+               -> ((BinaryLabel, Vec<M::Identifier>), (BinaryLabel, Vec<M::Identifier>))
+        where M: ModelTrait,
+              M::Example: ExampleTrait
     {
         let dice_roll = rand::random::<bool>();
         let first_label = &Heuristic::labels()[dice_roll as usize];
         let second_label = &Heuristic::labels()[!dice_roll as usize];
-        let first_vec = rand::sample(&mut self.rng, problem.identifiers(first_label), max_count);
-        let second_vec = rand::sample(&mut self.rng, problem.identifiers(second_label), max_count);
+        let first_vec = rand::sample(&mut self.rng, model.identifiers(first_label), max_count);
+        let second_vec = rand::sample(&mut self.rng, model.identifiers(second_label), max_count);
         ((first_label.clone(), first_vec), (second_label.clone(), second_vec))
     }
 }

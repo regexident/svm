@@ -1,13 +1,15 @@
 pub mod linear;
-pub mod nonlinear;
+// pub mod nonlinear;
 
 use label::binary::Label as BinaryLabel;
 
-pub trait Trait<E> {
-    fn margin(&self, example: &E) -> f64;
+pub trait Trait: Sized {
+    type Example;
+
+    fn margin(&self, example: &Self::Example) -> f64;
 
     #[inline]
-    fn predict(&self, example: &E) -> (BinaryLabel, f64) {
+    fn predict(&self, example: &Self::Example) -> (BinaryLabel, f64) {
         let margin = self.margin(example);
         if margin > 0.0 {
             (BinaryLabel::Positive, margin.abs())

@@ -76,15 +76,6 @@ impl<T> FromIterator<(usize, T)> for Example<T> {
     }
 }
 
-// impl<T> IntoIterator for Example<T> {
-//     type Item = (usize, T);
-//     type IntoIter = IntoIter<T>;
-//     #[inline]
-//     fn into_iter(self) -> Self::IntoIter {
-//         IntoIter(self.0.into_iter())
-//     }
-// }
-
 impl<'a, T> IntoIterator for &'a Example<T>
     where T: Clone
 {
@@ -103,19 +94,8 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
     #[inline]
     fn dot(&self, rhs: &'b Example<U>) -> f64 {
         let iter = rhs.into_iter().map(|(k, v)| (k, v.clone())).ordered_map_iterator();
-        self.dot(iter)
-    }
-}
-
-impl<T, U, I> Dot<I> for Example<T>
-    where T: Clone + Into<f64>,
-          U: Clone + Into<f64>,
-          I: OrderedMapIterator<Key = usize, Val = U>
-{
-    #[inline]
-    fn dot(&self, rhs: I) -> f64 {
         self.into_iter()
-            .inner_join_map(rhs)
+            .inner_join_map(iter)
             .fold(0.0f64,
                   |sum, (_, (lhs, rhs))| sum + (lhs.clone().into() * rhs.clone().into()))
             .into()
@@ -130,7 +110,7 @@ impl<'b, T, U> AddScaled<&'b Example<U>, f64> for Example<T>
 
     #[inline]
     fn add_scaled(mut self, rhs: &'b Example<U>, scale: f64) -> Self::Output {
-        self.add_assign_scaled(rhs.into_iter(), scale);
+        self.add_assign_scaled(rhs, scale);
         self
     }
 }
@@ -147,16 +127,16 @@ impl<'a, 'b, T, U> AddScaled<&'b Example<U>, f64> for &'a Example<T>
     }
 }
 
-impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
+impl<'b, T, U> AddAssignScaled<&'b Example<U>, f64> for Example<T>
     where T: Clone + Default + PartialEq + Add<T, Output = T> + From<f64>,
-          U: Clone + Into<f64>,
-          I: OrderedMapIterator<Key = usize, Val = U>
+          U: Clone + Into<f64>
 {
     #[inline]
-    fn add_assign_scaled(&mut self, rhs: I, scale: f64) {
+    fn add_assign_scaled(&mut self, rhs: &'b Example<U>, scale: f64) {
+        let zero = T::default();
         self.0 = {
-            let zero = T::default();
-            let outer_join = self.into_iter().outer_join(rhs.into_iter());
+            let iter = rhs.into_iter().ordered_map_iterator();
+            let outer_join = self.into_iter().outer_join(iter);
             outer_join.filter_map(|(index, (lhs, rhs))| {
                     let value = match (lhs, rhs) {
                         (Some(l), Some(r)) => l + (r.into() * scale).into(),
@@ -172,7 +152,7 @@ impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
                 })
                 .map(Item)
                 .collect()
-        };
+        }
     }
 }
 
@@ -207,21 +187,10 @@ impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn add_assign(&mut self, rhs: &'b Example<U>) {
-        let iter = rhs.into_iter().ordered_map_iterator();
-        self.add_assign(iter)
-    }
-}
-
-impl<T, U, I> AddAssign<I> for Example<T>
-    where T: Clone + Default + PartialEq + Add<T, Output = T>,
-          U: Into<T>,
-          I: OrderedMapIterator<Key = usize, Val = U>
-{
-    #[inline]
-    fn add_assign(&mut self, rhs: I) {
+        let zero = T::default();
         self.0 = {
-            let zero = T::default();
-            let outer_join = self.into_iter().outer_join(rhs);
+            let iter = rhs.into_iter().ordered_map_iterator();
+            let outer_join = self.into_iter().outer_join(iter);
             outer_join.filter_map(|(index, (lhs, rhs))| {
                     let value = match (lhs, rhs) {
                         (Some(l), Some(r)) => l + r.into(),
@@ -237,7 +206,7 @@ impl<T, U, I> AddAssign<I> for Example<T>
                 })
                 .map(Item)
                 .collect()
-        };
+        }
     }
 }
 
@@ -272,21 +241,10 @@ impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn sub_assign(&mut self, rhs: &'b Example<U>) {
-        let iter = rhs.into_iter().ordered_map_iterator();
-        self.sub_assign(iter)
-    }
-}
-
-impl<T, U, I> SubAssign<I> for Example<T>
-    where T: Clone + Default + PartialEq + Sub<T, Output = T>,
-          U: Into<T>,
-          I: OrderedMapIterator<Key = usize, Val = U>
-{
-    #[inline]
-    fn sub_assign(&mut self, rhs: I) {
+        let zero = T::default();
         self.0 = {
-            let zero = T::default();
-            let outer_join = self.into_iter().outer_join(rhs);
+            let iter = rhs.into_iter().ordered_map_iterator();
+            let outer_join = self.into_iter().outer_join(iter);
             outer_join.filter_map(|(index, (lhs, rhs))| {
                     let value = match (lhs, rhs) {
                         (Some(l), Some(r)) => l - r.into(),
@@ -493,26 +451,21 @@ impl<'a, T> OrderedMapIterator for Iter<'a, T>
 }
 
 impl<T> WeightsTrait<Example<T>> for Example<f64>
-    where T: Clone + Add<T, Output = T> + Into<f64>
+    where T: Clone + Into<f64>
 {
     #[inline]
-    fn apply_example(self, example: &Example<T>, factor: f64) -> Self {
-        self.add_scaled(example, factor)
+    fn apply_example(&mut self, example: &Example<T>, factor: f64) {
+        self.add_assign_scaled(example, factor)
     }
 
     #[inline]
-    fn apply_gradient(self, gradient: &Self) -> Self {
-        self.add(gradient)
+    fn apply_gradient(&mut self, gradient: &Self) {
+        self.add_assign(gradient)
     }
 
     #[inline]
     fn dot_product(&self, rhs: &Example<T>) -> f64 {
         self.dot(rhs)
-    }
-
-    #[inline]
-    fn squared_magnitude(&self) -> f64 {
-        self.dot(self)
     }
 }
 

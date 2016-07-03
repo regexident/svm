@@ -4,9 +4,7 @@ use itertools::Itertools;
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
 use heuristic::linear::Trait as HeuristicTrait;
-use model::binary::Trait as ModelTrait;
-use model::binary::linear::Trait as LinearModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use step::linear::Trait;
 
 use gradient::linear::Gradient;
@@ -39,42 +37,41 @@ impl<H> Step<H>
     }
 }
 
-impl<P, M, H> Trait<P, M> for Step<H>
-    where P: ProblemTrait,
-          P::Example: ExampleTrait,
-          M: ModelTrait<P::Example> + LinearModelTrait<Example = P::Example>,
+impl<M, H> Trait<M> for Step<H>
+    where M: OptimizableLinearModelTrait,
+          M::Example: ExampleTrait,
           H: HeuristicTrait
 {
-    fn eval(&mut self, problem: &P, model: &M) -> (f64, Gradient<M>) {
+    fn eval(&mut self, model: &M) -> (f64, Gradient<M>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let heuristic_result = self.heuristic.next(problem, model, sample_count);
+        let heuristic_result = self.heuristic.next(model, sample_count);
         let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
         let a_float_label: f64 = a_label.into();
         let a = a_identifiers.into_iter()
-            .map(|identifier| (a_float_label, problem.example(&identifier)));
+            .map(|identifier| (a_float_label, model.example(&identifier)));
         let b_float_label: f64 = b_label.into();
         let b = b_identifiers.into_iter()
-            .map(|identifier| (b_float_label, problem.example(&identifier)));
+            .map(|identifier| (b_float_label, model.example(&identifier)));
         let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
             let margin = model.margin(example);
             if (expected * margin) <= self.c {
-                let error = margin - expected;
+                let error = expected - margin;
                 Some((error, example))
             } else {
                 None
             }
         });
-        results.enumerate().fold((0.0, Gradient::default()), |acc, (i, result)| {
-            let (avg_error, gradient) = acc;
+        let mut gradient: Gradient<M> = Gradient::default();
+        let mut avg_error = 0.0;
+        for (i, result) in results.enumerate() {
             let (error, example) = result;
             let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
             let adjusted_error = error / ((i + 1) as f64);
-            let new_error = adjusted_avg_error + adjusted_error;
-            let new_bias = gradient.bias + error;
-            let new_weights = gradient.weights.apply_example(example, error);
-            let new_gradient = Gradient::new_with(new_bias, new_weights);
-            (new_error, new_gradient)
-        })
+            avg_error = adjusted_avg_error + adjusted_error;
+            gradient.bias += error;
+            gradient.weights.apply_example(example, error);
+        }
+        (avg_error, gradient)
     }
 }
 
@@ -91,24 +88,24 @@ mod test {
     use vector::dense::Example;
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
-    use model::binary::linear::owned::Model as OwnedModel;
+    use model::binary::linear::borrowed::Model as BorrowedModel;
     use heuristic::linear::random::Heuristic;
 
     type TestExample = Example<f64>;
     type TestWeights = Example<f64>;
 
     #[test]
-    fn solve() {
+    fn optimize() {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let model = OwnedModel::default();
+        let model = BorrowedModel::with_problem(&problem);
         let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, heuristic);
-        let (error, gradient) = step.eval(&problem, &model);
+        let (error, gradient) = step.eval(&model);
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
-            weights: dense_vec![0.0, -0.2, -0.4],
+            weights: dense_vec![0.0, 0.2, 0.4],
         }));
         expect!(error).to(be_close_to(0.0).delta(0.1));
     }

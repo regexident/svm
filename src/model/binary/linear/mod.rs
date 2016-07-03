@@ -1,18 +1,35 @@
 pub mod owned;
+pub mod borrowed;
 
-use problem::binary::Trait as ProblemTrait;
 use example::linear::Trait as ExampleTrait;
-use gradient::linear::Gradient;
+use model::binary::Trait as ModelTrait;
 
-pub trait Trait: Sized + Default {
-    type Example: ExampleTrait;
-
-    #[inline]
-    fn default_with<P>(problem: &P) -> Self where P: ProblemTrait<Example = Self::Example>;
-    fn new_with(bias: f64, weights: <Self::Example as ExampleTrait>::Weights) -> Self;
-
-    fn update(self, gradient: Gradient<Self>) -> Self;
-
+pub trait Trait: ModelTrait
+    where Self::Example: ExampleTrait
+{
     fn bias(&self) -> f64;
-    fn weights(&self) -> &<Self::Example as ExampleTrait>::Weights;
+    fn weights(&self) -> &<<Self as ModelTrait>::Example as ExampleTrait>::Weights;
+}
+
+pub mod optimizable {
+    use std::hash::Hash;
+
+    use example::linear::Trait as ExampleTrait;
+    use model::binary::Trait as ModelTrait;
+    use model::binary::linear::Trait as LinearModelTrait;
+
+    use gradient::linear::Gradient;
+    use label::binary::Label as BinaryLabel;
+
+    pub trait Trait: LinearModelTrait
+        where Self::Example: ExampleTrait
+    {
+        type Identifier: Eq + Hash + Clone;
+        type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
+
+        fn update(&mut self, gradient: Gradient<Self>);
+
+        fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers;
+        fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;
+    }
 }

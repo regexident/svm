@@ -117,19 +117,9 @@ impl<'b, T, U> Dot<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn dot(&self, rhs: &'b Example<U>) -> f64 {
-        self.dot(rhs.into_iter())
-    }
-}
-
-impl<T, U, I> Dot<I> for Example<T>
-    where T: Clone + Into<f64>,
-          U: Into<f64>,
-          I: Iterator<Item = U>
-{
-    #[inline]
-    fn dot(&self, rhs: I) -> f64 {
+        let iter = rhs.into_iter();
         self.into_iter()
-            .zip(rhs)
+            .zip(iter)
             .fold(0.0f64,
                   |sum, (lhs, rhs)| sum + (lhs.clone().into() * rhs.into()))
             .into()
@@ -144,7 +134,7 @@ impl<'b, T, U> AddScaled<&'b Example<U>, f64> for Example<T>
 
     #[inline]
     fn add_scaled(mut self, rhs: &'b Example<U>, scale: f64) -> Self::Output {
-        self.add_assign_scaled(rhs.into_iter(), scale);
+        self.add_assign_scaled(rhs, scale);
         self
     }
 }
@@ -167,19 +157,9 @@ impl<'b, T, U> AddAssignScaled<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn add_assign_scaled(&mut self, rhs: &'b Example<U>, scale: f64) {
-        self.add_assign_scaled(rhs.into_iter(), scale)
-    }
-}
-
-impl<T, U, I> AddAssignScaled<I, f64> for Example<T>
-    where T: Clone + Default + AddAssign<T> + From<f64>,
-          U: Into<f64>,
-          I: ExactSizeIterator<Item = U>
-{
-    #[inline]
-    fn add_assign_scaled(&mut self, rhs: I, scale: f64) {
+        let iter = rhs.into_iter();
         self.resize_if_necessary(rhs.len());
-        for (l, r) in self.0.iter_mut().zip(rhs) {
+        for (l, r) in self.0.iter_mut().zip(iter) {
             let scaled: T = (r.into() * scale).into();
             l.0 += scaled;
         }
@@ -217,19 +197,9 @@ impl<'b, T, U> AddAssign<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn add_assign(&mut self, rhs: &'b Example<U>) {
-        self.add_assign(rhs.into_iter())
-    }
-}
-
-impl<T, U, I> AddAssign<I> for Example<T>
-    where T: Clone + Default + AddAssign<T>,
-          U: Into<T>,
-          I: ExactSizeIterator<Item = U>
-{
-    #[inline]
-    fn add_assign(&mut self, rhs: I) {
+        let iter = rhs.into_iter();
         self.resize_if_necessary(rhs.len());
-        for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
+        for (lhs, rhs) in self.0.iter_mut().zip(iter) {
             lhs.0 += rhs.into();
         }
     }
@@ -264,19 +234,9 @@ impl<'b, T, U> SubAssign<&'b Example<U>> for Example<T>
 {
     #[inline]
     fn sub_assign(&mut self, rhs: &'b Example<U>) {
-        self.sub_assign(rhs.into_iter())
-    }
-}
-
-impl<T, U, I> SubAssign<I> for Example<T>
-    where T: Clone + Default + SubAssign<T>,
-          U: Into<T>,
-          I: ExactSizeIterator<Item = U>
-{
-    #[inline]
-    fn sub_assign(&mut self, rhs: I) {
+        let iter = rhs.into_iter();
         self.resize_if_necessary(rhs.len());
-        for (lhs, rhs) in self.0.iter_mut().zip(rhs) {
+        for (lhs, rhs) in self.0.iter_mut().zip(iter) {
             lhs.0 -= rhs.into();
         }
     }
@@ -419,26 +379,21 @@ impl<'a, T> ExactSizeIterator for Iter<'a, T>
 }
 
 impl<T> WeightsTrait<Example<T>> for Example<f64>
-    where T: Clone + Add<T, Output = T> + Into<f64>
+    where T: Clone + Into<f64>
 {
     #[inline]
-    fn apply_example(self, example: &Example<T>, factor: f64) -> Self {
-        self.add_scaled(example, factor)
+    fn apply_example(&mut self, example: &Example<T>, factor: f64) {
+        self.add_assign_scaled(example, factor)
     }
 
     #[inline]
-    fn apply_gradient(self, gradient: &Self) -> Self {
-        self.add(gradient)
+    fn apply_gradient(&mut self, gradient: &Self) {
+        self.add_assign(gradient)
     }
 
     #[inline]
     fn dot_product(&self, rhs: &Example<T>) -> f64 {
         self.dot(rhs)
-    }
-
-    #[inline]
-    fn squared_magnitude(&self) -> f64 {
-        self.dot(self)
     }
 }
 

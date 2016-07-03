@@ -1,0 +1,43 @@
+use std::ops::MulAssign;
+
+use model::binary::linear::Trait as ModelTrait;
+use example::linear::Trait as ExampleTrait;
+use policy::linear::Trait;
+
+use gradient::linear::Gradient;
+use policy::Action;
+
+pub struct Policy {
+    max_eta: f64,
+    epoch: usize,
+    max_epochs: usize,
+}
+
+impl Policy {
+    pub fn new(max_eta: f64, max_epochs: usize) -> Self {
+        Policy {
+            max_eta: max_eta,
+            epoch: 0,
+            max_epochs: max_epochs,
+        }
+    }
+}
+
+impl<M> Trait<M> for Policy
+    where M: ModelTrait,
+          M::Example: ExampleTrait,
+          <M::Example as ExampleTrait>::Weights: MulAssign<f64>
+{
+    fn eval(&mut self, _model: &M, mut gradient: Gradient<M>, _error: f64) -> Action<Gradient<M>> {
+        let c: f64 = self.epoch as f64;
+        let m: f64 = self.max_epochs as f64;
+        let eta = self.max_eta * (1.0 - (c / m));
+        gradient *= eta;
+        self.epoch += 1;
+        if self.epoch < self.max_epochs {
+            Action::Continue(gradient)
+        } else {
+            Action::Stop
+        }
+    }
+}

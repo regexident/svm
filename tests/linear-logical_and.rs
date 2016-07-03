@@ -11,28 +11,23 @@ mod linear {
 
     use std::iter::FromIterator;
 
-    use suvema::example::linear::Trait as LinearExampleTrait;
     use suvema::model::binary::Trait as ModelTrait;
-    use suvema::solver::linear::Trait as SolverTrait;
+    use suvema::optimizer::linear::Trait;
 
-    use suvema::label::binary::Label;
     use suvema::vector::dense::Example;
-    use suvema::gradient::linear::Gradient;
     use suvema::problem::binary::owned::Problem;
-    use suvema::model::binary::linear::owned::Model;
-    use suvema::solver::linear::perceptron::Solver;
+    use suvema::model::binary::linear::borrowed::Model;
+    use suvema::label::binary::Label;
+    use suvema::optimizer::linear::perceptron::Optimizer;
     use suvema::step::linear::perceptron::Step;
-    use suvema::policy::Action;
-    use suvema::solver::linear::Error;
     use suvema::heuristic::linear::random::Heuristic;
+    use suvema::policy::linear::constant::Policy;
+
+    type TestExample = Example<f64>;
+    type TestWeights = Example<f64>;
 
     #[test]
     fn logical_and() {
-        type E = Example<f64>;
-        type M = Model<E>;
-        type W = <E as LinearExampleTrait>::Weights;
-        type G = Gradient<M>;
-
         let positives = vec![
             dense_vec![1.0, 1.0],
         ];
@@ -42,27 +37,15 @@ mod linear {
             dense_vec![1.0, 0.0],
         ];
         let problem = Problem::new(positives.clone(), negatives.clone());
+        let model = Model::with_problem(&problem);
         let c = 1.0;
+        let max_eta = 0.1;
+        let max_epochs = 1000;
+        let policy = Policy::new(max_eta, max_epochs);
         let heuristic = Heuristic::default();
         let step = Step::stochastic(c, heuristic);
-        let mut solver = Solver::new(step);
-        let max_epochs = 100;
-        let mut epoch = 0;
-        let result: Result<M, Error> = solver.solve(&problem, |_model: &M, mut gradient: G, _error: f64| {
-            epoch += 1;
-            let c: f64 = (epoch as u32).into();
-            let m: f64 = (max_epochs as u32).into();
-            let max_eta = 0.1;
-            let eta = max_eta * 1.0 - (c / m);
-            gradient.bias *= eta;
-            gradient.weights *= eta;
-            if epoch < 100 {
-                Action::Continue(gradient)
-            } else {
-                Action::Stop
-            }
-        });
-        let model = result.ok().unwrap();
+        let mut optimizer = Optimizer::new(step);
+        let model = optimizer.optimize(model, policy).unwrap();
         for example in positives {
             let (label, _) = model.predict(&example);
             expect!(label).to(be_equal_to(Label::Positive));
