@@ -89,14 +89,14 @@ mod test {
 
     use step::linear::Trait;
 
-    use vector::dense::Example;
+    use vector::dense::Vector;
     use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use heuristic::linear::random::Heuristic;
 
-    type TestExample = Example<f64>;
-    type TestWeights = Example<f64>;
+    type TestExample = Vector<f64>;
+    type TestWeights = Vector<f64>;
 
     #[test]
     fn optimize() {

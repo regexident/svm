@@ -14,7 +14,7 @@ mod linear {
     use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::linear::Trait;
 
-    use suvema::vector::dense::Example;
+    use suvema::vector::dense::Vector;
     use suvema::problem::binary::owned::Problem;
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::label::binary::Label;
@@ -23,8 +23,8 @@ mod linear {
     use suvema::heuristic::linear::random::Heuristic;
     use suvema::policy::linear::constant::Policy;
 
-    type TestExample = Example<f64>;
-    type TestWeights = Example<f64>;
+    type TestExample = Vector<f64>;
+    type TestWeights = Vector<f64>;
 
     #[test]
     fn logical_and() {
@@ -39,7 +39,7 @@ mod linear {
         let problem = Problem::new(positives.clone(), negatives.clone());
         let model = Model::with_problem(&problem);
         let c = 1.0;
-        let tolerance = 0.0001;
+        let tolerance= 0.0001;
         let max_eta = 0.1;
         let max_epochs = 1000;
         let policy = Policy::new(max_eta, max_epochs);

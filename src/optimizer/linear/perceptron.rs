@@ -51,14 +51,14 @@ mod test {
     use step::linear::Trait as StepTrait;
     use optimizer::linear::Trait;
 
-    use vector::dense::Example;
+    use vector::dense::Vector;
     use problem::binary::owned::Problem;
     use model::binary::linear::borrowed::Model;
     use gradient::linear::Gradient;
     use policy::linear::constant::Policy;
 
-    type TestExample = Example<f64>;
-    type TestWeights = Example<f64>;
+    type TestExample = Vector<f64>;
+    type TestWeights = Vector<f64>;
 
     struct DummyStep;
 
