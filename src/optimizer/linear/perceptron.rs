@@ -84,7 +84,7 @@ mod test {
         let max_eta = 0.1;
         let max_epochs = 10;
         let problem = Problem::new(positives, negatives);
-        let model = Model::with_problem(&problem);
+        let model = Model::default(&problem);
         let step = DummyStep {};
         let policy = Policy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(step);

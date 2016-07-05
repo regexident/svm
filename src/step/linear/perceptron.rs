@@ -103,7 +103,7 @@ mod test {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
-        let model = BorrowedModel::with_problem(&problem);
+        let model = BorrowedModel::default(&problem);
         let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, 0.0001, heuristic);
         let (error, gradient) = step.eval(&model);

@@ -37,7 +37,7 @@ mod linear {
             dense_vec![1.0, 0.0],
         ];
         let problem = Problem::new(positives.clone(), negatives.clone());
-        let model = Model::with_problem(&problem);
+        let model = Model::default(&problem);
         let c = 1.0;
         let tolerance= 0.0001;
         let max_eta = 0.1;

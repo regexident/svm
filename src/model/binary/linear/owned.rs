@@ -22,6 +22,14 @@ impl<E> Model<E>
             weights: weights,
         }
     }
+
+    #[inline]
+    pub fn default() -> Self {
+        Model {
+            bias: 0.0,
+            weights: E::Weights::default(),
+        }
+    }
 }
 
 impl<E> LinearModelTrait for Model<E>

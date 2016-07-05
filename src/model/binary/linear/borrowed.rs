@@ -25,20 +25,20 @@ impl<'a, P> Model<'a, P>
           P::Example: ExampleTrait
 {
     #[inline]
-    pub fn with_problem(problem: &'a P) -> Self {
-        Model {
-            problem: problem,
-            bias: 0.0,
-            weights: <P::Example as ExampleTrait>::Weights::default(),
-        }
-    }
-
-    #[inline]
     pub fn new(problem: &'a P, bias: f64, weights: <P::Example as ExampleTrait>::Weights) -> Self {
         Model {
             problem: problem,
             bias: bias,
             weights: weights,
+        }
+    }
+
+    #[inline]
+    pub fn default(problem: &'a P) -> Self {
+        Model {
+            problem: problem,
+            bias: 0.0,
+            weights: <P::Example as ExampleTrait>::Weights::default(),
         }
     }
 
