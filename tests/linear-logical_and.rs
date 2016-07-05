@@ -39,11 +39,12 @@ mod linear {
         let problem = Problem::new(positives.clone(), negatives.clone());
         let model = Model::with_problem(&problem);
         let c = 1.0;
+        let tolerance = 0.0001;
         let max_eta = 0.1;
         let max_epochs = 1000;
         let policy = Policy::new(max_eta, max_epochs);
         let heuristic = Heuristic::default();
-        let step = Step::stochastic(c, heuristic);
+        let step = Step::stochastic(c, tolerance, heuristic);
         let mut optimizer = Optimizer::new(step);
         let model = optimizer.optimize(model, policy).unwrap();
         for example in positives {

@@ -13,6 +13,7 @@ pub struct Step<H>
     where H: HeuristicTrait
 {
     c: f64,
+    tolerance: f64,
     batch_size: usize,
     heuristic: H,
 }
@@ -20,17 +21,18 @@ pub struct Step<H>
 impl<H> Step<H>
     where H: HeuristicTrait
 {
-    pub fn stochastic(c: f64, heuristic: H) -> Self {
-        Step::mini_batch(c, 1, heuristic)
+    pub fn stochastic(c: f64, tolerance: f64, heuristic: H) -> Self {
+        Step::mini_batch(c, tolerance, 1, heuristic)
     }
 
-    pub fn batch(c: f64, heuristic: H) -> Self {
-        Step::mini_batch(c, usize::max_value(), heuristic)
+    pub fn batch(c: f64, tolerance: f64, heuristic: H) -> Self {
+        Step::mini_batch(c, tolerance, usize::max_value(), heuristic)
     }
 
-    pub fn mini_batch(c: f64, batch_size: usize, heuristic: H) -> Self {
+    pub fn mini_batch(c: f64, tolerance: f64, batch_size: usize, heuristic: H) -> Self {
         Step {
             c: c,
+            tolerance: tolerance,
             batch_size: batch_size,
             heuristic: heuristic,
         }
@@ -63,8 +65,10 @@ impl<M, H> Trait<M> for Step<H>
         });
         let mut gradient: Gradient<M> = Gradient::default();
         let mut avg_error = 0.0;
-        for (i, result) in results.enumerate() {
-            let (error, example) = result;
+        for (i, (error, example)) in results.enumerate() {
+            if (error > (0.0 - self.tolerance)) && (error < (0.0 + self.tolerance)) {
+                continue;
+            }
             let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
             let adjusted_error = error / ((i + 1) as f64);
             avg_error = adjusted_avg_error + adjusted_error;
@@ -101,7 +105,7 @@ mod test {
         let problem = Problem::new(positives, negatives);
         let model = BorrowedModel::with_problem(&problem);
         let heuristic = Heuristic::default();
-        let mut step = Step::stochastic(1.0, heuristic);
+        let mut step = Step::stochastic(1.0, 0.0001, heuristic);
         let (error, gradient) = step.eval(&model);
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
