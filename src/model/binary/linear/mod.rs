@@ -27,7 +27,7 @@ pub mod optimizable {
         type Identifier: Eq + Hash + Clone;
         type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
-        fn update(&mut self, gradient: Gradient<Self>);
+        fn update(&mut self, gradient: Gradient<Self::Example>);
 
         fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers;
         fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;

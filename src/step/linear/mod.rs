@@ -9,5 +9,5 @@ pub trait Trait<M>
     where M: LinearModelTrait,
           M::Example: ExampleTrait
 {
-    fn eval(&mut self, model: &M) -> (f64, Gradient<M>);
+    fn eval(&mut self, model: &M) -> (f64, Gradient<M::Example>);
 }

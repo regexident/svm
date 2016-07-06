@@ -66,7 +66,7 @@ mod test {
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
-        fn eval(&mut self, _model: &M) -> (f64, Gradient<M>) {
+        fn eval(&mut self, _model: &M) -> (f64, Gradient<M::Example>) {
             (0.0, Gradient::default())
         }
     }

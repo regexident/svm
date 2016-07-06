@@ -71,7 +71,7 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     type Identifiers = P::Identifiers;
 
     #[inline]
-    fn update(&mut self, gradient: Gradient<Self>) {
+    fn update(&mut self, gradient: Gradient<Self::Example>) {
         let Gradient { bias, weights } = gradient;
         self.bias += bias;
         self.weights.apply_gradient(&weights);

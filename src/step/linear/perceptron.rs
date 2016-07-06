@@ -44,7 +44,7 @@ impl<M, H> Trait<M> for Step<H>
           M::Example: ExampleTrait,
           H: HeuristicTrait
 {
-    fn eval(&mut self, model: &M) -> (f64, Gradient<M>) {
+    fn eval(&mut self, model: &M) -> (f64, Gradient<M::Example>) {
         let sample_count = cmp::max(self.batch_size / 2, 1);
         let heuristic_result = self.heuristic.next(model, sample_count);
         let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
@@ -63,7 +63,7 @@ impl<M, H> Trait<M> for Step<H>
                 None
             }
         });
-        let mut gradient: Gradient<M> = Gradient::default();
+        let mut gradient: Gradient<M::Example> = Gradient::default();
         let mut avg_error = 0.0;
         for (i, (error, example)) in results.enumerate() {
             if (error > (0.0 - self.tolerance)) && (error < (0.0 + self.tolerance)) {
