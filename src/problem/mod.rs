@@ -1,14 +1,13 @@
 pub mod binary;
 
-use std::hash::Hash;
-
+use identifier::Trait as IdentifierTrait;
 use example::Trait as ExampleTrait;
 use label::Trait as LabelTrait;
 
 pub trait Trait {
     type Label: LabelTrait;
     type Example: ExampleTrait;
-    type Identifier: Eq + Hash + Clone;
+    type Identifier: IdentifierTrait;
     type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;

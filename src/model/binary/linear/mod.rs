@@ -14,6 +14,7 @@ pub trait Trait: ModelTrait
 pub mod optimizable {
     use std::hash::Hash;
 
+    use identifier::Trait as IdentifierTrait;
     use example::linear::Trait as ExampleTrait;
     use model::binary::Trait as ModelTrait;
     use model::binary::linear::Trait as LinearModelTrait;
@@ -24,7 +25,7 @@ pub mod optimizable {
     pub trait Trait: LinearModelTrait
         where Self::Example: ExampleTrait
     {
-        type Identifier: Eq + Hash + Clone;
+        type Identifier: IdentifierTrait;
         type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
         fn update(&mut self, gradient: Gradient<Self::Example>);

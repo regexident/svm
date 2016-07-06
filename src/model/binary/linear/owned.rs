@@ -1,5 +1,6 @@
 use std::fmt;
 
+use identifier::Trait as IdentifierTrait;
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
 use model::binary::Trait as ModelTrait;

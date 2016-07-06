@@ -1,11 +1,11 @@
 use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as LinearModelTrait;
+use model::binary::linear::optimizable::Trait as ModelTrait;
 use step::linear::Trait as StepTrait;
 use optimizer::linear::Trait;
 use policy::linear::Trait as PolicyTrait;
 
 use policy::Action;
-use optimizer::linear::Error;
+use error::linear::Error;
 
 pub struct Optimizer<S> {
     step: S,
@@ -19,7 +19,7 @@ impl<S> Optimizer<S> {
 
 impl<S, M> Trait<M> for Optimizer<S>
     where S: StepTrait<M>,
-          M: LinearModelTrait,
+          M: ModelTrait,
           M::Example: ExampleTrait
 {
     fn optimize<F>(&mut self, mut model: M, mut policy: F) -> Result<M, Error>
