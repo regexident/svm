@@ -2,9 +2,6 @@ use std::fmt;
 use std::ops::{Mul, MulAssign};
 
 use example::linear::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
-use model::binary::Trait as ModelTrait;
-use model::binary::linear::optimizable::Trait as LinearModelTrait;
 
 pub struct Gradient<E>
     where E: ExampleTrait
@@ -91,9 +88,7 @@ mod test {
     use std::iter::FromIterator;
 
     use vector::dense::Vector;
-    use problem::binary::owned::Problem as OwnedProblem;
-    use model::binary::linear::borrowed::Model as BorrowedModel;
-
+    
     type Example = Vector<f64>;
 
     #[test]

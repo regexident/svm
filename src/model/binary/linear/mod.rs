@@ -12,8 +12,6 @@ pub trait Trait: ModelTrait
 }
 
 pub mod optimizable {
-    use std::hash::Hash;
-
     use identifier::Trait as IdentifierTrait;
     use example::linear::Trait as ExampleTrait;
     use model::binary::Trait as ModelTrait;

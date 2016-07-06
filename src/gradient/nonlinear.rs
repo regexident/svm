@@ -2,8 +2,6 @@ use std::fmt;
 use std::ops::{Mul, MulAssign};
 
 use identifier::Trait as IdentifierTrait;
-use example::nonlinear::Trait as ExampleTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
 pub struct Gradient<I>
     where I: IdentifierTrait
@@ -87,12 +85,6 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
-
-    use std::iter::FromIterator;
-
-    use vector::dense::Vector;
-    use problem::binary::owned::Problem as OwnedProblem;
-    use model::binary::linear::borrowed::Model as BorrowedModel;
 
     type Identifier = usize;
 
