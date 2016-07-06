@@ -49,8 +49,12 @@ impl<E> ProblemTrait for Problem<E>
     }
 
     #[inline]
-    fn example(&self, identifier: &Self::Identifier) -> &E {
-        &self.examples[*identifier]
+    fn example(&self, identifier: &Self::Identifier) -> Option<&E> {
+        if *identifier < self.examples.len() {
+            Some(&self.examples[*identifier])
+        } else {
+            None
+        }
     }
 }
 

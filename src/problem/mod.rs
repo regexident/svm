@@ -11,5 +11,5 @@ pub trait Trait {
     type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
 
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
-    fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
+    fn example(&self, identifier: &Self::Identifier) -> Option<&Self::Example>;
 }

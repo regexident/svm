@@ -83,7 +83,7 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     }
 
     #[inline]
-    fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&<Self as ModelTrait>::Example> {
         self.problem.example(identifier)
     }
 }
@@ -110,5 +110,53 @@ impl<'a, P> fmt::Debug for Model<'a, P>
         let _ = write!(f, "weights: {:?}", self.weights);
         let _ = write!(f, " }}");
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use expectest::prelude::*;
+
+    use std::iter::FromIterator;
+
+    use model::binary::linear::Trait as LinearModelTrait;
+
+    use vector::dense::Vector;
+    use problem::binary::owned::Problem as OwnedProblem;
+    use model::binary::linear::borrowed::Model; // as BorrowedModel;
+
+    type Example = Vector<f64>;
+    type Problem = OwnedProblem<Example>;
+
+    #[test]
+    fn new() {
+        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let bias = 42.0;
+        let weights = dense_vec![0.1, 0.2, 0.3];
+        let subject = Model::new(&problem, bias, weights.clone());
+        expect!(subject.bias).to(be_equal_to(bias));
+        expect!(subject.weights).to(be_equal_to(weights));
+    }
+
+    #[test]
+    fn default() {
+        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let subject = Model::default(&problem);
+        expect!(subject.bias).to(be_equal_to(0.0));
+        expect!(subject.weights).to(be_equal_to(dense_vec![]));
+    }
+
+    #[test]
+    fn bias() {
+        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let subject = Model::default(&problem);
+        expect!(subject.bias()).to(be_equal_to(0.0));
+    }
+
+    #[test]
+    fn weights() {
+        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let subject = Model::default(&problem);
+        expect!(subject.weights()).to(be_equal_to(&dense_vec![]));
     }
 }

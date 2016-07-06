@@ -50,10 +50,20 @@ impl<M, H> Trait<M> for Step<H>
         let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
         let a_float_label: f64 = a_label.into();
         let a = a_identifiers.into_iter()
-            .map(|identifier| (a_float_label, model.example(&identifier)));
+            .map(|identifier| {
+                (a_float_label,
+                 {
+                    model.example(&identifier).expect("Dangling identifier.")
+                })
+            });
         let b_float_label: f64 = b_label.into();
         let b = b_identifiers.into_iter()
-            .map(|identifier| (b_float_label, model.example(&identifier)));
+            .map(|identifier| {
+                (b_float_label,
+                 {
+                    model.example(&identifier).expect("Dangling identifier.")
+                })
+            });
         let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
             let margin = model.margin(example);
             if (expected * margin) <= self.c {

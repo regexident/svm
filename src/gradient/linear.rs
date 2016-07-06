@@ -88,7 +88,7 @@ mod test {
     use std::iter::FromIterator;
 
     use vector::dense::Vector;
-    
+
     type Example = Vector<f64>;
 
     #[test]
