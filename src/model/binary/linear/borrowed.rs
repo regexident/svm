@@ -1,5 +1,6 @@
 use std::fmt;
 
+use identifier::Trait as IdentifierTrait;
 use problem::binary::Trait as ProblemTrait;
 use example::linear::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
@@ -65,7 +66,9 @@ impl<'a, P> LinearModelTrait for Model<'a, P>
 
 impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     where P: 'a + ProblemTrait,
-          P::Example: ExampleTrait
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          P::Identifiers: Clone
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;

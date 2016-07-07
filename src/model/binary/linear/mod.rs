@@ -24,7 +24,7 @@ pub mod optimizable {
         where Self::Example: ExampleTrait
     {
         type Identifier: IdentifierTrait;
-        type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
+        type Identifiers: IntoIterator<Item = Self::Identifier> + Clone + ExactSizeIterator;
 
         fn update(&mut self, gradient: Gradient<Self::Example>);
 

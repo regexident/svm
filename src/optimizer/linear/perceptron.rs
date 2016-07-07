@@ -26,7 +26,7 @@ impl<S, M> Trait<M> for Optimizer<S>
         where F: PolicyTrait<M>
     {
         for _ in 1.. {
-            let (error, gradient) = self.step.eval(&model);
+            let (error, gradient) = try!(self.step.eval(&model));
             match policy.eval(&model, gradient, error) {
                 Action::Continue(gradient) => {
                     model.update(gradient);
@@ -56,6 +56,7 @@ mod test {
     use model::binary::linear::borrowed::Model;
     use gradient::linear::Gradient;
     use policy::linear::constant::Policy;
+    use error::linear::Error;
 
     type TestExample = Vector<f64>;
     type TestWeights = Vector<f64>;
@@ -66,8 +67,8 @@ mod test {
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
-        fn eval(&mut self, _model: &M) -> (f64, Gradient<M::Example>) {
-            (0.0, Gradient::default())
+        fn eval(&mut self, _model: &M) -> Result<(f64, Gradient<M::Example>), Error> {
+            Ok((0.0, Gradient::default()))
         }
     }
 

@@ -8,6 +8,8 @@ use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use step::linear::Trait;
 
 use gradient::linear::Gradient;
+use heuristic::linear::Choices;
+use error::linear::Error;
 
 pub struct Step<H>
     where H: HeuristicTrait
@@ -44,48 +46,39 @@ impl<M, H> Trait<M> for Step<H>
           M::Example: ExampleTrait,
           H: HeuristicTrait
 {
-    fn eval(&mut self, model: &M) -> (f64, Gradient<M::Example>) {
+    fn eval(&mut self, model: &M) -> Result<(f64, Gradient<M::Example>), Error> {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        let heuristic_result = self.heuristic.next(model, sample_count);
-        let ((a_label, a_identifiers), (b_label, b_identifiers)) = heuristic_result;
-        let a_float_label: f64 = a_label.into();
-        let a = a_identifiers.into_iter()
-            .map(|identifier| {
-                (a_float_label,
-                 {
-                    model.example(&identifier).expect("Dangling identifier.")
-                })
+        self.heuristic.next(model, sample_count).map_or_else(|| Ok((0.0, Gradient::default())),
+                                                             |Choices { positive, negative }| {
+            let pos = positive.into_iter()
+                .map(|identifier| (1.0, model.example(&identifier).expect("Dangling identifier.")));
+            let neg = negative.into_iter()
+                .map(|identifier| {
+                    (-1.0, model.example(&identifier).expect("Dangling identifier."))
+                });
+            let results = pos.interleave_shortest(neg).filter_map(|(expected, example)| {
+                let margin = model.margin(example);
+                if (expected * margin) <= self.c {
+                    let error = expected - margin;
+                    Some((error, example))
+                } else {
+                    None
+                }
             });
-        let b_float_label: f64 = b_label.into();
-        let b = b_identifiers.into_iter()
-            .map(|identifier| {
-                (b_float_label,
-                 {
-                    model.example(&identifier).expect("Dangling identifier.")
-                })
-            });
-        let results = a.interleave_shortest(b).filter_map(|(expected, example)| {
-            let margin = model.margin(example);
-            if (expected * margin) <= self.c {
-                let error = expected - margin;
-                Some((error, example))
-            } else {
-                None
+            let mut gradient: Gradient<M::Example> = Gradient::default();
+            let mut avg_error = 0.0;
+            for (i, (error, example)) in results.enumerate() {
+                if (error > (0.0 - self.tolerance)) && (error < (0.0 + self.tolerance)) {
+                    continue;
+                }
+                let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
+                let adjusted_error = error / ((i + 1) as f64);
+                avg_error = adjusted_avg_error + adjusted_error;
+                gradient.bias += error;
+                gradient.weights.apply_example(example, error);
             }
-        });
-        let mut gradient: Gradient<M::Example> = Gradient::default();
-        let mut avg_error = 0.0;
-        for (i, (error, example)) in results.enumerate() {
-            if (error > (0.0 - self.tolerance)) && (error < (0.0 + self.tolerance)) {
-                continue;
-            }
-            let adjusted_avg_error = avg_error * ((i) as f64) / ((i + 1) as f64);
-            let adjusted_error = error / ((i + 1) as f64);
-            avg_error = adjusted_avg_error + adjusted_error;
-            gradient.bias += error;
-            gradient.weights.apply_example(example, error);
-        }
-        (avg_error, gradient)
+            Ok((avg_error, gradient))
+        })
     }
 }
 
@@ -116,7 +109,7 @@ mod test {
         let model = BorrowedModel::default(&problem);
         let heuristic = Heuristic::default();
         let mut step = Step::stochastic(1.0, 0.0001, heuristic);
-        let (error, gradient) = step.eval(&model);
+        let (error, gradient) = step.eval(&model).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
             weights: dense_vec![0.0, 0.2, 0.4],
