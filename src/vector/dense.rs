@@ -12,15 +12,9 @@ use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]
 macro_rules! dense_vec {
-    ($elem:expr; $n:expr) => {
-        Vector::from_iter(vec![$elem; $n])
-    };
-    ($($x:expr),*) => {
-        Vector::from_iter(vec![$($x),*])
-    };
-    ($($x:expr,)*) => {
-        Vector::from_iter(vec![$($x,),*])
-    };
+    ($e:expr; $n:expr) => (Vector::from_iter(vec![$e; $n]));
+    ($($e:expr),*) => (Vector::from_iter(vec![$($e),*]));
+    ($($e:expr),+,) => (dense_vec!($($e),+));
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
