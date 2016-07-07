@@ -17,6 +17,7 @@ pub struct Problem<E>
 impl<E> Problem<E>
     where E: ExampleTrait
 {
+    #[inline]
     pub fn new<I>(positive: I, negative: I) -> Self
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator

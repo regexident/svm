@@ -23,14 +23,17 @@ pub struct Step<H>
 impl<H> Step<H>
     where H: HeuristicTrait
 {
+    #[inline]
     pub fn stochastic(c: f64, tolerance: f64, heuristic: H) -> Self {
         Step::mini_batch(c, tolerance, 1, heuristic)
     }
 
+    #[inline]
     pub fn batch(c: f64, tolerance: f64, heuristic: H) -> Self {
         Step::mini_batch(c, tolerance, usize::max_value(), heuristic)
     }
 
+    #[inline]
     pub fn mini_batch(c: f64, tolerance: f64, batch_size: usize, heuristic: H) -> Self {
         Step {
             c: c,

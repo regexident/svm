@@ -77,6 +77,7 @@ impl<'a, T> IntoIterator for &'a Vector<T>
 {
     type Item = (usize, T);
     type IntoIter = Iter<'a, T>;
+
     #[inline]
     fn into_iter(self) -> Self::IntoIter {
         Iter(self.0.iter())
@@ -404,6 +405,7 @@ pub struct IntoIter<T>(<Vec<Item<T>> as IntoIterator>::IntoIter);
 
 impl<T> Iterator for IntoIter<T> {
     type Item = (usize, T);
+    
     fn next(&mut self) -> Option<Self::Item> {
         self.0.next().map(|i| i.0)
     }

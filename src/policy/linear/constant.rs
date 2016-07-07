@@ -14,6 +14,7 @@ pub struct Policy {
 }
 
 impl Policy {
+    #[inline]
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
         Policy {
             max_eta: max_eta,

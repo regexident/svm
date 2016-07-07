@@ -204,6 +204,7 @@ impl<'b, T, U> Sub<&'b Vector<U>> for Vector<T>
           U: Clone + Into<T>
 {
     type Output = Vector<T>;
+
     #[inline]
     fn sub(mut self, rhs: &'b Vector<U>) -> Self::Output {
         self -= rhs;
@@ -216,6 +217,7 @@ impl<'a, 'b, T, U> Sub<&'b Vector<U>> for &'a Vector<T>
           U: Clone + Into<T>
 {
     type Output = Vector<T>;
+
     #[inline]
     fn sub(self, rhs: &'b Vector<U>) -> Self::Output {
         self.clone() - rhs
@@ -241,6 +243,7 @@ impl<T, U> Mul<U> for Vector<T>
           U: Into<T>
 {
     type Output = Vector<T>;
+
     #[inline]
     fn mul(mut self, rhs: U) -> Self::Output {
         self *= rhs;
@@ -253,6 +256,7 @@ impl<'a, T, U> Mul<U> for &'a Vector<T>
           U: Into<T>
 {
     type Output = Vector<T>;
+
     #[inline]
     fn mul(self, rhs: U) -> Self::Output {
         self.clone() * rhs
