@@ -51,13 +51,18 @@ impl<M, H> Trait<M> for Step<H>
 {
     fn eval(&mut self, model: &M) -> Result<(f64, Gradient<M::Example>), Error> {
         let sample_count = cmp::max(self.batch_size / 2, 1);
-        self.heuristic.next(model, sample_count).map_or_else(|| Ok((0.0, Gradient::default())),
-                                                             |Choices { positive, negative }| {
+        let result = self.heuristic.apply(model, sample_count);
+        result.map_or_else(|| Ok((0.0, Gradient::default())),
+                           |Choices { positive, negative }| {
             let pos = positive.into_iter()
-                .map(|identifier| (1.0, model.example(&identifier).expect("Dangling identifier.")));
+                .map(|identifier| {
+                    let example = model.example(&identifier).expect("Dangling identifier.");
+                    (1.0, example)
+                });
             let neg = negative.into_iter()
                 .map(|identifier| {
-                    (-1.0, model.example(&identifier).expect("Dangling identifier."))
+                    let example = model.example(&identifier).expect("Dangling identifier.");
+                    (-1.0, example)
                 });
             let results = pos.interleave_shortest(neg).filter_map(|(expected, example)| {
                 let margin = model.margin(example);
