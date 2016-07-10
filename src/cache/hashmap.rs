@@ -1,25 +1,29 @@
 use std::collections::HashMap;
-use std::hash::Hash;
 
 use cache::Trait as CacheTrait;
+use identifier::Trait as IdentifierTrait;
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Pair<I: IdentifierTrait>(I, I);
 
 #[derive(Default)]
-pub struct Cache<K, V>
-    where K: Clone + Eq + Hash
-{
-    map: HashMap<K, V>,
-}
+pub struct Cache<I: IdentifierTrait>(HashMap<Pair<I>, f64>);
 
-impl<K, V> CacheTrait for Cache<K, V>
-    where K: Clone + Eq + Hash
+impl<I> CacheTrait for Cache<I>
+    where I: IdentifierTrait
 {
-    type Key = K;
-    type Value = V;
+    type Identifier = I;
+
     #[inline]
-    fn get_or_insert<F>(&mut self, key: K, f: F) -> &V
-        where F: FnOnce() -> V
+    fn get_or_insert<F>(&mut self, identifiers: (Self::Identifier, Self::Identifier), f: F) -> f64
+        where F: FnOnce() -> f64
     {
-        self.map.entry(key).or_insert_with(f)
+        let key = if identifiers.0 <= identifiers.1 {
+            Pair(identifiers.0, identifiers.1)
+        } else {
+            Pair(identifiers.1, identifiers.0)
+        };
+        *self.0.entry(key).or_insert_with(f)
     }
 }
 
@@ -33,11 +37,11 @@ mod test {
 
     #[test]
     fn get_or_insert() {
-        let mut cache: Cache<usize, f64> = Cache::default();
+        let mut cache: Cache<usize> = Cache::default();
         {
             // should call closure if key missing:
             let mut did_compute = false;
-            expect!(cache.get_or_insert(42, || {
+            expect!(cache.get_or_insert((12, 34), || {
                         did_compute = true;
                         12.34
                     })
@@ -48,7 +52,7 @@ mod test {
         {
             // should not call closure if key exists:
             let mut did_compute = false;
-            expect!(cache.get_or_insert(42, || {
+            expect!(cache.get_or_insert((12, 34), || {
                         did_compute = true;
                         12.34
                     })
