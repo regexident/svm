@@ -20,18 +20,20 @@ impl Default for Heuristic {
 }
 
 impl Trait for Heuristic {
-    ///
-    fn apply<M>(&mut self, model: &M, max_count: usize) -> Option<Choices<M::Identifier>>
+    /// The actual number of identifiers returned per binary label is the lesser of `max_count`
+    /// and the count of examples in the smaller example set (per label).
+    /// This is to reduce bias during training caused by an inbalance of example set sizes.
+    fn apply<M>(&mut self, model: &M, max_count: usize) -> Choices<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
         let pos_iter = model.identifiers(&BinaryLabel::Positive);
         let neg_iter = model.identifiers(&BinaryLabel::Negative);
         let count = cmp::min(cmp::min(pos_iter.len(), neg_iter.len()), max_count);
-        Some(Choices {
+        Choices {
             positive: rand::sample(&mut self.rng, pos_iter, count),
             negative: rand::sample(&mut self.rng, neg_iter, count),
-        })
+        }
     }
 }
 
@@ -60,5 +62,6 @@ mod test {
         let model = Model::default(&problem);
         let mut subject = Heuristic::default();
         subject.apply(&model, 1);
+        // FIXME: Add actual testing code!
     }
 }

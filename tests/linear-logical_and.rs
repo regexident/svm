@@ -44,8 +44,8 @@ mod linear {
         let max_epochs = 1000;
         let policy = Policy::new(max_eta, max_epochs);
         let heuristic = Heuristic::default();
-        let step = Step::stochastic(c, tolerance, heuristic);
-        let mut optimizer = Optimizer::new(step);
+        let step = Step::new(c, tolerance);
+        let mut optimizer = Optimizer::stochastic(heuristic, step);
         let model = optimizer.optimize(model, policy).unwrap();
         for example in positives {
             let (label, _) = model.predict(&example);

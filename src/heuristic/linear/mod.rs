@@ -12,7 +12,7 @@ pub struct Choices<I>
 }
 
 pub trait Trait {
-    fn apply<M>(&mut self, model: &M, count: usize) -> Option<Choices<M::Identifier>>
+    fn apply<M>(&mut self, model: &M, count: usize) -> Choices<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait;
 }

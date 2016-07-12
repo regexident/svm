@@ -1,4 +1,7 @@
+use std::cmp;
+
 use example::linear::Trait as ExampleTrait;
+use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 use step::linear::Trait as StepTrait;
 use optimizer::linear::Trait;
@@ -7,18 +10,36 @@ use policy::linear::Trait as PolicyTrait;
 use policy::Action;
 use error::linear::Error;
 
-pub struct Optimizer<S> {
+pub struct Optimizer<H, S> {
+    batch_size: usize,
+    heuristic: H,
     step: S,
 }
 
-impl<S> Optimizer<S> {
-    pub fn new(step: S) -> Optimizer<S> {
-        Optimizer { step: step }
+impl<H, S> Optimizer<H, S> {
+    #[inline]
+    pub fn stochastic(heuristic: H, step: S) -> Self {
+        Optimizer::mini_batch(1, heuristic, step)
+    }
+
+    #[inline]
+    pub fn batch(heuristic: H, step: S) -> Self {
+        Optimizer::mini_batch(usize::max_value(), heuristic, step)
+    }
+
+    #[inline]
+    pub fn mini_batch(batch_size: usize, heuristic: H, step: S) -> Self {
+        Optimizer {
+            batch_size: batch_size,
+            heuristic: heuristic,
+            step: step,
+        }
     }
 }
 
-impl<S, M> Trait<M> for Optimizer<S>
-    where S: StepTrait<M>,
+impl<H, S, M> Trait<M> for Optimizer<H, S>
+    where H: HeuristicTrait,
+          S: StepTrait<M>,
           M: ModelTrait,
           M::Example: ExampleTrait
 {
@@ -26,7 +47,9 @@ impl<S, M> Trait<M> for Optimizer<S>
         where F: PolicyTrait<M>
     {
         for _ in 1.. {
-            let (error, gradient) = try!(self.step.eval(&model));
+            let sample_count = cmp::max(self.batch_size / 2, 1);
+            let choices = self.heuristic.apply(&model, sample_count);
+            let (error, gradient) = try!(self.step.eval(&model, choices));
             match policy.eval(&model, gradient, error) {
                 Action::Continue(gradient) => {
                     model.update(gradient);
@@ -55,8 +78,10 @@ mod test {
     use problem::binary::owned::Problem;
     use model::binary::linear::borrowed::Model;
     use gradient::linear::Gradient;
+    use heuristic::linear::Choices;
     use policy::linear::constant::Policy;
     use error::linear::Error;
+    use heuristic::linear::random::Heuristic;
 
     type TestExample = Vector<f64>;
     type TestWeights = Vector<f64>;
@@ -67,7 +92,10 @@ mod test {
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
-        fn eval(&mut self, _model: &M) -> Result<(f64, Gradient<M::Example>), Error> {
+        fn eval(&mut self,
+                _model: &M,
+                _choices: Choices<M::Identifier>)
+                -> Result<(f64, Gradient<M::Example>), Error> {
             Ok((0.0, Gradient::default()))
         }
     }
@@ -86,9 +114,10 @@ mod test {
         let max_epochs = 10;
         let problem = Problem::new(positives, negatives);
         let model = Model::default(&problem);
+        let heuristic = Heuristic::default();
         let step = DummyStep {};
         let policy = Policy::new(max_eta, max_epochs);
-        let mut optimizer = Optimizer::new(step);
+        let mut optimizer = Optimizer::stochastic(heuristic, step);
         let result = optimizer.optimize(model, policy);
         expect!(result).to(be_ok());
     }

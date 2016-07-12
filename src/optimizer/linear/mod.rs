@@ -1,6 +1,7 @@
 pub mod perceptron;
 
 use example::linear::Trait as ExampleTrait;
+use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 use policy::linear::Trait as PolicyTrait;
 use error::linear::Error;
