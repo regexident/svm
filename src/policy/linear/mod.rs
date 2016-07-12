@@ -2,6 +2,7 @@ pub mod constant;
 
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::Trait as ModelTrait;
+
 use gradient::linear::Gradient;
 use policy::Action;
 

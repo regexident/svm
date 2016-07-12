@@ -26,10 +26,10 @@ impl<E> KernelTrait<E> for Kernel
 mod test {
     use expectest::prelude::*;
 
-    use vector::Trait as VectorTrait;
-    use kernel::Trait as KernelTrait;
     use example::Trait as ExampleTrait;
+    use kernel::Trait as KernelTrait;
     use vector::Dot;
+    use vector::Trait as VectorTrait;
 
     use super::*;
 

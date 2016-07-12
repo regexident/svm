@@ -2,8 +2,8 @@ use std::ops::Range;
 use std::fmt;
 
 use example::Trait as ExampleTrait;
-use problem::Trait as ProblemTrait;
 use problem::binary::Trait as BinaryProblemTrait;
+use problem::Trait as ProblemTrait;
 
 use label::binary::Label as BinaryLabel;
 

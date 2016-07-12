@@ -1,14 +1,15 @@
 use std::fmt;
+use std::iter::{IntoIterator, FromIterator};
 use std::ops::{Add, Sub, Mul, Div};
 use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign};
-use std::iter::{IntoIterator, FromIterator};
 
 use ordered_iter::OrderedMapIterator;
 
-use example::Trait as ExampleTrait;
 use example::linear::Trait as LinearExampleTrait;
 use example::nonlinear::Trait as NonlinearExampleTrait;
+use example::Trait as ExampleTrait;
 use weights::Trait as WeightsTrait;
+
 use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]

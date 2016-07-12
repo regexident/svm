@@ -1,15 +1,15 @@
 use std::fmt;
 
-use identifier::Trait as IdentifierTrait;
-use problem::binary::Trait as ProblemTrait;
 use example::linear::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
-use model::binary::Trait as ModelTrait;
-use model::binary::linear::Trait as LinearModelTrait;
+use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
+use model::binary::linear::Trait as LinearModelTrait;
+use model::binary::Trait as ModelTrait;
+use problem::binary::Trait as ProblemTrait;
+use weights::Trait as WeightsTrait;
 
-use label::binary::Label as BinaryLabel;
 use gradient::linear::Gradient;
+use label::binary::Label as BinaryLabel;
 use model::binary::linear::owned::Model as OwnedModel;
 
 pub struct Model<'a, P>
@@ -124,9 +124,9 @@ mod test {
 
     use model::binary::linear::Trait as LinearModelTrait;
 
-    use vector::dense::Vector;
+    use model::binary::linear::borrowed::Model as BorrowedModel;
     use problem::binary::owned::Problem as OwnedProblem;
-    use model::binary::linear::borrowed::Model; // as BorrowedModel;
+    use vector::dense::Vector;
 
     type Example = Vector<f64>;
     type Problem = OwnedProblem<Example>;
@@ -136,7 +136,7 @@ mod test {
         let problem: Problem = OwnedProblem::new(vec![], vec![]);
         let bias = 42.0;
         let weights = dense_vec![0.1, 0.2, 0.3];
-        let subject = Model::new(&problem, bias, weights.clone());
+        let subject = BorrowedModel::new(&problem, bias, weights.clone());
         expect!(subject.bias).to(be_equal_to(bias));
         expect!(subject.weights).to(be_equal_to(weights));
     }
@@ -144,7 +144,7 @@ mod test {
     #[test]
     fn default() {
         let problem: Problem = OwnedProblem::new(vec![], vec![]);
-        let subject = Model::default(&problem);
+        let subject = BorrowedModel::default(&problem);
         expect!(subject.bias).to(be_equal_to(0.0));
         expect!(subject.weights).to(be_equal_to(dense_vec![]));
     }
@@ -152,14 +152,14 @@ mod test {
     #[test]
     fn bias() {
         let problem: Problem = OwnedProblem::new(vec![], vec![]);
-        let subject = Model::default(&problem);
+        let subject = BorrowedModel::default(&problem);
         expect!(subject.bias()).to(be_equal_to(0.0));
     }
 
     #[test]
     fn weights() {
         let problem: Problem = OwnedProblem::new(vec![], vec![]);
-        let subject = Model::default(&problem);
+        let subject = BorrowedModel::default(&problem);
         expect!(subject.weights()).to(be_equal_to(&dense_vec![]));
     }
 }

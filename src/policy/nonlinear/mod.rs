@@ -1,5 +1,5 @@
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use example::nonlinear::Trait as ExampleTrait;
+use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
 use gradient::nonlinear::Gradient;
 use policy::Action;

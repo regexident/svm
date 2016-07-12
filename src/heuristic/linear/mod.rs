@@ -1,7 +1,7 @@
 pub mod random;
 
-use identifier::Trait as IdentifierTrait;
 use example::linear::Trait as ExampleTrait;
+use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
 pub struct Choices<I>

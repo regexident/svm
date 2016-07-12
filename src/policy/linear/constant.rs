@@ -1,7 +1,7 @@
 use std::ops::MulAssign;
 
-use model::binary::linear::Trait as ModelTrait;
 use example::linear::Trait as ExampleTrait;
+use model::binary::linear::Trait as ModelTrait;
 use policy::linear::Trait;
 
 use gradient::linear::Gradient;

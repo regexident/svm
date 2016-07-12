@@ -1,13 +1,14 @@
-use std::fmt;
-use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
-use std::iter::{IntoIterator, FromIterator};
 use std::cmp::max;
+use std::fmt;
+use std::iter::{IntoIterator, FromIterator};
+use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign};
 
-use example::Trait as ExampleTrait;
 use example::linear::Trait as LinearExampleTrait;
 use example::nonlinear::Trait as NonlinearExampleTrait;
-use weights::Trait as WeightsTrait;
+use example::Trait as ExampleTrait;
 use vector::Trait as VectorTrait;
+use weights::Trait as WeightsTrait;
+
 use vector::{Dot, AddScaled, AddAssignScaled};
 
 #[macro_export]

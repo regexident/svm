@@ -1,12 +1,12 @@
 use example::linear::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
 use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use step::linear::Trait;
+use weights::Trait as WeightsTrait;
 
+use error::linear::Error;
 use gradient::linear::Gradient;
 use heuristic::linear::Choices;
-use error::linear::Error;
 
 pub struct Step {
     c: f64,
@@ -98,11 +98,11 @@ mod test {
 
     use step::linear::Trait;
 
-    use vector::dense::Vector;
-    use problem::binary::owned::Problem;
     use gradient::linear::Gradient;
     use heuristic::linear::Choices;
     use model::binary::linear::borrowed::Model as BorrowedModel;
+    use problem::binary::owned::Problem;
+    use vector::dense::Vector;
 
     type TestExample = Vector<f64>;
     type TestWeights = Vector<f64>;

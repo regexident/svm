@@ -3,11 +3,11 @@ use rand;
 use std::cmp;
 
 use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
 use heuristic::linear::Trait;
+use model::binary::linear::optimizable::Trait as ModelTrait;
 
-use label::binary::Label as BinaryLabel;
 use heuristic::linear::Choices;
+use label::binary::Label as BinaryLabel;
 
 pub struct Heuristic {
     rng: rand::XorShiftRng,
@@ -47,9 +47,9 @@ mod test {
 
     use heuristic::linear::Trait;
 
-    use vector::dense::Vector;
-    use problem::binary::owned::Problem as OwnedProblem;
     use model::binary::linear::borrowed::Model;
+    use problem::binary::owned::Problem as OwnedProblem;
+    use vector::dense::Vector;
 
     type Example = Vector<f64>;
     type Problem = OwnedProblem<Example>;

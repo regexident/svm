@@ -3,12 +3,12 @@ use std::cmp;
 use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
-use step::linear::Trait as StepTrait;
 use optimizer::linear::Trait;
 use policy::linear::Trait as PolicyTrait;
+use step::linear::Trait as StepTrait;
 
-use policy::Action;
 use error::linear::Error;
+use policy::Action;
 
 pub struct Optimizer<H, S> {
     batch_size: usize,
@@ -71,17 +71,17 @@ mod test {
 
     use example::linear::Trait as ExampleTrait;
     use model::binary::linear::optimizable::Trait as ModelTrait;
-    use step::linear::Trait as StepTrait;
     use optimizer::linear::Trait;
+    use step::linear::Trait as StepTrait;
 
-    use vector::dense::Vector;
-    use problem::binary::owned::Problem;
-    use model::binary::linear::borrowed::Model;
+    use error::linear::Error;
     use gradient::linear::Gradient;
     use heuristic::linear::Choices;
-    use policy::linear::constant::Policy;
-    use error::linear::Error;
     use heuristic::linear::random::Heuristic;
+    use model::binary::linear::borrowed::Model;
+    use policy::linear::constant::Policy;
+    use problem::binary::owned::Problem;
+    use vector::dense::Vector;
 
     type TestExample = Vector<f64>;
     type TestWeights = Vector<f64>;

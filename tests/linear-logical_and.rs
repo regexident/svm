@@ -14,14 +14,14 @@ mod linear {
     use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::linear::Trait;
 
-    use suvema::vector::dense::Vector;
-    use suvema::problem::binary::owned::Problem;
-    use suvema::model::binary::linear::borrowed::Model;
-    use suvema::label::binary::Label;
-    use suvema::optimizer::linear::perceptron::Optimizer;
-    use suvema::step::linear::perceptron::Step;
     use suvema::heuristic::linear::random::Heuristic;
+    use suvema::label::binary::Label;
+    use suvema::model::binary::linear::borrowed::Model;
+    use suvema::optimizer::linear::perceptron::Optimizer;
     use suvema::policy::linear::constant::Policy;
+    use suvema::problem::binary::owned::Problem;
+    use suvema::step::linear::perceptron::Step;
+    use suvema::vector::dense::Vector;
 
     type TestExample = Vector<f64>;
     type TestWeights = Vector<f64>;

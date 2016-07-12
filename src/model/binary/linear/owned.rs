@@ -1,9 +1,9 @@
 use std::fmt;
 
 use example::linear::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
-use model::binary::Trait as ModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
+use model::binary::Trait as ModelTrait;
+use weights::Trait as WeightsTrait;
 
 pub struct Model<E>
     where E: ExampleTrait

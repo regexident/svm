@@ -12,10 +12,10 @@ pub trait Trait: ModelTrait
 }
 
 pub mod optimizable {
-    use identifier::Trait as IdentifierTrait;
     use example::linear::Trait as ExampleTrait;
-    use model::binary::Trait as ModelTrait;
+    use identifier::Trait as IdentifierTrait;
     use model::binary::linear::Trait as LinearModelTrait;
+    use model::binary::Trait as ModelTrait;
 
     use gradient::linear::Gradient;
     use label::binary::Label as BinaryLabel;

@@ -3,9 +3,9 @@ pub mod perceptron;
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
-use heuristic::linear::Choices;
-use gradient::linear::Gradient;
 use error::linear::Error;
+use gradient::linear::Gradient;
+use heuristic::linear::Choices;
 
 pub trait Trait<M>
     where M: ModelTrait,
