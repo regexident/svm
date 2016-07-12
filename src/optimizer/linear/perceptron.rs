@@ -79,7 +79,7 @@ mod test {
     use heuristic::linear::Choices;
     use heuristic::linear::random::Heuristic;
     use model::binary::linear::borrowed::Model;
-    use policy::linear::constant::Policy;
+    use policy::linear::simple::Policy;
     use problem::binary::owned::Problem;
     use vector::dense::Vector;
 

@@ -1,4 +1,4 @@
-pub mod constant;
+pub mod simple;
 
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::Trait as ModelTrait;

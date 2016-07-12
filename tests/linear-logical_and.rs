@@ -18,7 +18,7 @@ mod linear {
     use suvema::label::binary::Label;
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::optimizer::linear::perceptron::Optimizer;
-    use suvema::policy::linear::constant::Policy;
+    use suvema::policy::linear::simple::Policy;
     use suvema::problem::binary::owned::Problem;
     use suvema::step::linear::perceptron::Step;
     use suvema::vector::dense::Vector;
