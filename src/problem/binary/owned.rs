@@ -11,7 +11,8 @@ pub struct Problem<E>
     where E: ExampleTrait
 {
     examples: Vec<E>,
-    identifiers: (Range<usize>, Range<usize>),
+    pos_len: usize,
+    neg_len: usize,
 }
 
 impl<E> Problem<E>
@@ -22,13 +23,13 @@ impl<E> Problem<E>
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator
     {
-        let iters = (positive.into_iter(), negative.into_iter());
-        let counts = (iters.0.len(), iters.1.len());
-        let identifiers = (0..(counts.0), (counts.0)..(counts.0 + counts.1));
-        let examples: Vec<_> = iters.0.chain(iters.1).collect();
+        let (pos_iter, neg_iter) = (positive.into_iter(), negative.into_iter());
+        let (pos_len, neg_len) = (pos_iter.len(), neg_iter.len());
+        let examples = pos_iter.chain(neg_iter).collect();
         Problem {
             examples: examples,
-            identifiers: identifiers,
+            pos_len: pos_len,
+            neg_len: neg_len,
         }
     }
 }
@@ -44,8 +45,8 @@ impl<E> ProblemTrait for Problem<E>
     #[inline]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         match *label {
-            BinaryLabel::Positive => (self.identifiers.0).clone(),
-            BinaryLabel::Negative => (self.identifiers.1).clone(),
+            BinaryLabel::Positive => 0..(self.pos_len),
+            BinaryLabel::Negative => (self.pos_len)..(self.pos_len + self.neg_len),
         }
     }
 
@@ -67,8 +68,8 @@ impl<E> fmt::Debug for Problem<E>
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "examples: {:?}, ", self.examples);
-        let _ = write!(f, "positive: {:?}, ", self.identifiers.0);
-        let _ = write!(f, "negative: {:?}", self.identifiers.1);
+        let _ = write!(f, "positive: {:?}, ", self.pos_len);
+        let _ = write!(f, "negative: {:?}", self.neg_len);
         let _ = write!(f, " }}");
         Ok(())
     }

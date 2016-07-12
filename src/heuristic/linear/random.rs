@@ -8,6 +8,7 @@ use model::binary::linear::optimizable::Trait as ModelTrait;
 
 use heuristic::linear::Choices;
 use label::binary::Label as BinaryLabel;
+use optimizer::linear::Parameters;
 
 pub struct Heuristic {
     rng: rand::XorShiftRng,
@@ -23,16 +24,19 @@ impl Trait for Heuristic {
     /// The actual number of identifiers returned per binary label is the lesser of `max_count`
     /// and the count of examples in the smaller example set (per label).
     /// This is to reduce bias during training caused by an inbalance of example set sizes.
-    fn apply<M>(&mut self, model: &M, max_count: usize) -> Choices<M::Identifier>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Choices<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
+        let sub_batch_size = parameters.batch_size / 2;
         let pos_iter = model.identifiers(&BinaryLabel::Positive);
         let neg_iter = model.identifiers(&BinaryLabel::Negative);
-        let count = cmp::min(cmp::min(pos_iter.len(), neg_iter.len()), max_count);
+        let count = cmp::min(cmp::min(pos_iter.len(), neg_iter.len()), sub_batch_size);
+        let positive = rand::sample(&mut self.rng, pos_iter, count);
+        let negative = rand::sample(&mut self.rng, neg_iter, count);
         Choices {
-            positive: rand::sample(&mut self.rng, pos_iter, count),
-            negative: rand::sample(&mut self.rng, neg_iter, count),
+            positive: positive,
+            negative: negative,
         }
     }
 }
@@ -48,6 +52,7 @@ mod test {
     use heuristic::linear::Trait;
 
     use model::binary::linear::borrowed::Model;
+    use optimizer::linear::Parameters;
     use problem::binary::owned::Problem as OwnedProblem;
     use vector::dense::Vector;
 
@@ -61,7 +66,12 @@ mod test {
         let problem = Problem::new(positive, negative);
         let model = Model::default(&problem);
         let mut subject = Heuristic::default();
-        subject.apply(&model, 1);
+        let parameters = Parameters {
+            batch_size: 2,
+            c: 1.0,
+            tolerance: 0.0001,
+        };
+        let result = subject.apply(&model, &parameters);
         // FIXME: Add actual testing code!
     }
 }

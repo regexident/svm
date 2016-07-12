@@ -29,20 +29,21 @@ impl<M> Trait<M> for Policy
           M::Example: ExampleTrait,
           <M::Example as ExampleTrait>::Weights: MulAssign<f64>
 {
+    #[inline]
     fn eval(&mut self,
             _model: &M,
-            mut gradient: Gradient<M::Example>,
-            _error: f64)
-            -> Action<Gradient<M::Example>> {
-        let c: f64 = self.epoch as f64;
-        let m: f64 = self.max_epochs as f64;
-        let eta = self.max_eta * (1.0 - (c / m));
-        gradient *= eta;
-        self.epoch += 1;
-        if self.epoch < self.max_epochs {
-            Action::Continue(gradient)
-        } else {
-            Action::Stop
-        }
+            gradient: Option<Gradient<M::Example>>)
+            -> Action<Option<Gradient<M::Example>>> {
+        gradient.map_or(Action::Stop, |mut gradient| {
+            let c: f64 = self.epoch as f64;
+            let m: f64 = self.max_epochs as f64;
+            let eta = self.max_eta * (1.0 - (c / m));
+            gradient *= eta;
+            self.epoch += 1;
+            if self.epoch >= self.max_epochs {
+                return Action::Stop;
+            }
+            Action::Continue(Some(gradient))
+        })
     }
 }

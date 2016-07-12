@@ -12,7 +12,6 @@ extern crate rand;
 pub mod vector;
 
 pub mod cache;
-pub mod error;
 pub mod example;
 pub mod gradient;
 pub mod heuristic;

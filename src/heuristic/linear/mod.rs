@@ -4,6 +4,9 @@ use example::linear::Trait as ExampleTrait;
 use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
+use optimizer::linear::Parameters;
+
+#[derive(Debug)]
 pub struct Choices<I>
     where I: IdentifierTrait
 {
@@ -12,7 +15,7 @@ pub struct Choices<I>
 }
 
 pub trait Trait {
-    fn apply<M>(&mut self, model: &M, count: usize) -> Choices<M::Identifier>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Choices<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait;
 }

@@ -1,62 +1,67 @@
-use std::ops::Range;
 use std::fmt;
+use std::iter::FromIterator;
+use std::slice::Iter as VecIter;
+use std::vec::IntoIter as VecIntoIter;
 
 use example::nonlinear::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
-use model::binary::Trait as ModelTrait;
 use model::binary::nonlinear::Trait as NonlinearModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use model::binary::Trait as ModelTrait;
 
-pub struct Model<E, K> {
+pub struct Model<E, K>
+    where E: ExampleTrait,
+          K: KernelTrait<E>
+{
     kernel: K,
     bias: f64,
     supports: Vec<(E, f64)>,
+}
+
+impl<E, K> Model<E, K>
+    where E: ExampleTrait,
+          K: KernelTrait<E>
+{
+    #[inline]
+    pub fn new<S>(kernel: K, bias: f64, supports: S) -> Self
+        where S: Iterator<Item = (E, f64)>
+    {
+        Model {
+            kernel: kernel,
+            bias: bias,
+            supports: Vec::from_iter(supports),
+        }
+    }
+
+    #[inline]
+    pub fn default(kernel: K) -> Self {
+        Model {
+            kernel: kernel,
+            bias: 0.0,
+            supports: Vec::new(),
+        }
+    }
+}
+
+impl<E, K> ModelTrait for Model<E, K>
+    where E: ExampleTrait,
+          K: KernelTrait<E>
+{
+    type Example = E;
+
+    #[inline]
+    fn margin(&self, example: &E) -> f64 {
+        let &Model { ref kernel, bias, ref supports } = self;
+        supports.iter().fold(bias, |sum, &(ref support, ref alpha)| {
+            sum + alpha * kernel.eval(example, support)
+        })
+    }
 }
 
 impl<E, K> NonlinearModelTrait for Model<E, K>
     where E: ExampleTrait,
           K: KernelTrait<E>
 {
-    type Example = E;
     type Kernel = K;
-    type Identifier = usize;
-    type Identifiers = Range<usize>;
-
-    #[inline]
-    fn new<P>(kernel: Self::Kernel, problem: &P) -> Self
-        where P: ProblemTrait<Example = Self::Example>
-    {
-        Model::new_with(kernel, problem, 0.0, vec![])
-    }
-
-    #[inline]
-    fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: ProblemTrait<Example = Self::Example>,
-              I: IntoIterator<Item = (P::Identifier, f64)>
-    {
-        let supports: Vec<_> = supports.into_iter()
-            .map(|(identifier, alpha)| (problem.example(&identifier).clone(), alpha))
-            .collect();
-        Model {
-            kernel: kernel,
-            bias: bias,
-            supports: supports,
-        }
-    }
-
-    #[inline]
-    fn update<P, I>(mut self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: ProblemTrait<Example = Self::Example>,
-              I: IntoIterator<Item = (P::Identifier, f64)>
-    {
-        let supports: Vec<_> = supports.into_iter()
-            .map(|(identifier, alpha)| (problem.example(&identifier).clone(), alpha))
-            .collect();
-        self.kernel = kernel;
-        self.bias = bias;
-        self.supports = supports;
-        self
-    }
 
     #[inline]
     fn kernel(&self) -> &Self::Kernel {
@@ -67,42 +72,31 @@ impl<E, K> NonlinearModelTrait for Model<E, K>
     fn bias(&self) -> f64 {
         self.bias
     }
-
-    #[inline]
-    fn identifiers(&self) -> Self::Identifiers {
-        0..(self.supports.len())
-    }
-
-    #[inline]
-    fn support(&self, identifier: &Self::Identifier) -> &(Self::Example, f64) {
-        &self.supports[*identifier]
-    }
 }
 
-impl<E, K> ModelTrait<E> for Model<E, K>
+impl<'a, E, K> IntoIterator for Model<E, K>
     where E: ExampleTrait,
           K: KernelTrait<E>
 {
+    type Item = (E, f64);
+    type IntoIter = IntoIter<E>;
+
     #[inline]
-    fn margin(&self, example: &E) -> f64 {
-        let &Model { ref kernel, bias, ref supports } = self;
-        supports.into_iter().fold(bias, |sum, &(ref support, ref alpha)| {
-            sum + alpha * kernel.eval(example, support)
-        })
+    fn into_iter(self) -> Self::IntoIter {
+        IntoIter { inner: self.supports.into_iter() }
     }
 }
 
-impl<E, K> Default for Model<E, K>
+impl<'a, E, K> IntoIterator for &'a Model<E, K>
     where E: ExampleTrait,
-          K: KernelTrait<E> + Default
+          K: KernelTrait<E>
 {
+    type Item = (&'a E, f64);
+    type IntoIter = Iter<'a, E>;
+
     #[inline]
-    fn default() -> Self {
-        Model {
-            kernel: K::default(),
-            bias: 0.0,
-            supports: vec![],
-        }
+    fn into_iter(self) -> Self::IntoIter {
+        Iter { inner: self.supports.iter() }
     }
 }
 
@@ -114,8 +108,46 @@ impl<E, K> fmt::Debug for Model<E, K>
         let _ = write!(f, "{{ ");
         let _ = write!(f, "kernel: {:?}, ", self.kernel);
         let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "supports: {:?}", self.supports);
+        let _ = write!(f, "supports: {}", self.supports.len());
         let _ = write!(f, " }}");
         Ok(())
+    }
+}
+
+pub struct Iter<'a, E>
+    where E: 'a + ExampleTrait
+{
+    inner: VecIter<'a, (E, f64)>,
+}
+
+impl<'a, E> Iterator for Iter<'a, E>
+    where E: 'a + ExampleTrait
+{
+    type Item = (&'a E, f64);
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(&(ref example, ref alpha)) = self.inner.next() {
+            Some((example, *alpha))
+        } else {
+            None
+        }
+    }
+}
+
+pub struct IntoIter<E>
+    where E: ExampleTrait
+{
+    inner: VecIntoIter<(E, f64)>,
+}
+
+impl<E> Iterator for IntoIter<E>
+    where E: ExampleTrait
+{
+    type Item = (E, f64);
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        self.inner.next()
     }
 }

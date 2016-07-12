@@ -1,29 +1,38 @@
+pub mod borrowed;
 pub mod owned;
-
-use std::hash::Hash;
 
 use example::nonlinear::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
-use problem::binary::Trait as ProblemTrait;
+use model::binary::Trait as ModelTrait;
 
-pub trait Trait {
-    type Example: ExampleTrait;
+pub trait Trait: ModelTrait
+    where Self::Example: ExampleTrait
+{
     type Kernel: KernelTrait<Self::Example>;
-    type Identifier: Eq + Hash + Clone;
-    type Identifiers: IntoIterator<Item = Self::Identifier> + ExactSizeIterator;
-
-    fn new<P>(kernel: Self::Kernel, problem: &P) -> Self
-        where P: ProblemTrait<Example = Self::Example>;
-    fn new_with<P, I>(kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: ProblemTrait<Example = Self::Example>,
-              I: IntoIterator<Item = (P::Identifier, f64)>;
-
-    fn update<P, I>(self, kernel: Self::Kernel, problem: &P, bias: f64, supports: I) -> Self
-        where P: ProblemTrait<Example = Self::Example>,
-              I: IntoIterator<Item = (P::Identifier, f64)>;
 
     fn bias(&self) -> f64;
     fn kernel(&self) -> &Self::Kernel;
-    fn identifiers(&self) -> Self::Identifiers;
-    fn support(&self, identifier: &Self::Identifier) -> &(Self::Example, f64);
+}
+
+pub mod optimizable {
+    use example::nonlinear::Trait as ExampleTrait;
+    use identifier::Trait as IdentifierTrait;
+    use model::binary::nonlinear::Trait as NonlinearModelTrait;
+    use model::binary::Trait as ModelTrait;
+
+    use gradient::nonlinear::Gradient;
+    use label::binary::Label as BinaryLabel;
+
+    pub trait Trait: NonlinearModelTrait
+        where Self::Example: ExampleTrait
+    {
+        type Identifier: IdentifierTrait;
+        type Identifiers: Iterator<Item = Self::Identifier> + IntoIterator<Item = Self::Identifier> + Clone + ExactSizeIterator;
+
+        fn update(&mut self, gradient: Gradient<Self::Identifier>);
+
+        fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers;
+        fn example(&self, identifier: &Self::Identifier) -> Option<&<Self as ModelTrait>::Example>;
+        fn alpha(&self, identifier: &Self::Identifier) -> f64;
+    }
 }
