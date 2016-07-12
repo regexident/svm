@@ -1,0 +1,54 @@
+use kernel::Trait as KernelTrait;
+use vector::Trait as VectorTrait;
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct Kernel {
+
+}
+
+impl Kernel {
+    #[inline]
+    pub fn new() -> Self {
+        Kernel {}
+    }
+}
+
+impl<E> KernelTrait<E> for Kernel
+    where E: VectorTrait
+{
+    #[inline]
+    fn eval(&self, lhs: &E, rhs: &E) -> f64 {
+        lhs.dot(rhs)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use expectest::prelude::*;
+
+    use example::Trait as ExampleTrait;
+    use kernel::Trait as KernelTrait;
+    use vector::Dot;
+    use vector::Trait as VectorTrait;
+
+    use super::*;
+
+    #[derive(Clone, Default)]
+    struct TestExample;
+
+    impl ExampleTrait for TestExample {}
+
+    impl VectorTrait for TestExample {}
+
+    impl<'b> Dot<&'b TestExample> for TestExample {
+        fn dot(&self, _: &'b TestExample) -> f64 {
+            0.5
+        }
+    }
+
+    #[test]
+    fn eval() {
+        let kernel = Kernel::new();
+        expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(0.5));
+    }
+}

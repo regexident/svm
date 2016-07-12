@@ -1,4 +1,5 @@
 pub mod gaussian;
+pub mod linear;
 pub mod polynomial;
 pub mod sigmoid;
 
