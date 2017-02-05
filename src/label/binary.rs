@@ -1,5 +1,7 @@
 use std::ops::Not;
 
+use rand;
+
 use label::Trait as LabelTrait;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -12,6 +14,24 @@ pub enum Error {
 pub enum Label {
     Positive,
     Negative,
+}
+
+impl Label {
+    #[inline]
+    pub fn random() -> Label {
+        match rand::random::<bool>() {
+            true => Label::Positive,
+            false => Label::Negative,
+        }
+    }
+
+    #[inline]
+    pub fn sign(&self) -> f64 {
+        match *self {
+            Label::Positive => 1.0,
+            Label::Negative => -1.0,
+        }
+    }
 }
 
 impl LabelTrait for Label {
@@ -28,15 +48,6 @@ impl Not for Label {
         match self {
             Label::Positive => Label::Negative,
             Label::Negative => Label::Positive,
-        }
-    }
-}
-
-impl Into<f64> for Label {
-    fn into(self) -> f64 {
-        match self {
-            Label::Positive => 1.0,
-            Label::Negative => -1.0,
         }
     }
 }
