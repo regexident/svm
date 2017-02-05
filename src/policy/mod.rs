@@ -1,5 +1,5 @@
 pub mod linear;
-// pub mod nonlinear;
+pub mod nonlinear;
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Action<S> {
