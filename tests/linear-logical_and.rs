@@ -24,9 +24,6 @@ mod linear {
     use suvema::step::linear::perceptron::Step;
     use suvema::vector::dense::Vector;
 
-    type TestExample = Vector<f64>;
-    type TestWeights = Vector<f64>;
-
     #[test]
     fn logical_and() {
         let positives = vec![
