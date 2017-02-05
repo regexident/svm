@@ -52,7 +52,7 @@ impl<I> MulAssign<f64> for Gradient<I>
 {
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
-        for pair in self.alphas.iter_mut() {
+        for pair in &mut self.alphas {
             pair.first.1 *= rhs;
             pair.second.1 *= rhs;
         }

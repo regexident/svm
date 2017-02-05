@@ -56,7 +56,7 @@ impl<T> Label<T>
         if let Some((inclusive, l, r)) = some {
             let common_path: Vec<_> = l.iter()
                 .zip(r.iter())
-                .take_while(|&(ref l, ref r)| l == r)
+                .take_while(|&(l, r)| l == r)
                 .map(|(v, _)| v.clone())
                 .collect();
             if inclusive {

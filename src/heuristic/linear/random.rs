@@ -45,7 +45,7 @@ impl Trait for Heuristic {
 
 #[cfg(test)]
 mod test {
-    use expectest::prelude::*;
+    // use expectest::prelude::*;
 
     use super::*;
 
@@ -73,7 +73,7 @@ mod test {
             c: 1.0,
             tolerance: 0.0001,
         };
-        let result = subject.apply(&model, &parameters);
+        let _result = subject.apply(&model, &parameters);
         // FIXME: Add actual testing code!
     }
 }

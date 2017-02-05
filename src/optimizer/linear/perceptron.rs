@@ -1,5 +1,3 @@
-use std::cmp;
-
 use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
@@ -52,7 +50,7 @@ impl<H, S, M> Trait<M> for Optimizer<H, S>
 
 #[cfg(test)]
 mod test {
-    use expectest::prelude::*;
+    // use expectest::prelude::*;
 
     use super::*;
 
@@ -71,9 +69,6 @@ mod test {
     use policy::linear::simple::Policy;
     use problem::binary::owned::Problem;
     use vector::dense::Vector;
-
-    type TestExample = Vector<f64>;
-    type TestWeights = Vector<f64>;
 
     struct DummyStep;
 
@@ -113,8 +108,7 @@ mod test {
         };
         let policy = Policy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(heuristic, step, parameters);
-        let result = optimizer.optimize(model, policy);
-        // expect!(result).to(be_some());
-        // FIXME!!
+        let _result = optimizer.optimize(model, policy);
+        // FIXME: Add actual testing code!
     }
 }

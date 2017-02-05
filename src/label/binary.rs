@@ -19,9 +19,10 @@ pub enum Label {
 impl Label {
     #[inline]
     pub fn random() -> Label {
-        match rand::random::<bool>() {
-            true => Label::Positive,
-            false => Label::Negative,
+        if rand::random::<bool>() {
+            Label::Positive
+        } else {
+            Label::Negative
         }
     }
 

@@ -13,6 +13,13 @@ impl Kernel {
     }
 }
 
+impl Default for Kernel {
+    #[inline]
+    fn default() -> Self {
+        Kernel::new()
+    }
+}
+
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait
 {

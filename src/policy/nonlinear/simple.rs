@@ -26,7 +26,7 @@ impl<M> Trait<M> for Policy
 {
     #[inline]
     fn eval(&mut self,
-            model: &M,
+            _model: &M,
             gradient: Option<Gradient<M::Identifier>>)
             -> Action<Option<Gradient<M::Identifier>>> {
         if gradient.is_none() {

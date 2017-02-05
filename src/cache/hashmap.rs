@@ -6,8 +6,17 @@ use identifier::Trait as IdentifierTrait;
 #[derive(PartialEq, Eq, Hash)]
 pub struct Pair<I: IdentifierTrait>(I, I);
 
+/// Simple implementation of a cache based on stdlib's `HashMap`.
 #[derive(Default)]
 pub struct Cache<I: IdentifierTrait>(HashMap<Pair<I>, f64>);
+
+impl<I> Cache<I>
+    where I: IdentifierTrait
+{
+    pub fn new() -> Self {
+        Cache(HashMap::new())
+    }
+}
 
 impl<I> CacheTrait for Cache<I>
     where I: IdentifierTrait

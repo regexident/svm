@@ -18,6 +18,13 @@ impl Step {
     }
 }
 
+impl Default for Step {
+    #[inline]
+    fn default() -> Self {
+        Step::new()
+    }
+}
+
 impl<M> Trait<M> for Step
     where M: OptimizableLinearModelTrait,
           M::Example: ExampleTrait
@@ -76,9 +83,6 @@ mod test {
     use optimizer::linear::Parameters;
     use problem::binary::owned::Problem;
     use vector::dense::Vector;
-
-    type TestExample = Vector<f64>;
-    type TestWeights = Vector<f64>;
 
     #[test]
     fn optimize() {

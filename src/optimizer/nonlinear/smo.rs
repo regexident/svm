@@ -56,15 +56,10 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use example::nonlinear::Trait as ExampleTrait;
     use model::binary::Trait as ModelTrait;
-    use model::binary::nonlinear::optimizable::Trait as OptimizableModelTrait;
     use optimizer::nonlinear::Trait;
-    use step::nonlinear::Trait as StepTrait;
 
     use cache::hashmap::Cache;
-    use gradient::nonlinear::Gradient;
-    use heuristic::nonlinear::Choices;
     use heuristic::nonlinear::simple::Heuristic;
     use kernel::rbf::Kernel;
     use label::binary::Label;

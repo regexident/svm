@@ -125,9 +125,7 @@ mod test {
     use cache::hashmap::Cache;
     use gradient::nonlinear::Gradient;
     use heuristic::nonlinear::Choices;
-    use heuristic::nonlinear::simple::Heuristic;
     use kernel::rbf::Kernel;
-    use label::binary::Label as BinaryLabel;
     use lagrange::Pair as LagrangePair;
     use model::binary::nonlinear::borrowed::Model as BorrowedModel;
     use optimizer::nonlinear::Parameters;

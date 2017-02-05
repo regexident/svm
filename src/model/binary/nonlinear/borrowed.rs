@@ -179,7 +179,7 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
 
     #[inline]
     fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers {
-        self.problem.identifiers_for(&label)
+        self.problem.identifiers_for(label)
     }
 
     #[inline]
