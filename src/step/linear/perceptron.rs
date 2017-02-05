@@ -7,6 +7,7 @@ use gradient::linear::Gradient;
 use heuristic::linear::Choices;
 use optimizer::linear::Parameters;
 
+#[derive(Default)]
 pub struct Step {
 
 }
@@ -15,13 +16,6 @@ impl Step {
     #[inline]
     pub fn new() -> Self {
         Step {}
-    }
-}
-
-impl Default for Step {
-    #[inline]
-    fn default() -> Self {
-        Step::new()
     }
 }
 

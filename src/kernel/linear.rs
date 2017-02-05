@@ -1,7 +1,7 @@
 use kernel::Trait as KernelTrait;
 use vector::Trait as VectorTrait;
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Default, Debug)]
 pub struct Kernel {
 
 }
@@ -10,13 +10,6 @@ impl Kernel {
     #[inline]
     pub fn new() -> Self {
         Kernel {}
-    }
-}
-
-impl Default for Kernel {
-    #[inline]
-    fn default() -> Self {
-        Kernel::new()
     }
 }
 

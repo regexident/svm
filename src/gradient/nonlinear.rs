@@ -5,6 +5,7 @@ use identifier::Trait as IdentifierTrait;
 
 use lagrange::Pair as LagrangePair;
 
+#[derive(Default, PartialEq)]
 pub struct Gradient<I>
     where I: IdentifierTrait
 {
@@ -20,18 +21,6 @@ impl<I> Gradient<I>
         Gradient {
             bias: bias,
             alphas: alphas,
-        }
-    }
-}
-
-impl<I> Default for Gradient<I>
-    where I: IdentifierTrait
-{
-    #[inline]
-    fn default() -> Self {
-        Gradient {
-            bias: 0.0,
-            alphas: vec![],
         }
     }
 }
@@ -56,18 +45,6 @@ impl<I> MulAssign<f64> for Gradient<I>
             pair.first.1 *= rhs;
             pair.second.1 *= rhs;
         }
-    }
-}
-
-impl<I> PartialEq<Gradient<I>> for Gradient<I>
-    where I: IdentifierTrait + PartialEq
-{
-    #[inline]
-    fn eq(&self, other: &Gradient<I>) -> bool {
-        if !self.bias.eq(&other.bias) {
-            return false;
-        }
-        self.alphas.eq(&other.alphas)
     }
 }
 

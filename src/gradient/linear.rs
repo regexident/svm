@@ -3,6 +3,7 @@ use std::ops::{Mul, MulAssign};
 
 use example::linear::Trait as ExampleTrait;
 
+#[derive(Default)]
 pub struct Gradient<E>
     where E: ExampleTrait
 {
@@ -18,18 +19,6 @@ impl<E> Gradient<E>
         Gradient {
             bias: bias,
             weights: weights,
-        }
-    }
-}
-
-impl<E> Default for Gradient<E>
-    where E: ExampleTrait
-{
-    #[inline]
-    fn default() -> Self {
-        Gradient {
-            bias: 0.0,
-            weights: <E as ExampleTrait>::Weights::default(),
         }
     }
 }

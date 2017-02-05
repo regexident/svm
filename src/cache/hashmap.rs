@@ -3,12 +3,9 @@ use std::collections::HashMap;
 use cache::Trait as CacheTrait;
 use identifier::Trait as IdentifierTrait;
 
-#[derive(PartialEq, Eq, Hash)]
-pub struct Pair<I: IdentifierTrait>(I, I);
-
 /// Simple implementation of a cache based on stdlib's `HashMap`.
 #[derive(Default)]
-pub struct Cache<I: IdentifierTrait>(HashMap<Pair<I>, f64>);
+pub struct Cache<I: IdentifierTrait>(HashMap<(I, I), f64>);
 
 impl<I> Cache<I>
     where I: IdentifierTrait
@@ -28,9 +25,9 @@ impl<I> CacheTrait for Cache<I>
         where F: FnOnce() -> f64
     {
         let key = if identifiers.0 <= identifiers.1 {
-            Pair(identifiers.0, identifiers.1)
+            (identifiers.0, identifiers.1)
         } else {
-            Pair(identifiers.1, identifiers.0)
+            (identifiers.1, identifiers.0)
         };
         *self.0.entry(key).or_insert_with(f)
     }
