@@ -43,7 +43,12 @@ impl<E> ProblemTrait for Problem<E>
     type Identifiers = Range<usize>;
 
     #[inline]
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+    fn identifiers(&self) -> Self::Identifiers {
+        0..(self.pos_len + self.neg_len)
+    }
+
+    #[inline]
+    fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
         match *label {
             BinaryLabel::Positive => 0..(self.pos_len),
             BinaryLabel::Negative => (self.pos_len)..(self.pos_len + self.neg_len),
@@ -51,11 +56,22 @@ impl<E> ProblemTrait for Problem<E>
     }
 
     #[inline]
-    fn example(&self, identifier: &Self::Identifier) -> Option<&E> {
-        if *identifier < self.examples.len() {
-            Some(&self.examples[*identifier])
+    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
+        if *identifier < self.pos_len {
+            BinaryLabel::Positive
+        } else if *identifier < (self.pos_len + self.neg_len) {
+            BinaryLabel::Negative
         } else {
-            None
+            panic!("Unrecognized identifier");
+        }
+    }
+
+    #[inline]
+    fn example(&self, identifier: &Self::Identifier) -> &E {
+        if *identifier < self.examples.len() {
+            &self.examples[*identifier]
+        } else {
+            panic!("Unrecognized identifier");
         }
     }
 }

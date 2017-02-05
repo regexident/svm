@@ -1,5 +1,5 @@
 pub mod linear;
-// pub mod nonlinear;
+pub mod nonlinear;
 
 use label::binary::Label as BinaryLabel;
 

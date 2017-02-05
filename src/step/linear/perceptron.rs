@@ -30,12 +30,12 @@ impl<M> Trait<M> for Step
         let Choices { positive, negative } = choices;
         let pos = positive.into_iter()
             .map(|identifier| {
-                let example = model.example(&identifier).expect("Dangling identifier.");
+                let example = model.example(&identifier);
                 (1.0, example)
             });
         let neg = negative.into_iter()
             .map(|identifier| {
-                let example = model.example(&identifier).expect("Dangling identifier.");
+                let example = model.example(&identifier);
                 (-1.0, example)
             });
         // FIXME: calculate these in parallel:

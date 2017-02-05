@@ -27,12 +27,14 @@ pub mod optimizable {
         where Self::Example: ExampleTrait
     {
         type Identifier: IdentifierTrait;
-        type Identifiers: Iterator<Item = Self::Identifier> + IntoIterator<Item = Self::Identifier> + Clone + ExactSizeIterator;
+        type Identifiers: Iterator<Item = Self::Identifier> + IntoIterator<Item = Self::Identifier> + ExactSizeIterator + Clone;
 
         fn update(&mut self, gradient: Gradient<Self::Identifier>);
 
-        fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers;
-        fn example(&self, identifier: &Self::Identifier) -> Option<&<Self as ModelTrait>::Example>;
+        fn identifiers(&self) -> Self::Identifiers;
+        fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers;
+        fn label(&self, identifier: &Self::Identifier) -> BinaryLabel;
+        fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;
         fn alpha(&self, identifier: &Self::Identifier) -> f64;
     }
 }

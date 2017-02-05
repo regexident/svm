@@ -81,12 +81,22 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     }
 
     #[inline]
-    fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers {
-        self.problem.identifiers(label)
+    fn identifiers(&self) -> Self::Identifiers {
+        self.problem.identifiers()
     }
 
     #[inline]
-    fn example(&self, identifier: &Self::Identifier) -> Option<&<Self as ModelTrait>::Example> {
+    fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers {
+        self.problem.identifiers_for(label)
+    }
+
+    #[inline]
+    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
+        self.problem.label(identifier)
+    }
+
+    #[inline]
+    fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example {
         self.problem.example(identifier)
     }
 }

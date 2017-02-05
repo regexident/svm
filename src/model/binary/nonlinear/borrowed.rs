@@ -60,7 +60,7 @@ impl<'a, P, K> Model<'a, P, K>
     #[inline]
     pub fn to_owned(&self) -> OwnedModel<P::Example, K> {
         let alphas = self.alphas.iter().map(|(identifier, alpha)| {
-            let example = self.problem.example(identifier).expect("Dangling identifier.");
+            let example = self.problem.example(identifier);
             (example.clone(), *alpha)
         });
         OwnedModel::new(self.kernel.clone(), self.bias, alphas)
@@ -78,8 +78,9 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
     #[inline]
     fn margin(&self, example: &P::Example) -> f64 {
         self.alphas.iter().fold(self.bias, |sum, (identifier, alpha)| {
-            let support = self.problem.example(identifier).expect("Dangling identifier.");
-            sum + alpha * self.kernel.eval(example, support)
+            let support = self.problem.example(identifier);
+            let label = self.problem.label(identifier);
+            sum + alpha * label.sign() * self.kernel.eval(example, support)
         })
     }
 }
@@ -116,7 +117,7 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
         let supports: Vec<_> = self.alphas
             .iter()
             .map(|(identifier, alpha)| {
-                let example = self.problem.example(identifier).expect("Dangling identifier.");
+                let example = self.problem.example(identifier);
                 (example.clone(), *alpha)
             })
             .collect();
@@ -172,12 +173,22 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
     }
 
     #[inline]
-    fn identifiers(&self, label: &BinaryLabel) -> Self::Identifiers {
-        self.problem.identifiers(label)
+    fn identifiers(&self) -> Self::Identifiers {
+        self.problem.identifiers()
     }
 
     #[inline]
-    fn example(&self, identifier: &Self::Identifier) -> Option<&Self::Example> {
+    fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers {
+        self.problem.identifiers_for(&label)
+    }
+
+    #[inline]
+    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
+        self.problem.label(identifier)
+    }
+
+    #[inline]
+    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
         self.problem.example(identifier)
     }
 
@@ -194,11 +205,15 @@ impl<'a, P, K> fmt::Debug for Model<'a, P, K>
           K: KernelTrait<P::Example> + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let alphas: Vec<_> = self.alphas
+            .iter()
+            .map(|(identifier, alpha)| format!("{:?}: {:?}", identifier, alpha))
+            .collect();
         let _ = write!(f, "{{ ");
         let _ = write!(f, "problem: {:?}, ", self.problem);
         let _ = write!(f, "kernel: {:?}, ", self.kernel);
         let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "alphas: {}", self.alphas.len());
+        let _ = write!(f, "alphas: {}", alphas.join(", "));
         let _ = write!(f, " }}");
         Ok(())
     }
@@ -223,7 +238,7 @@ impl<'a, P> Iterator for Iter<'a, P>
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         if let Some((identifier, alpha)) = self.alphas.next() {
-            let example = self.problem.example(identifier).expect("Dangling identifier.");
+            let example = self.problem.example(identifier);
             Some((example, *alpha))
         } else {
             None
