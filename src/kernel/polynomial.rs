@@ -17,6 +17,21 @@ impl Kernel {
             coeff: coeff,
         }
     }
+
+    #[inline]
+    pub fn get_gamma(&self) -> f64 {
+        self.gamma
+    }
+
+    #[inline]
+    pub fn get_degree(&self) -> f64 {
+        self.degree
+    }
+
+    #[inline]
+    pub fn get_coeff(&self) -> f64 {
+        self.coeff
+    }
 }
 
 impl<E> KernelTrait<E> for Kernel

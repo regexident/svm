@@ -8,8 +8,18 @@ pub struct Kernel {
 
 impl Kernel {
     #[inline]
-    pub fn new(gamma: f64) -> Self {
-        Kernel { gamma: gamma }
+    pub fn new(sigma: f64) -> Self {
+        Kernel { gamma: 1.0 / (2.0 * sigma * sigma) }
+    }
+
+    #[inline]
+    pub fn get_gamma(&self) -> f64 {
+        self.gamma
+    }
+
+    #[inline]
+    pub fn get_sigma(&self) -> f64 {
+        (1.0 / (2.0 * self.gamma)).sqrt()
     }
 }
 
@@ -18,7 +28,7 @@ impl<E> KernelTrait<E> for Kernel
 {
     #[inline]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
-        ((0.0 - self.gamma) * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
+        (-self.gamma * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
     }
 }
 
