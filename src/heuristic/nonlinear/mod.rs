@@ -1,24 +1,19 @@
 pub mod simple;
 
 use example::nonlinear::Trait as ExampleTrait;
-use identifier::Trait as IdentifierTrait;
 use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 
 use label::binary::Label as BinaryLabel;
 use optimizer::nonlinear::Parameters;
 
-#[derive(Debug)]
-pub struct Choices<I>
-    where I: IdentifierTrait
-{
-    pub labels: (BinaryLabel, BinaryLabel),
-    pub identifiers: (I, I),
-    pub alphas: (f64, f64),
-    pub margins: (f64, f64),
-}
+/// Tuple of (label, identifier, alpha, margin)
+pub type Sample<I> = (BinaryLabel, I, f64, f64);
 
 pub trait Trait {
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<Choices<M::Identifier>>
+    fn apply<M>(&mut self,
+                model: &M,
+                parameters: &Parameters)
+                -> Option<(Sample<M::Identifier>, Sample<M::Identifier>)>
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait;
 

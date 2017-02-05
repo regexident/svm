@@ -2,7 +2,7 @@ use example::nonlinear::Trait as ExampleTrait;
 use heuristic::nonlinear::Trait;
 use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 
-use heuristic::nonlinear::Choices;
+use heuristic::nonlinear::Sample;
 use label::binary::Label as BinaryLabel;
 use optimizer::nonlinear::Parameters;
 
@@ -21,7 +21,10 @@ impl Default for Heuristic {
 
 impl Trait for Heuristic {
     #[inline]
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<Choices<M::Identifier>>
+    fn apply<M>(&mut self,
+                model: &M,
+                parameters: &Parameters)
+                -> Option<(Sample<M::Identifier>, Sample<M::Identifier>)>
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait
     {
@@ -30,16 +33,16 @@ impl Trait for Heuristic {
         // FIXME: This always starts at beginning of `identifiers`.
         //        while SMO chooses `first` via round-robin for-loop.
         //        Could this cause solver to get stuck on an example?
-        let mut choices = identifiers.into_iter().map(|identifier| {
+        let mut samples = identifiers.into_iter().map(|identifier| {
             let example = model.example(&identifier);
             let alpha = model.alpha(&identifier);
             let margin = model.margin(example);
-            (identifier, alpha, margin)
+            (first_label, identifier, alpha, margin)
         });
-        let violator = choices.find(|choice| {
+        let violator = samples.find(|sample| {
             Heuristic::violates_kkt(first_label.sign(),
-                                    choice.2,
-                                    choice.1,
+                                    sample.3,
+                                    sample.2,
                                     parameters.tolerance,
                                     parameters.c)
         });
@@ -50,13 +53,8 @@ impl Trait for Heuristic {
             let example = model.example(&identifier);
             let alpha = model.alpha(&identifier);
             let margin = model.margin(example);
-            let second = (identifier, alpha, margin);
-            Choices {
-                labels: (first_label, second_label),
-                identifiers: (first.0, second.0),
-                alphas: (first.1, second.1),
-                margins: (first.2, second.2),
-            }
+            let second = (second_label, identifier, alpha, margin);
+            (first, second)
         })
     }
 }

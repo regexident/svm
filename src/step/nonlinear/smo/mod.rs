@@ -10,7 +10,7 @@ use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use step::nonlinear::Trait;
 
 use gradient::nonlinear::Gradient;
-use heuristic::nonlinear::Choices;
+use heuristic::nonlinear::Sample;
 use lagrange::Pair as LagrangePair;
 use optimizer::nonlinear::Parameters;
 
@@ -43,14 +43,17 @@ impl<M, C, I> Trait<M> for Step<C, I>
 {
     fn eval(&mut self,
             model: &M,
-            choices: Choices<M::Identifier>,
+            samples: (Sample<M::Identifier>, Sample<M::Identifier>),
             parameters: &Parameters)
             -> Option<Gradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => (match $e { Some(e) => e, None => return None })
         }
-
-        let Choices { labels, identifiers, alphas, margins } = choices;
+        let (first, second) = samples;
+        let labels = (first.0, second.0);
+        let identifiers = (first.1, second.1);
+        let alphas = (first.2, second.2);
+        let margins = (first.3, second.3);
         let examples = (model.example(&identifiers.0), model.example(&identifiers.1));
         let signs = (labels.0.sign(), labels.1.sign());
 
@@ -124,7 +127,6 @@ mod test {
 
     use cache::hashmap::Cache;
     use gradient::nonlinear::Gradient;
-    use heuristic::nonlinear::Choices;
     use kernel::rbf::Kernel;
     use lagrange::Pair as LagrangePair;
     use model::binary::nonlinear::borrowed::Model as BorrowedModel;
@@ -172,20 +174,20 @@ mod test {
                 let model = BorrowedModel::default(&problem, kernel);
                 let cache = Cache::new();
                 let mut step = Step::new(cache);
-                let labels = (model.label(&identifiers.0), model.label(&identifiers.1));
-                let examples = (model.example(&identifiers.0), model.example(&identifiers.1));
-                let margins = (model.margin(examples.0), model.margin(examples.1));
-                let choices = Choices {
-                    labels: labels,
-                    identifiers: identifiers,
-                    alphas: (0.0, 0.0),
-                    margins: margins,
-                };
+                let first_sample = (model.label(&identifiers.0),
+                                    identifiers.0,
+                                    0.0,
+                                    model.margin(model.example(&identifiers.0)));
+                let second_sample = (model.label(&identifiers.1),
+                                     identifiers.1,
+                                     0.0,
+                                     model.margin(model.example(&identifiers.1)));
+                let samples = (first_sample, second_sample);
                 let parameters = Parameters {
                     c: 1.0,
                     tolerance: 0.0001,
                 };
-                let result = step.eval(&model, choices, &parameters);
+                let result = step.eval(&model, samples, &parameters);
                 match (&result, &subject.expected) {
                     (&Some(ref result), &Some(ref expected)) => {
                         expect!(result.bias).to(be_close_to(expected.bias));

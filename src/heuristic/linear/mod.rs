@@ -1,21 +1,15 @@
 pub mod random;
 
 use example::linear::Trait as ExampleTrait;
-use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
+use label::binary::Label;
 use optimizer::linear::Parameters;
 
-#[derive(Debug)]
-pub struct Choices<I>
-    where I: IdentifierTrait
-{
-    pub positive: Vec<I>,
-    pub negative: Vec<I>,
-}
+pub type Sample<I> = (Label, I);
 
 pub trait Trait {
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Choices<M::Identifier>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Vec<Sample<M::Identifier>>
         where M: ModelTrait,
               M::Example: ExampleTrait;
 }

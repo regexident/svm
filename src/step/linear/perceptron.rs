@@ -4,7 +4,7 @@ use step::linear::Trait;
 use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
-use heuristic::linear::Choices;
+use heuristic::linear::Sample;
 use optimizer::linear::Parameters;
 
 #[derive(Default)]
@@ -25,30 +25,20 @@ impl<M> Trait<M> for Step
 {
     fn eval(&mut self,
             model: &M,
-            choices: Choices<M::Identifier>,
+            samples: Vec<Sample<M::Identifier>>,
             parameters: &Parameters)
             -> Option<Gradient<M::Example>> {
-        let Choices { positive, negative } = choices;
-        let pos = positive.into_iter()
-            .map(|identifier| {
-                let example = model.example(&identifier);
-                (1.0, example)
+        let results = samples.into_iter()
+            .map(|(label, identifier)| (label.sign(), model.example(&identifier)))
+            .filter_map(|(expected, example)| {
+                let margin = model.margin(example);
+                if (expected * margin) <= parameters.c {
+                    let error = expected - margin;
+                    Some((error, example))
+                } else {
+                    None
+                }
             });
-        let neg = negative.into_iter()
-            .map(|identifier| {
-                let example = model.example(&identifier);
-                (-1.0, example)
-            });
-        // FIXME: calculate these in parallel:
-        let results = pos.chain(neg).filter_map(|(expected, example)| {
-            let margin = model.margin(example);
-            if (expected * margin) <= parameters.c {
-                let error = expected - margin;
-                Some((error, example))
-            } else {
-                None
-            }
-        });
         let mut gradient: Gradient<M::Example> = Gradient::default();
         for (error, example) in results {
             if (error > (0.0 - parameters.tolerance)) && (error < (0.0 + parameters.tolerance)) {
@@ -72,7 +62,7 @@ mod test {
     use step::linear::Trait;
 
     use gradient::linear::Gradient;
-    use heuristic::linear::Choices;
+    use label::binary::Label;
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use optimizer::linear::Parameters;
     use problem::binary::owned::Problem;
@@ -90,11 +80,8 @@ mod test {
             c: 1.0,
             tolerance: 0.0001,
         };
-        let choices = Choices {
-            positive: vec![0],
-            negative: vec![1],
-        };
-        let gradient = step.eval(&model, choices, &parameters).unwrap();
+        let samples = vec![(Label::Positive, 0), (Label::Negative, 1)];
+        let gradient = step.eval(&model, samples, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
             weights: dense_vec![0.0, 0.2, 0.4],

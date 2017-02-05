@@ -4,7 +4,7 @@ use example::linear::Trait as ExampleTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
 use gradient::linear::Gradient;
-use heuristic::linear::Choices;
+use heuristic::linear::Sample;
 use optimizer::linear::Parameters;
 
 pub trait Trait<M>
@@ -13,7 +13,7 @@ pub trait Trait<M>
 {
     fn eval(&mut self,
             model: &M,
-            choices: Choices<M::Identifier>,
+            samples: Vec<Sample<M::Identifier>>,
             parameters: &Parameters)
             -> Option<Gradient<M::Example>>;
 }

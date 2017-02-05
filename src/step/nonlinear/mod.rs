@@ -4,7 +4,7 @@ use example::nonlinear::Trait as ExampleTrait;
 use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
 use gradient::nonlinear::Gradient;
-use heuristic::nonlinear::Choices;
+use heuristic::nonlinear::Sample;
 use optimizer::nonlinear::Parameters;
 
 pub trait Trait<M>
@@ -13,7 +13,7 @@ pub trait Trait<M>
 {
     fn eval(&mut self,
             model: &M,
-            choices: Choices<M::Identifier>,
+            samples: (Sample<M::Identifier>, Sample<M::Identifier>),
             parameters: &Parameters)
             -> Option<Gradient<M::Identifier>>;
 }

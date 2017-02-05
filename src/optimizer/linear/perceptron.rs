@@ -62,8 +62,8 @@ mod test {
     use step::linear::Trait as StepTrait;
 
     use gradient::linear::Gradient;
-    use heuristic::linear::Choices;
     use heuristic::linear::random::Heuristic;
+    use label::binary::Label;
     use model::binary::linear::borrowed::Model;
     use optimizer::linear::Parameters;
     use policy::linear::simple::Policy;
@@ -78,7 +78,7 @@ mod test {
     {
         fn eval(&mut self,
                 _model: &M,
-                _choices: Choices<M::Identifier>,
+                _samples: Vec<(Label, M::Identifier)>,
                 _parameters: &Parameters)
                 -> Option<Gradient<M::Example>> {
             Some(Gradient::default())

@@ -10,7 +10,7 @@ pub enum Error {
     Zero,
 }
 
-#[derive(Clone, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Label {
     Positive,
     Negative,
