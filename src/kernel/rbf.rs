@@ -1,22 +1,26 @@
 use kernel::Trait as KernelTrait;
 use vector::Trait as VectorTrait;
 
+/// Radial Basis Function kernel.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Kernel {
     gamma: f64,
 }
 
 impl Kernel {
+    /// Creates new kernel with given parameters.
     #[inline]
     pub fn new(sigma: f64) -> Self {
         Kernel { gamma: 1.0 / (2.0 * sigma * sigma) }
     }
 
+    /// Returns kernel's `gamma` parameter
     #[inline]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
+    /// Returns kernel's `sigma` parameter
     #[inline]
     pub fn get_sigma(&self) -> f64 {
         (1.0 / (2.0 * self.gamma)).sqrt()

@@ -4,19 +4,17 @@ use rand;
 
 use label::Trait as LabelTrait;
 
-#[derive(Clone, PartialEq, Eq, Debug)]
-pub enum Error {
-    Nan,
-    Zero,
-}
-
+/// Label for binary classification.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Label {
+    /// Positive class label
     Positive,
+    /// Negative class label
     Negative,
 }
 
 impl Label {
+    /// Returns a randomly chosen label
     #[inline]
     pub fn random() -> Label {
         if rand::random::<bool>() {
@@ -26,6 +24,7 @@ impl Label {
         }
     }
 
+    /// Returns the label's associated sign (`1.0` or `-1.0`)
     #[inline]
     pub fn sign(&self) -> f64 {
         match *self {

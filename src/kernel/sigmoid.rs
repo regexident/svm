@@ -1,6 +1,7 @@
 use kernel::Trait as KernelTrait;
 use vector::Trait as VectorTrait;
 
+/// Sigmoid kernel.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Kernel {
     gamma: f64,
@@ -8,6 +9,7 @@ pub struct Kernel {
 }
 
 impl Kernel {
+    /// Creates new kernel with given parameters.
     #[inline]
     pub fn new(gamma: f64, coeff: f64) -> Self {
         Kernel {
@@ -16,11 +18,13 @@ impl Kernel {
         }
     }
 
+    /// Returns kernel's `gamma` parameter
     #[inline]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
+    /// Returns kernel's `coeff` parameter
     #[inline]
     pub fn get_coeff(&self) -> f64 {
         self.coeff

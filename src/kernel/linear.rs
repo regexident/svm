@@ -1,12 +1,14 @@
 use kernel::Trait as KernelTrait;
 use vector::Trait as VectorTrait;
 
+/// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
 pub struct Kernel {
 
 }
 
 impl Kernel {
+    /// Creates new kernel.
     #[inline]
     pub fn new() -> Self {
         Kernel {}

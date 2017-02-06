@@ -2,11 +2,15 @@ use std::ops::Not;
 
 use label::Trait as LabelTrait;
 
+/// A trait for multi-class training labels.
 pub trait Trait: LabelTrait {}
 
+/// Label for multi-class classification.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
+    // Inclusive class label
     Inclusive(T),
+    // Exclusive class label
     Exclusive(T),
 }
 

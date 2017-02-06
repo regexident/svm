@@ -1,3 +1,26 @@
+//! The general computation model of this crate looks like this:
+//!
+//! ```plain
+//!                           ╭────────────────────╮
+//!                           │ Optimizer          │
+//! ╭─────────╮   ╭───────╮   │    ╭───────────╮   │   ╭───────╮
+//! │ Problem │ → │ Model │ → │ ╭→ │ Heuristic ├─╮ │ → │ Model │
+//! ╰─────────╯   ╰───────╯   │ │  ╰───────────╯ │ │   ╰───────╯
+//!                           │ │ Chosen Samples:│ │
+//!                           │ │╭───────────────╯ │
+//!                           │ ││ ╭───────────╮   │
+//!                           │ │╰→│   Step    ├─╮ │
+//!                           │ │  ╰───────────╯ │ │
+//!                           │ │ Gradient Delta:│ │
+//!                           │ │╭───────────────╯ │
+//!                           │ ││ ╭───────────╮   │
+//!                           │ │╰→│  Policy   ├─╮ │
+//!                           │ │  ╰───────────╯ │ │
+//!                           │ │ Updated Model: │ │
+//!                           │ ╰────────────────╯ │
+//!                           ╰────────────────────╯
+//! ```
+
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
@@ -14,10 +37,17 @@ pub mod vector;
 /// Caches used by nonlinear optimizers.
 pub mod cache;
 /// Examples used for training models.
+///
+/// [Vector](../vector/index.html) examples are the off-the-shelf choice when it
+/// comes to Support Vector Machines, as their name might already hint at.
 pub mod example;
 /// Gradients determined by optimization steps.
 pub mod gradient;
 /// Heuristics used to speed up/influence optimization.
+///
+/// Heuristics are responsible for selecting the samples for a given optimization step.
+/// As such a reasonably smart heuristics can often significantly reduce the time
+/// required for training.
 pub mod heuristic;
 /// Identifiers used for referencing training examples.
 pub mod identifier;

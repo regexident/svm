@@ -1,3 +1,5 @@
+// FIXME: Add link to simplified SMO paper
+/// A Heuristic based on simplified SMO paper.
 pub mod simple;
 
 use example::nonlinear::Trait as ExampleTrait;
@@ -6,10 +8,12 @@ use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 use label::binary::Label as BinaryLabel;
 use optimizer::nonlinear::Parameters;
 
-/// Tuple of (label, identifier, alpha, margin)
+/// Sample instance returned by heuristic: `(label, identifier, alpha, margin)`.
 pub type Sample<I> = (BinaryLabel, I, f64, f64);
 
+/// A trait for Heuristics.
 pub trait Trait {
+    /// Returns an optimal sample pair for a given model.
     fn apply<M>(&mut self,
                 model: &M,
                 parameters: &Parameters)
@@ -17,7 +21,7 @@ pub trait Trait {
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait;
 
-    /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) conditions is violated, `false` otherwise.
+    /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
     fn violates_kkt(sign: f64, margin: f64, alpha: f64, tolerance: f64, c: f64) -> bool {
         let e = margin - sign;
         ((e < -tolerance) && (alpha < c)) || ((e > tolerance) && (alpha > 0.0))

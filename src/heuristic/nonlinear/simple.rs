@@ -8,6 +8,7 @@ use optimizer::nonlinear::Parameters;
 
 use rand;
 
+/// A Heuristic based on simplified SMO paper.
 pub struct Heuristic {
     rng: rand::XorShiftRng,
 }

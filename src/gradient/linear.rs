@@ -3,17 +3,22 @@ use std::ops::{Mul, MulAssign};
 
 use example::linear::Trait as ExampleTrait;
 
+/// Gradient used to specify the direction and amount of change performed
+/// by an optimization step in linear classification training.
 #[derive(Default)]
 pub struct Gradient<E>
     where E: ExampleTrait
 {
+    /// Bias delta.
     pub bias: f64,
+    /// Weights delta.
     pub weights: E::Weights,
 }
 
 impl<E> Gradient<E>
     where E: ExampleTrait
 {
+    /// Creates a new Gradient with given `bias` and `weights` delta values.
     #[inline]
     pub fn new(bias: f64, weights: E::Weights) -> Self {
         Gradient {

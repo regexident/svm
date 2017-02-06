@@ -2,17 +2,25 @@ use std::ops::Not;
 
 use label::Trait as LabelTrait;
 
+/// A trait for hierarchical multi-class training labels.
 pub trait Trait: LabelTrait {
+    /// Returns `true` iff `self` is the parent of `rhs`, otherwise `false`.
     fn is_parent_of(&self, rhs: &Self) -> bool;
+    /// Returns `true` iff `self` is a child of `rhs`, otherwise `false`.
     fn is_child_of(&self, rhs: &Self) -> bool;
 
+    /// Returns the parent of `self`.
     fn parent(&self) -> Option<Self>;
+    /// Returns the common parent of `self` and `rhs`, or `None` if unrelated.
     fn common_parent(&self, rhs: &Self) -> Option<Self>;
 }
 
+/// Label for hierarchical multi-class classification.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Label<T: Clone + Eq> {
+    // Inclusive class label
     Inclusive(Vec<T>),
+    // Exclusive class label
     Exclusive(Vec<T>),
 }
 
@@ -36,15 +44,6 @@ impl<T> Label<T>
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
-
-    // fn common_prefix<'a, I>(lhs: I, rhs: I) -> Vec<T>
-    // where I: 'a + Iterator<Item=&'a T>, T: 'a {
-    //     lhs.zip(rhs).take_while(|&(ref l, ref r)| {
-    //         l == r
-    //     }).map(|(v, _)| {
-    //         v.clone()
-    //     }).collect::<Vec<_>>()
-    // }
 
     #[inline]
     fn common(&self, rhs: &Self) -> Option<Self> {

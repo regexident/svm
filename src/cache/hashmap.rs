@@ -10,6 +10,7 @@ pub struct Cache<I: IdentifierTrait>(HashMap<(I, I), f64>);
 impl<I> Cache<I>
     where I: IdentifierTrait
 {
+    /// Creates an empty Cache.
     pub fn new() -> Self {
         Cache(HashMap::new())
     }

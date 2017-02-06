@@ -10,6 +10,7 @@ use heuristic::linear::Sample;
 use label::binary::Label;
 use optimizer::linear::Parameters;
 
+/// A Heuristic based on random sampling.
 pub struct Heuristic {
     rng: rand::XorShiftRng,
 }

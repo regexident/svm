@@ -5,6 +5,8 @@ use identifier::Trait as IdentifierTrait;
 
 use lagrange::Pair as LagrangePair;
 
+/// Gradient used to specify the direction and amount of change performed
+/// by an optimization step in non-linear classification training.
 #[derive(Default, PartialEq)]
 pub struct Gradient<I>
     where I: IdentifierTrait
@@ -16,6 +18,7 @@ pub struct Gradient<I>
 impl<I> Gradient<I>
     where I: IdentifierTrait
 {
+    /// Creates a new Gradient with given `bias` and `alphas` delta values.
     #[inline]
     pub fn new(bias: f64, alphas: Vec<LagrangePair<I>>) -> Self {
         Gradient {
