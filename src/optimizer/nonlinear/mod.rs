@@ -17,6 +17,16 @@ pub struct Parameters {
     pub tolerance: f64,
 }
 
+impl Default for Parameters {
+    fn default() -> Self {
+        // FIXME: are these good default values to begin with?
+        Parameters {
+            c: 1.0,
+            tolerance: 0.0001,
+        }
+    }
+}
+
 pub trait Trait<M>
     where M: ModelTrait,
           M::Example: ExampleTrait
