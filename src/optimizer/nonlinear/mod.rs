@@ -1,3 +1,12 @@
+//! Optimizers for non-linear model optimization.
+//!
+//! Non-linear SVM model optimization is based on finding the optimal solution to a
+//! quadratic programming (QP) optimization problem.
+//! The non-linear optimizers of this crate are based on the general concepts of John Platt's
+//! [Sequential Minimal Optimization (SMO)](http://research.microsoft.com/~jplatt/smo.html)
+//! algorithm, which breaks this large QP problem into a series of smallest possible QP problems
+//! (i.e. dual problems), which then are solved analytically.
+
 pub mod smo;
 
 use example::nonlinear::Trait as ExampleTrait;

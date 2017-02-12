@@ -104,7 +104,6 @@ pub mod label;
 pub mod lagrange;
 /// Models used to store problem solutions.
 pub mod model;
-/// Optimizers used for solving problems.
 pub mod optimizer;
 /// Policies used to influence optimization updates.
 pub mod policy;

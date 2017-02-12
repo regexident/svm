@@ -1,3 +1,13 @@
+//! Optimizers for linear model optimization.
+//!
+//! Linear SVM model optimization is based on Gradient Descent (GD).
+//!
+//! All popular variants of Gradient Descent are supported:
+//!
+//! - Stochastic Gradient Descent (SGD) (via `parameters.batch_size = 2`)
+//! - Mini-Batch Gradient Descent (via `parameters.batch_size = n`)
+//! - Batch Gradient Descent (via `parameters.batch_size = usize::max_value()`)
+
 pub mod perceptron;
 
 use example::linear::Trait as ExampleTrait;
