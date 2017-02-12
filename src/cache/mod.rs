@@ -1,4 +1,14 @@
-/// Simple implementation of a cache based on stdlib's `HashMap`.
+//! Caches used by nonlinear optimizers.
+//!
+//! General non-linear SVM model optimization is of a complexity of `O(n^2)` in both PSPACE,
+//! as well as PTIME, due to being a kind of quadratic programming (QP) problem.
+//! While the amount off memory required by SMO-based optimizers (as implemented by this crate) is
+//! linear in size of the training set, or in case of streaming optimizers even constant in size,
+//! the SMO's computational complexity remains quadratic, due to pair-wise kernel computations
+//! on the training set. In order to not re-calculate kernels over and over for example-pairs
+//! that had already been visited, the use of a cache is recommended.
+
+/// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 pub mod hashmap;
 
 use identifier::Trait as IdentifierTrait;

@@ -1,3 +1,5 @@
+//! #
+//!
 //! The general computation model of this crate looks like this:
 //!
 //! ```plain
@@ -82,7 +84,6 @@ extern crate rand;
 /// Vectors used for vector-based examples.
 #[macro_use]
 pub mod vector;
-/// Caches used by nonlinear optimizers.
 pub mod cache;
 /// Examples used for training models.
 ///
