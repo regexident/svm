@@ -40,14 +40,14 @@ mod linear {
         let max_epochs = 1000;
         let policy = Policy::new(max_eta, max_epochs);
         let heuristic = Heuristic::default();
-        let step = Step::new();
+        let step = Step::default();
         let parameters = Parameters {
             batch_size: 2,
             c: 1.0,
             tolerance: 0.0001,
         };
-        let mut optimizer = Optimizer::new(heuristic, step, parameters);
-        let model = optimizer.optimize(model, policy);
+        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let model = optimizer.optimize(model, parameters);
         for example in positives {
             let (label, _) = model.predict(&example);
             expect!(label).to(be_equal_to(Label::Positive));

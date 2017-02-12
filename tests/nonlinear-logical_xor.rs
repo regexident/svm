@@ -63,16 +63,18 @@ mod nonlinear {
         let problem = Problem::new(positives.clone(), negatives.clone());
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
+
         let heuristic = Heuristic::default();
-        let cache = Cache::new();
-        let step = Step::new(cache);
+        let step = Step::new(Cache::default());
+        let policy = Policy::new(max_passes);
+        let mut optimizer = Optimizer::new(heuristic, step, policy);
+
         let parameters = Parameters {
             c: 1.0,
             tolerance: 0.0001,
         };
-        let policy = Policy::new(max_passes);
-        let mut optimizer = Optimizer::new(heuristic, step, parameters);
-        let result = optimizer.optimize(model, policy);
+        let result = optimizer.optimize(model, parameters);
+        
         for positive in positives {
             let (label, _) = result.predict(&positive);
             expect!(label).to(be_equal_to(Label::Positive));

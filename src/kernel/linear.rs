@@ -7,14 +7,6 @@ pub struct Kernel {
 
 }
 
-impl Kernel {
-    /// Creates new kernel.
-    #[inline]
-    pub fn new() -> Self {
-        Kernel {}
-    }
-}
-
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait
 {
@@ -50,7 +42,7 @@ mod test {
 
     #[test]
     fn eval() {
-        let kernel = Kernel::new();
+        let kernel = Kernel::default();
         expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(0.5));
     }
 }

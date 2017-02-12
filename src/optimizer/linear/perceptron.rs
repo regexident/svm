@@ -8,37 +8,36 @@ use step::linear::Trait as StepTrait;
 
 use policy::Action;
 
-pub struct Optimizer<H, S> {
+pub struct Optimizer<H, S, P> {
     heuristic: H,
     step: S,
-    parameters: Parameters,
+    policy: P,
 }
 
-impl<H, S> Optimizer<H, S> {
+impl<H, S, P> Optimizer<H, S, P> {
     #[inline]
-    pub fn new(heuristic: H, step: S, parameters: Parameters) -> Self {
-        assert!(parameters.batch_size >= 2);
+    pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
             step: step,
-            parameters: parameters,
+            policy: policy,
         }
     }
 }
 
-impl<H, S, M> Trait<M> for Optimizer<H, S>
+impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
     where H: HeuristicTrait,
           S: StepTrait<M>,
+          P: PolicyTrait<M>,
           M: ModelTrait,
           M::Example: ExampleTrait
 {
-    fn optimize<F>(&mut self, mut model: M, mut policy: F) -> M
-        where F: PolicyTrait<M>
-    {
+    fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
+        assert!(parameters.batch_size >= 2);
         for _ in 1.. {
-            let choices = self.heuristic.apply(&model, &self.parameters);
-            let result = self.step.eval(&model, choices, &self.parameters);
-            match policy.eval(&model, result) {
+            let choices = self.heuristic.apply(&model, &parameters);
+            let result = self.step.eval(&model, choices, &parameters);
+            match self.policy.eval(&model, result) {
                 Action::Continue(Some(gradient)) => model.update(gradient),
                 Action::Continue(None) => continue,
                 Action::Stop => break,
@@ -107,8 +106,8 @@ mod test {
             tolerance: 0.0001,
         };
         let policy = Policy::new(max_eta, max_epochs);
-        let mut optimizer = Optimizer::new(heuristic, step, parameters);
-        let _result = optimizer.optimize(model, policy);
+        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let _result = optimizer.optimize(model, parameters);
         // FIXME: Add actual testing code!
     }
 }

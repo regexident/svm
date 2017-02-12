@@ -20,6 +20,54 @@
 //!                           │ ╰────────────────╯ │
 //!                           ╰────────────────────╯
 //! ```
+//!
+//! With the minimal corresponding code looking something like this:
+//!
+//! ```
+//! # #[macro_use(dense_vec)]
+//! # extern crate suvema;
+//! #
+//! # fn main() {
+//! #
+//! # use std::iter::FromIterator;
+//! #
+//! # use suvema::model::binary::Trait as ModelTrait;
+//! # use suvema::optimizer::linear::Trait;
+//! #
+//! # use suvema::heuristic::linear::random::Heuristic;
+//! # use suvema::label::binary::Label;
+//! # use suvema::model::binary::linear::borrowed::Model;
+//! # use suvema::optimizer::linear::perceptron::Optimizer;
+//! # use suvema::optimizer::linear::Parameters;
+//! # use suvema::policy::linear::simple::Policy;
+//! # use suvema::problem::binary::owned::Problem;
+//! # use suvema::step::linear::perceptron::Step;
+//! # use suvema::vector::dense::Vector;
+//! #
+//! let positives = vec![
+//!     dense_vec![1.0, 1.0],
+//! ];
+//! let negatives = vec![
+//!     dense_vec![0.0, 0.0],
+//!     dense_vec![0.0, 1.0],
+//!     dense_vec![1.0, 0.0],
+//! ];
+//! let problem = Problem::new(positives, negatives);
+//! let model = Model::default(&problem);
+//!
+//! let heuristic = Heuristic::default();
+//! let step = Step::default();
+//! let policy = Policy::default();
+//! let mut optimizer = Optimizer::new(heuristic, step, policy);
+//!
+//! let parameters = Parameters {
+//!     batch_size: 2,
+//!     c: 1.0,
+//!     tolerance: 0.0001,
+//! };
+//! let model = optimizer.optimize(model, parameters);
+//! # }
+//! ```
 
 #[cfg(test)]
 #[macro_use(expect)]

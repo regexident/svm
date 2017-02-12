@@ -8,37 +8,35 @@ use policy::Action;
 use policy::nonlinear::Trait as PolicyTrait;
 use step::nonlinear::Trait as StepTrait;
 
-pub struct Optimizer<H, S> {
+pub struct Optimizer<H, S, P> {
     heuristic: H,
     step: S,
-    parameters: Parameters,
+    policy: P,
 }
 
-impl<H, S> Optimizer<H, S> {
+impl<H, S, P> Optimizer<H, S, P> {
     #[inline]
-    pub fn new(heuristic: H, step: S, parameters: Parameters) -> Self {
+    pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
             step: step,
-            parameters: parameters,
+            policy: policy,
         }
     }
 }
 
-impl<M, H, S> Trait<M> for Optimizer<H, S>
-    where M: ModelTrait,
-          M::Example: ExampleTrait,
-          H: HeuristicTrait,
-          S: StepTrait<M>
+impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
+    where H: HeuristicTrait,
+          S: StepTrait<M>,
+          P: PolicyTrait<M>,
+          M: ModelTrait,
+          M::Example: ExampleTrait
 {
-    fn optimize<F>(&mut self, mut model: M, mut policy: F) -> M
-        where F: PolicyTrait<M>
-    {
+    fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         loop {
-            let choices = self.heuristic.apply(&model, &self.parameters);
-            let result =
-                choices.and_then(|choices| self.step.eval(&model, choices, &self.parameters));
-            match policy.eval(&model, result) {
+            let choices = self.heuristic.apply(&model, &parameters);
+            let result = choices.and_then(|choices| self.step.eval(&model, choices, &parameters));
+            match self.policy.eval(&model, result) {
                 Action::Continue(Some(gradient)) => model.update(gradient),
                 Action::Continue(None) => continue,
                 Action::Stop => break,
@@ -91,15 +89,15 @@ mod test {
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
         let heuristic = Heuristic::default();
-        let cache = Cache::new();
+        let cache = Cache::default();
         let step = Step::new(cache);
         let parameters = Parameters {
             c: 1.0,
             tolerance: 0.0001,
         };
         let policy = Policy::new(max_passes);
-        let mut optimizer = Optimizer::new(heuristic, step, parameters);
-        let result = optimizer.optimize(model, policy);
+        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let result = optimizer.optimize(model, parameters);
 
         for positive in positives {
             let (label, _) = result.predict(&positive);

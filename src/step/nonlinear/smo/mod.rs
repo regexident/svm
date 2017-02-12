@@ -19,6 +19,7 @@ use step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput}
 use step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
 use step::nonlinear::smo::kernels::{Kernels, Input as KernelsInput, Output as KernelsOutput};
 
+#[derive(Default)]
 pub struct Step<C, I>
     where C: CacheTrait<Identifier = I>,
           I: IdentifierTrait
@@ -172,7 +173,7 @@ mod test {
             for identifiers in subject.choices {
                 let kernel = Kernel::new(0.5);
                 let model = BorrowedModel::default(&problem, kernel);
-                let cache = Cache::new();
+                let cache = Cache::default();
                 let mut step = Step::new(cache);
                 let first_sample = (model.label(&identifiers.0),
                                     identifiers.0,

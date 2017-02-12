@@ -24,6 +24,12 @@ impl Policy {
     }
 }
 
+impl Default for Policy {
+    fn default() -> Policy {
+        Policy::new(0.1, 1000)
+    }
+}
+
 impl<M> Trait<M> for Policy
     where M: ModelTrait,
           M::Example: ExampleTrait,

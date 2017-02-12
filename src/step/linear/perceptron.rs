@@ -12,13 +12,6 @@ pub struct Step {
 
 }
 
-impl Step {
-    #[inline]
-    pub fn new() -> Self {
-        Step {}
-    }
-}
-
 impl<M> Trait<M> for Step
     where M: OptimizableLinearModelTrait,
           M::Example: ExampleTrait
@@ -74,7 +67,7 @@ mod test {
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
         let problem = Problem::new(positives, negatives);
         let model = BorrowedModel::default(&problem);
-        let mut step = Step::new();
+        let mut step = Step::default();
         let parameters = Parameters {
             batch_size: 2,
             c: 1.0,
