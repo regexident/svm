@@ -4,9 +4,13 @@ use std::slice::Iter as VecIter;
 use std::vec::IntoIter as VecIntoIter;
 
 use example::nonlinear::Trait as ExampleTrait;
+use identifier::Trait as IdentifierTrait;
 use kernel::Trait as KernelTrait;
 use model::binary::nonlinear::Trait as NonlinearModelTrait;
 use model::binary::Trait as ModelTrait;
+use problem::binary::Trait as ProblemTrait;
+
+use model::binary::nonlinear::borrowed::Model as BorrowedModel;
 
 pub struct Model<E, K>
     where E: ExampleTrait,
@@ -39,6 +43,20 @@ impl<E, K> Model<E, K>
             bias: 0.0,
             supports: Vec::new(),
         }
+    }
+}
+
+impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Example, K>
+    where P: 'a + ProblemTrait,
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          K: KernelTrait<P::Example>
+{
+    fn from(borrowed: BorrowedModel<'a, P, K>) -> Self {
+        let kernel = borrowed.kernel().clone();
+        let bias = borrowed.bias().clone();
+        let alphas = borrowed.into_iter();
+        Self::new(kernel, bias, alphas)
     }
 }
 

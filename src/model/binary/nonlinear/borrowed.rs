@@ -15,7 +15,6 @@ use problem::binary::Trait as ProblemTrait;
 use gradient::nonlinear::Gradient;
 use label::binary::Label as BinaryLabel;
 use lagrange::Pair as LagrangePair;
-use model::binary::nonlinear::owned::Model as OwnedModel;
 
 pub struct Model<'a, P, K>
     where P: 'a + ProblemTrait,
@@ -58,12 +57,11 @@ impl<'a, P, K> Model<'a, P, K>
     }
 
     #[inline]
-    pub fn to_owned(&self) -> OwnedModel<P::Example, K> {
-        let alphas = self.alphas.iter().map(|(identifier, alpha)| {
-            let example = self.problem.example(identifier);
-            (example.clone(), *alpha)
-        });
-        OwnedModel::new(self.kernel.clone(), self.bias, alphas)
+    pub fn iter(&'a self) -> Iter<'a, P> {
+        Iter {
+            problem: self.problem,
+            alphas: self.alphas.iter(),
+        }
     }
 }
 
@@ -113,6 +111,7 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
     type Item = (P::Example, f64);
     type IntoIter = IntoIter<P::Example>;
 
+    #[inline]
     fn into_iter(self) -> Self::IntoIter {
         let supports: Vec<_> = self.alphas
             .iter()
@@ -122,24 +121,6 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
             })
             .collect();
         IntoIter { inner: supports.into_iter() }
-    }
-}
-
-impl<'a, P, K> IntoIterator for &'a Model<'a, P, K>
-    where P: 'a + ProblemTrait,
-          P::Example: ExampleTrait,
-          P::Identifier: IdentifierTrait,
-          K: KernelTrait<P::Example>
-{
-    type Item = (&'a P::Example, f64);
-    type IntoIter = Iter<'a, P>;
-
-    #[inline]
-    fn into_iter(self) -> Self::IntoIter {
-        Iter {
-            problem: self.problem,
-            alphas: self.alphas.iter(),
-        }
     }
 }
 

@@ -3,7 +3,10 @@ use std::fmt;
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use model::binary::Trait as ModelTrait;
+use problem::binary::Trait as ProblemTrait;
 use weights::Trait as WeightsTrait;
+
+use model::binary::linear::borrowed::Model as BorrowedModel;
 
 pub struct Model<E>
     where E: ExampleTrait
@@ -29,6 +32,16 @@ impl<E> Model<E>
             bias: 0.0,
             weights: E::Weights::default(),
         }
+    }
+}
+
+impl<'a, P> From<BorrowedModel<'a, P>> for Model<P::Example>
+    where P: 'a + ProblemTrait,
+          P::Example: ExampleTrait
+{
+    #[inline]
+    fn from(borrowed: BorrowedModel<'a, P>) -> Self {
+        Self::new(borrowed.bias(), borrowed.weights().clone())
     }
 }
 

@@ -10,7 +10,6 @@ use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
 use label::binary::Label as BinaryLabel;
-use model::binary::linear::owned::Model as OwnedModel;
 
 pub struct Model<'a, P>
     where P: 'a + ProblemTrait,
@@ -41,11 +40,6 @@ impl<'a, P> Model<'a, P>
             bias: 0.0,
             weights: <P::Example as ExampleTrait>::Weights::default(),
         }
-    }
-
-    #[inline]
-    pub fn to_owned(&self) -> OwnedModel<P::Example> {
-        OwnedModel::new(self.bias, self.weights.clone())
     }
 }
 
