@@ -85,10 +85,6 @@ extern crate rand;
 #[macro_use]
 pub mod vector;
 pub mod cache;
-/// Examples used for training models.
-///
-/// [Vector](../vector/index.html) examples are the off-the-shelf choice when it
-/// comes to Support Vector Machines, as their name might already hint at.
 pub mod example;
 /// Gradients determined by optimization steps.
 pub mod gradient;

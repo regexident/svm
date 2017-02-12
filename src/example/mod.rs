@@ -1,3 +1,13 @@
+//! Examples used for training models.
+//!
+//! [Vector](../vector/index.html) examples are the off-the-shelf choice when it
+//! comes to Support Vector Machines (SVM), as their name might already hint at.
+//!
+//! One is however by no means limited to vector based SVM models. Generally every example type
+//! that satisfies either [`example::linear::Trait`](linear/trait.Trait.html) (for linear
+//! optimization) or [`example::nonlinear::Trait`](nonlinear/trait.Trait.html) (for non-linear
+//! optimization) can be used with the optimizers found in this crate.
+
 /// A trait for training examples used in classification training.
 pub trait Trait: Clone {}
 
