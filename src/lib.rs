@@ -8,9 +8,9 @@
 //! ╭─────────╮   ╭───────╮   │    ╭───────────╮   │   ╭───────╮
 //! │ Problem │ → │ Model │ → │ ╭→ │ Heuristic ├─╮ │ → │ Model │
 //! ╰─────────╯   ╰───────╯   │ │  ╰───────────╯ │ │   ╰───────╯
-//!                           │ │ Chosen Samples:│ │
-//!                           │ │╭───────────────╯ │
-//!                           │ ││ ╭───────────╮   │
+//!          ╭────────────╮   │ │ Chosen Samples:│ │
+//!          │ Parameters │ → │ │╭───────────────╯ │
+//!          ╰────────────╯   │ ││ ╭───────────╮   │
 //!                           │ │╰→│   Step    ├─╮ │
 //!                           │ │  ╰───────────╯ │ │
 //!                           │ │ Gradient Delta:│ │
@@ -46,28 +46,27 @@
 //! # use suvema::step::linear::perceptron::Step;
 //! # use suvema::vector::dense::Vector;
 //! #
-//! let positives = vec![
-//!     dense_vec![1.0, 1.0],
-//! ];
-//! let negatives = vec![
-//!     dense_vec![0.0, 0.0],
-//!     dense_vec![0.0, 1.0],
-//!     dense_vec![1.0, 0.0],
-//! ];
-//! let problem = Problem::new(positives, negatives);
-//! let model = Model::default(&problem);
+//! let mut optimizer = Optimizer::new(
+//!     Heuristic::default(),
+//!     Step::default(),
+//!     Policy::default()
+//! );
 //!
-//! let heuristic = Heuristic::default();
-//! let step = Step::default();
-//! let policy = Policy::default();
-//! let mut optimizer = Optimizer::new(heuristic, step, policy);
+//! let problem = Problem::new(
+//!     vec![ // positive
+//!         dense_vec![1.0, 1.0],
+//!     ],
+//!     vec![ // negative
+//!         dense_vec![0.0, 0.0],
+//!         dense_vec![0.0, 1.0],
+//!         dense_vec![1.0, 0.0],
+//!     ]
+//! );
 //!
-//! let parameters = Parameters {
-//!     batch_size: 2,
-//!     c: 1.0,
-//!     tolerance: 0.0001,
-//! };
-//! let model = optimizer.optimize(model, parameters);
+//! let model = optimizer.optimize(
+//!     Model::default(&problem),
+//!     Parameters::default()
+//! );
 //! # }
 //! ```
 
