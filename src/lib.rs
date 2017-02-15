@@ -87,7 +87,6 @@ pub mod cache;
 pub mod example;
 pub mod gradient;
 pub mod heuristic;
-/// Identifiers used for referencing training examples.
 pub mod identifier;
 /// Kernels used by nonlinear models.
 pub mod kernel;
