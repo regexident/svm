@@ -1,3 +1,8 @@
+//! Gradients used in non-linear classification training.
+//!
+//! In case of a non-linear model its gradient describes basically a change of the
+//! [model](../../model/binary/nonlinear/index.html)'s `bias` constant and `alphas` values.
+
 use std::fmt;
 use std::ops::{Mul, MulAssign};
 

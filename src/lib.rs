@@ -85,7 +85,6 @@ extern crate rand;
 pub mod vector;
 pub mod cache;
 pub mod example;
-/// Gradients determined by optimization steps.
 pub mod gradient;
 /// Heuristics used to speed up/influence optimization.
 ///

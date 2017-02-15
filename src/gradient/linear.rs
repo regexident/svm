@@ -1,3 +1,8 @@
+//! Gradients used in linear classification training.
+//!
+//! In case of a linear model its gradient describes basically a change of the
+//! [model](../../model/binary/linear/index.html)'s `bias` constant and `weights` vector.
+
 use std::fmt;
 use std::ops::{Mul, MulAssign};
 
