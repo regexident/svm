@@ -9,6 +9,12 @@ use optimizer::nonlinear::Parameters;
 use rand;
 
 /// A Heuristic based on simplified SMO paper.
+///
+/// The heuristic returns a pair of langrange modifiers consisting of:
+///
+/// - The first langrange modifier returned by the problem's `Identifier`
+/// iterator which violates the Karush–Kuhn–Tucker (KKT) condition.
+/// - A randomly selected langrange modifier.
 pub struct Heuristic {
     rng: rand::XorShiftRng,
 }

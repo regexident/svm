@@ -1,3 +1,5 @@
+//! A Heuristic based on random sampling.
+
 use rand;
 
 use std::cmp;
@@ -11,6 +13,10 @@ use label::binary::Label;
 use optimizer::linear::Parameters;
 
 /// A Heuristic based on random sampling.
+///
+/// The actual number of identifiers returned by `heuristic.apply(…)` per binary label is the
+/// lesser of `max_count` and the count of examples in the smaller example set (per label).
+/// This is to reduce bias during training caused by an inbalance of example set sizes.
 pub struct Heuristic {
     rng: rand::XorShiftRng,
 }
@@ -23,9 +29,6 @@ impl Default for Heuristic {
 }
 
 impl Trait for Heuristic {
-    /// The actual number of identifiers returned per binary label is the lesser of `max_count`
-    /// and the count of examples in the smaller example set (per label).
-    /// This is to reduce bias during training caused by an inbalance of example set sizes.
     #[inline]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Vec<Sample<M::Identifier>>
         where M: ModelTrait,

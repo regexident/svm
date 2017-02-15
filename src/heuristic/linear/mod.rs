@@ -1,4 +1,5 @@
-/// A Heuristic based on random sampling.
+//! Heuristics used to speed up/stear linear optimization.
+
 pub mod random;
 
 use example::linear::Trait as ExampleTrait;

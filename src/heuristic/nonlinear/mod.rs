@@ -1,3 +1,5 @@
+//! Heuristics used to speed up/stear non-linear optimization.
+
 // FIXME: Add link to simplified SMO paper
 /// A Heuristic based on simplified SMO paper.
 pub mod simple;
