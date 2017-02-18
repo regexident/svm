@@ -1,3 +1,5 @@
+//! Labels for hierarchical multi-class classification.
+
 use std::ops::Not;
 
 use label::Trait as LabelTrait;

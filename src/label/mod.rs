@@ -1,3 +1,5 @@
+//! Labels used for distinguishing between classes.
+
 pub mod binary;
 pub mod multi;
 pub mod tree;

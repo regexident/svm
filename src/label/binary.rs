@@ -1,3 +1,5 @@
+//! Labels for binary classification.
+
 use std::ops::Not;
 
 use rand;

@@ -89,7 +89,6 @@ pub mod gradient;
 pub mod heuristic;
 pub mod identifier;
 pub mod kernel;
-/// Labels used for distinguishing between classes.
 pub mod label;
 /// Lagrange multipliers used by nonlinear models.
 pub mod lagrange;
