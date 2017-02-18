@@ -1,3 +1,5 @@
+//! Linear optimization step based on Perceptron.
+
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use step::linear::Trait;
@@ -7,6 +9,7 @@ use gradient::linear::Gradient;
 use heuristic::linear::Sample;
 use optimizer::linear::Parameters;
 
+/// Linear optimization step based on Perceptron.
 #[derive(Default)]
 pub struct Step {
 

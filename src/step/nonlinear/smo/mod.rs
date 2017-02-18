@@ -1,3 +1,5 @@
+//! Non-linear optimization step based on Sequential Minimal Optimization.
+
 mod alphas;
 mod bias;
 mod bounds;
@@ -19,6 +21,7 @@ use step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput}
 use step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
 use step::nonlinear::smo::kernels::{Kernels, Input as KernelsInput, Output as KernelsOutput};
 
+/// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
 pub struct Step<C, I>
     where C: CacheTrait<Identifier = I>,

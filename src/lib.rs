@@ -95,7 +95,6 @@ pub mod model;
 pub mod optimizer;
 pub mod policy;
 pub mod problem;
-/// Steps used for step-wise model optimization.
 pub mod step;
 /// Weights used by linear models.
 pub mod weights;
