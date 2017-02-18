@@ -94,7 +94,6 @@ pub mod lagrange;
 pub mod model;
 pub mod optimizer;
 pub mod policy;
-/// Problems used to produce models for.
 pub mod problem;
 /// Steps used for step-wise model optimization.
 pub mod step;

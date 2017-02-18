@@ -1,3 +1,5 @@
+//! Problem that owns its examples.
+
 use std::ops::Range;
 use std::fmt;
 
@@ -7,6 +9,7 @@ use problem::Trait as ProblemTrait;
 
 use label::binary::Label as BinaryLabel;
 
+/// Problem that owns its examples.
 pub struct Problem<E>
     where E: ExampleTrait
 {

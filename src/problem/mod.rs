@@ -1,3 +1,5 @@
+//! Problems used to produce models for.
+
 pub mod binary;
 
 use example::Trait as ExampleTrait;
@@ -6,6 +8,7 @@ use label::Trait as LabelTrait;
 
 use label::binary::Label as BinaryLabel;
 
+/// A trait for problems.
 pub trait Trait {
     type Label: LabelTrait;
     type Example: ExampleTrait;
