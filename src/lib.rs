@@ -96,5 +96,4 @@ pub mod optimizer;
 pub mod policy;
 pub mod problem;
 pub mod step;
-/// Weights used by linear models.
 pub mod weights;

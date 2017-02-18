@@ -1,5 +1,8 @@
+//! Weights used by linear models.
+
 use example::Trait as ExampleTrait;
 
+/// A trait for linear model weights.
 pub trait Trait<E>: Clone + Default
     where E: ExampleTrait
 {
