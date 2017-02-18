@@ -1,3 +1,5 @@
+//! Linear binary model used for optimization.
+
 use std::fmt;
 
 use example::linear::Trait as ExampleTrait;
@@ -11,6 +13,7 @@ use weights::Trait as WeightsTrait;
 use gradient::linear::Gradient;
 use label::binary::Label as BinaryLabel;
 
+/// Linear binary model used for optimization.
 pub struct Model<'a, P>
     where P: 'a + ProblemTrait,
           P::Example: ExampleTrait

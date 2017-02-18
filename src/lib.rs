@@ -91,7 +91,6 @@ pub mod identifier;
 pub mod kernel;
 pub mod label;
 pub mod lagrange;
-/// Models used to store problem solutions.
 pub mod model;
 pub mod optimizer;
 /// Policies used to influence optimization updates.

@@ -1,8 +1,11 @@
+//! Models used to store binary problem solutions.
+
 pub mod linear;
 pub mod nonlinear;
 
 use label::binary::Label as BinaryLabel;
 
+/// A trait for binary models.
 pub trait Trait: Sized {
     type Example;
 

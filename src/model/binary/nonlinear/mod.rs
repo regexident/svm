@@ -1,3 +1,5 @@
+//! Models used to store non-linear binary problem solutions.
+
 pub mod borrowed;
 pub mod owned;
 
@@ -5,6 +7,7 @@ use example::nonlinear::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
 use model::binary::Trait as ModelTrait;
 
+/// A trait for non-linear binary models.
 pub trait Trait: ModelTrait
     where Self::Example: ExampleTrait
 {
@@ -15,6 +18,8 @@ pub trait Trait: ModelTrait
 }
 
 pub mod optimizable {
+    //! Models used to optimize non-linear binary problem solutions.
+
     use example::nonlinear::Trait as ExampleTrait;
     use identifier::Trait as IdentifierTrait;
     use model::binary::nonlinear::Trait as NonlinearModelTrait;
@@ -23,6 +28,7 @@ pub mod optimizable {
     use gradient::nonlinear::Gradient;
     use label::binary::Label as BinaryLabel;
 
+    /// A trait for optimizable non-linear binary models.
     pub trait Trait: NonlinearModelTrait
         where Self::Example: ExampleTrait
     {

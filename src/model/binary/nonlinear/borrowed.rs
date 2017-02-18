@@ -1,3 +1,5 @@
+//! Non-linear binary model used for optimization.
+
 use std::collections::hash_map::Iter as HashMapIter;
 use std::collections::HashMap;
 use std::fmt;
@@ -16,6 +18,7 @@ use gradient::nonlinear::Gradient;
 use label::binary::Label as BinaryLabel;
 use lagrange::Pair as LagrangePair;
 
+/// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
     where P: 'a + ProblemTrait,
           P::Example: ExampleTrait,

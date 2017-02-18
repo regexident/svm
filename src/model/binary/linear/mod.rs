@@ -1,9 +1,12 @@
+//! Models used to store linear binary problem solutions.
+
 pub mod owned;
 pub mod borrowed;
 
 use example::linear::Trait as ExampleTrait;
 use model::binary::Trait as ModelTrait;
 
+/// A trait for linear binary models.
 pub trait Trait: ModelTrait
     where Self::Example: ExampleTrait
 {
@@ -12,6 +15,8 @@ pub trait Trait: ModelTrait
 }
 
 pub mod optimizable {
+    //! Models used to optimize linear binary problem solutions.
+
     use example::linear::Trait as ExampleTrait;
     use identifier::Trait as IdentifierTrait;
     use model::binary::linear::Trait as LinearModelTrait;
@@ -20,6 +25,7 @@ pub mod optimizable {
     use gradient::linear::Gradient;
     use label::binary::Label as BinaryLabel;
 
+    /// A trait for optimizable linear binary models.
     pub trait Trait: LinearModelTrait
         where Self::Example: ExampleTrait
     {

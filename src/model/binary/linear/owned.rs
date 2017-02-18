@@ -1,3 +1,5 @@
+//! Linear binary model used for persistence.
+
 use std::fmt;
 
 use example::linear::Trait as ExampleTrait;
@@ -8,6 +10,7 @@ use weights::Trait as WeightsTrait;
 
 use model::binary::linear::borrowed::Model as BorrowedModel;
 
+/// Linear binary model used for persistence.
 pub struct Model<E>
     where E: ExampleTrait
 {

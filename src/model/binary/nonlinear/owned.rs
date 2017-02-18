@@ -1,3 +1,5 @@
+//! Non-linear binary model used for persistence.
+
 use std::fmt;
 use std::iter::FromIterator;
 use std::slice::Iter as VecIter;
@@ -12,6 +14,7 @@ use problem::binary::Trait as ProblemTrait;
 
 use model::binary::nonlinear::borrowed::Model as BorrowedModel;
 
+/// Non-linear binary model used for persistence.
 pub struct Model<E, K>
     where E: ExampleTrait,
           K: KernelTrait<E>
