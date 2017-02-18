@@ -1,5 +1,8 @@
+//! Lagrange multipliers used by nonlinear models.
+
 use std::fmt;
 
+/// Pair of lagrange multipliers.
 #[derive(PartialEq)]
 pub struct Pair<I> {
     pub first: (I, f64),

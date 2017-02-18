@@ -90,7 +90,6 @@ pub mod heuristic;
 pub mod identifier;
 pub mod kernel;
 pub mod label;
-/// Lagrange multipliers used by nonlinear models.
 pub mod lagrange;
 /// Models used to store problem solutions.
 pub mod model;
