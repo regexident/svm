@@ -73,7 +73,7 @@ mod test {
     use optimizer::linear::Parameters;
     use policy::linear::simple::Policy;
     use problem::binary::owned::Problem;
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
     struct DummyStep;
 

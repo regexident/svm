@@ -1,9 +1,11 @@
-#[macro_use(dense_vec)]
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 extern crate suvema;
+
+#[macro_use(dense_vec)]
+extern crate vectors;
 
 #[cfg(test)]
 #[macro_use(expect)]
@@ -14,6 +16,8 @@ mod linear {
     use expectest::prelude::*;
 
     use std::iter::FromIterator;
+
+    use vectors::DenseVector;
 
     use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::linear::Trait;
@@ -26,7 +30,6 @@ mod linear {
     use suvema::policy::linear::simple::Policy;
     use suvema::problem::binary::owned::Problem;
     use suvema::step::linear::perceptron::Step;
-    use suvema::vector::dense::Vector;
 
     #[test]
     fn logical_and() {

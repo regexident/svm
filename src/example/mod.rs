@@ -12,6 +12,8 @@
 //! optimization) or [`example::nonlinear::Trait`](nonlinear/trait.Trait.html) (for non-linear
 //! optimization) can be used with the optimizers found in this crate.
 
+pub mod vector;
+
 /// A trait for training examples used in classification training.
 pub trait Trait: Clone {}
 

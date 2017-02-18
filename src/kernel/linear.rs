@@ -5,7 +5,7 @@
 //! Linear kernel.
 
 use kernel::Trait as KernelTrait;
-use vector::Trait as VectorTrait;
+use example::vector::Trait as VectorTrait;
 
 /// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
@@ -28,8 +28,8 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use vector::Dot;
-    use vector::Trait as VectorTrait;
+    use vectors::Dot;
+    use example::vector::Trait as VectorTrait;
 
     use super::*;
 

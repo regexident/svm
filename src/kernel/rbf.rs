@@ -5,7 +5,7 @@
 //! Radial Basis Function kernel.
 
 use kernel::Trait as KernelTrait;
-use vector::Trait as VectorTrait;
+use example::vector::Trait as VectorTrait;
 
 /// Implementation of Radial Basis Function (RBF) kernel.
 ///
@@ -50,8 +50,8 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use vector::Dot;
-    use vector::Trait as VectorTrait;
+    use vectors::Dot;
+    use example::vector::Trait as VectorTrait;
 
     use super::*;
 

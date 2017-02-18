@@ -30,12 +30,15 @@
 //! With the minimal corresponding code looking something like this:
 //!
 //! ```
-//! # #[macro_use(dense_vec)]
 //! # extern crate suvema;
+//! # #[macro_use(dense_vec)]
+//! # extern crate vectors;
 //! #
 //! # fn main() {
 //! #
 //! # use std::iter::FromIterator;
+//! #
+//! # use vectors::DenseVector;
 //! #
 //! # use suvema::model::binary::Trait as ModelTrait;
 //! # use suvema::optimizer::linear::Trait;
@@ -48,7 +51,6 @@
 //! # use suvema::policy::linear::simple::Policy;
 //! # use suvema::problem::binary::owned::Problem;
 //! # use suvema::step::linear::perceptron::Step;
-//! # use suvema::vector::dense::Vector;
 //! #
 //! let mut optimizer = Optimizer::new(
 //!     Heuristic::default(),
@@ -84,9 +86,9 @@ extern crate hprof;
 extern crate ordered_iter;
 extern crate rand;
 
-/// Vectors used for vector-based examples.
-#[macro_use]
-pub mod vector;
+#[cfg_attr(test, macro_use(dense_vec))]
+extern crate vectors;
+
 pub mod cache;
 pub mod example;
 pub mod gradient;

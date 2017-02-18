@@ -70,7 +70,7 @@ mod test {
     use policy::nonlinear::simple::Policy;
     use problem::binary::owned::Problem;
     use step::nonlinear::smo::Step;
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
     #[test]
     fn optimize() {

@@ -90,9 +90,9 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
-    type Example = Vector<f64>;
+    type Example = DenseVector<f64>;
 
     #[test]
     fn new() {

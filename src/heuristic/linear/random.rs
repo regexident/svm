@@ -70,9 +70,9 @@ mod test {
     use model::binary::linear::borrowed::Model;
     use optimizer::linear::Parameters;
     use problem::binary::owned::Problem as OwnedProblem;
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
-    type Example = Vector<f64>;
+    type Example = DenseVector<f64>;
     type Problem = OwnedProblem<Example>;
 
     #[test]

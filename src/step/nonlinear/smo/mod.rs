@@ -140,13 +140,13 @@ mod test {
     use model::binary::nonlinear::borrowed::Model as BorrowedModel;
     use optimizer::nonlinear::Parameters;
     use problem::binary::owned::Problem;
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
     #[test]
     fn eval() {
         struct Subject {
-            positives: Vec<Vector<f64>>,
-            negatives: Vec<Vector<f64>>,
+            positives: Vec<DenseVector<f64>>,
+            negatives: Vec<DenseVector<f64>>,
             choices: Vec<(usize, usize)>,
             expected: Option<Gradient<usize>>,
         }

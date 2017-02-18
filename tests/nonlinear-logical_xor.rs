@@ -4,8 +4,10 @@
 
 extern crate rand;
 
-#[macro_use(dense_vec)]
 extern crate suvema;
+
+#[macro_use(dense_vec)]
+extern crate vectors;
 
 #[cfg(test)]
 #[macro_use(expect)]
@@ -18,6 +20,8 @@ mod nonlinear {
 
     use std::iter::FromIterator;
 
+    use vectors::DenseVector;
+    
     use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::nonlinear::Trait;
 
@@ -31,7 +35,6 @@ mod nonlinear {
     use suvema::policy::nonlinear::simple::Policy;
     use suvema::problem::binary::owned::Problem;
     use suvema::step::nonlinear::smo::Step;
-    use suvema::vector::dense::Vector;
 
     #[test]
     fn logical_xor() {
@@ -78,7 +81,7 @@ mod nonlinear {
             tolerance: 0.0001,
         };
         let result = optimizer.optimize(model, parameters);
-        
+
         for positive in positives {
             let (label, _) = result.predict(&positive);
             expect!(label).to(be_equal_to(Label::Positive));

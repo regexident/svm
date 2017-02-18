@@ -5,7 +5,7 @@
 //! Polynomial kernel.
 
 use kernel::Trait as KernelTrait;
-use vector::Trait as VectorTrait;
+use example::vector::Trait as VectorTrait;
 
 /// Polynomial kernel.
 #[derive(Clone, PartialEq, Debug)]
@@ -60,9 +60,9 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use vector::Trait as VectorTrait;
+    use example::vector::Trait as VectorTrait;
 
-    use vector::Dot;
+    use vectors::Dot;
 
     use super::*;
 

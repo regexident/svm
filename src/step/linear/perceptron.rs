@@ -66,7 +66,7 @@ mod test {
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use optimizer::linear::Parameters;
     use problem::binary::owned::Problem;
-    use vector::dense::Vector;
+    use vectors::DenseVector;
 
     #[test]
     fn optimize() {

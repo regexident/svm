@@ -1,7 +1,7 @@
 [package]
 authors = ["Vincent Esche <regexident@gmail.com>"]
 categories = ["science", "algorithms"]
-description = "A syntax extension providing higher-order attributes to Rust."
+description = "Rust implementation of a modern Support Vector Machine toolbox library."
 documentation = "https://docs.rs/svm"
 keywords = ["machine-learning", "classifier", "svm"]
 license = "MPL-2.0"
@@ -11,13 +11,13 @@ repository = "https://github.com/deepthought/svm"
 version = "0.1.0"
 
 [dependencies]
-expectest = "0.6.0"
-ordered_iter = "0.1.0"
-rand = "^0.3.13"
+ordered_iter = "0.1"
+rand = "0.3"
+vectors = "0.1"
 
 [dev-dependencies]
-expectest = "0.6.0"
-hprof = "0.1.3"
+expectest = "0.6"
+hprof = "0.1"
 
 [features]
 default = []
