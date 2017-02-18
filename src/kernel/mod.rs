@@ -1,4 +1,5 @@
-/// Radial Basis Function kernel.
+//! Kernels used by nonlinear models.
+
 pub mod rbf;
 /// Linear kernel.
 pub mod linear;

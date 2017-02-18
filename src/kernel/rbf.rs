@@ -1,7 +1,11 @@
+//! Radial Basis Function kernel.
+
 use kernel::Trait as KernelTrait;
 use vector::Trait as VectorTrait;
 
-/// Radial Basis Function kernel.
+/// Implementation of Radial Basis Function (RBF) kernel.
+///
+/// Note: The RBF is sometimes also called a "Gaussian Kernel".
 #[derive(Clone, PartialEq, Debug)]
 pub struct Kernel {
     gamma: f64,

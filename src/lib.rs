@@ -88,7 +88,6 @@ pub mod example;
 pub mod gradient;
 pub mod heuristic;
 pub mod identifier;
-/// Kernels used by nonlinear models.
 pub mod kernel;
 /// Labels used for distinguishing between classes.
 pub mod label;
