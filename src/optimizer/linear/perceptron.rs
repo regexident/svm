@@ -34,7 +34,7 @@ impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
 {
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         assert!(parameters.batch_size >= 2);
-        for _ in 1.. {
+        loop {
             let choices = self.heuristic.apply(&model, &parameters);
             let result = self.step.eval(&model, choices, &parameters);
             match self.policy.eval(&model, result) {
