@@ -1,3 +1,5 @@
+//! Simple policy used to influence linear optimization updates.
+
 use std::ops::MulAssign;
 
 use example::linear::Trait as ExampleTrait;
@@ -7,6 +9,13 @@ use policy::linear::Trait;
 use gradient::linear::Gradient;
 use policy::Action;
 
+/// Simple policy used to influence linear optimization updates.
+///
+/// This policy applies the given gradient to a model
+/// with a `eta` which starts at `max_eta` and gets reduced down to `0.0`
+/// linearly over the span of `max_epochs` epochs.
+///
+/// The optimization is made to stop after `max_epochs` epochs.
 pub struct Policy {
     max_eta: f64,
     epoch: usize,

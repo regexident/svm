@@ -1,3 +1,5 @@
+//! Policies used to influence optimization updates.
+
 pub mod linear;
 pub mod nonlinear;
 

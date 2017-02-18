@@ -1,3 +1,5 @@
+//! Simple policy used to influence non-linear optimization updates.
+
 use example::nonlinear::Trait as ExampleTrait;
 use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use policy::nonlinear::Trait;
@@ -5,6 +7,9 @@ use policy::nonlinear::Trait;
 use gradient::nonlinear::Gradient;
 use policy::Action;
 
+/// Simple policy used to influence non-linear optimization updates.
+///
+/// The optimization is made to stop after `max_passes` passes without an update.
 pub struct Policy {
     passes: usize,
     max_passes: usize,

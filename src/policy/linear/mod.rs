@@ -1,3 +1,5 @@
+//! Policies used to influence linear optimization updates.
+
 pub mod simple;
 
 use example::linear::Trait as ExampleTrait;
@@ -6,6 +8,7 @@ use model::binary::linear::Trait as ModelTrait;
 use gradient::linear::Gradient;
 use policy::Action;
 
+/// A trait for linear optimization policies.
 pub trait Trait<M>
     where M: ModelTrait,
           M::Example: ExampleTrait

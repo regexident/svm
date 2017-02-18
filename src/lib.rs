@@ -93,7 +93,6 @@ pub mod label;
 pub mod lagrange;
 pub mod model;
 pub mod optimizer;
-/// Policies used to influence optimization updates.
 pub mod policy;
 /// Problems used to produce models for.
 pub mod problem;

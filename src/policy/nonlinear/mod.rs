@@ -1,3 +1,5 @@
+//! Policies used to influence non-linear optimization updates.
+
 pub mod simple;
 
 use example::nonlinear::Trait as ExampleTrait;
@@ -6,6 +8,7 @@ use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use gradient::nonlinear::Gradient;
 use policy::Action;
 
+/// A trait for non-linear optimization policies.
 pub trait Trait<M>
     where M: ModelTrait,
           M::Example: ExampleTrait
