@@ -1,6 +1,13 @@
 [package]
 authors = ["Vincent Esche <regexident@gmail.com>"]
+categories = ["science", "algorithms"]
+description = "A syntax extension providing higher-order attributes to Rust."
+documentation = "https://docs.rs/svm"
+keywords = ["machine-learning", "classifier", "svm"]
+license = "MPL-2.0"
 name = "suvema"
+readme = "README.md"
+repository = "https://github.com/deepthought/svm"
 version = "0.1.0"
 
 [dependencies]

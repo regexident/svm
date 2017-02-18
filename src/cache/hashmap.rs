@@ -1,9 +1,15 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+//! Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
+
 use std::collections::HashMap;
 
 use cache::Trait as CacheTrait;
 use identifier::Trait as IdentifierTrait;
 
-/// Simple implementation of a cache based on stdlib's `HashMap`.
+/// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 #[derive(Default)]
 pub struct Cache<I: IdentifierTrait>(HashMap<(I, I), f64>);
 

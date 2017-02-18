@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
 //! Caches used by nonlinear optimizers.
 //!
 //! General non-linear SVM model optimization is of a complexity of `O(n^2)` in both PSPACE,
@@ -8,7 +12,6 @@
 //! on the training set. In order to not re-calculate kernels over and over for example-pairs
 //! that had already been visited, the use of a cache is recommended.
 
-/// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 pub mod hashmap;
 
 use identifier::Trait as IdentifierTrait;
