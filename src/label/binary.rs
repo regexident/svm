@@ -11,7 +11,7 @@ use rand;
 use label::Trait as LabelTrait;
 
 /// Label for binary classification.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Label {
     /// Positive class label
     Positive,

@@ -4,6 +4,7 @@
 
 //! Labels for multi-class classification.
 
+use std::hash::Hash;
 use std::ops::Not;
 
 use label::Trait as LabelTrait;
@@ -12,7 +13,7 @@ use label::Trait as LabelTrait;
 pub trait Trait: LabelTrait {}
 
 /// Label for multi-class classification.
-#[derive(Clone, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Label<T: Clone + Eq> {
     // Inclusive class label
     Inclusive(T),
@@ -21,7 +22,7 @@ pub enum Label<T: Clone + Eq> {
 }
 
 impl<T> LabelTrait for Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
@@ -34,10 +35,10 @@ impl<T> LabelTrait for Label<T>
     }
 }
 
-impl<T> Trait for Label<T> where T: Clone + Eq {}
+impl<T> Trait for Label<T> where T: Clone + Eq + Hash {}
 
 impl<T> Not for Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     type Output = Label<T>;
     #[inline]

@@ -4,6 +4,7 @@
 
 //! Labels for hierarchical multi-class classification.
 
+use std::hash::Hash;
 use std::ops::Not;
 
 use label::Trait as LabelTrait;
@@ -22,8 +23,8 @@ pub trait Trait: LabelTrait {
 }
 
 /// Label for hierarchical multi-class classification.
-#[derive(Clone, PartialEq, Eq, Debug)]
-pub enum Label<T: Clone + Eq> {
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Label<T: Clone + Eq + Hash> {
     // Inclusive class label
     Inclusive(Vec<T>),
     // Exclusive class label
@@ -31,7 +32,7 @@ pub enum Label<T: Clone + Eq> {
 }
 
 impl<T> Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     #[inline]
     pub fn path(&self) -> &Vec<T> {
@@ -76,7 +77,7 @@ impl<T> Label<T>
 }
 
 impl<T> LabelTrait for Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
@@ -97,7 +98,7 @@ impl<T> LabelTrait for Label<T>
 }
 
 impl<T> Trait for Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     #[inline]
     fn parent(&self) -> Option<Self> {
@@ -136,7 +137,7 @@ impl<T> Trait for Label<T>
 }
 
 impl<T> Not for Label<T>
-    where T: Clone + Eq
+    where T: Clone + Eq + Hash
 {
     type Output = Label<T>;
     #[inline]
