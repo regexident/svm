@@ -13,7 +13,7 @@ use problem::Trait as ProblemTrait;
 
 use label::binary::Label as BinaryLabel;
 
-/// Problem that owns its examples.
+/// Binary problem that owns its examples.
 pub struct Problem<E>
     where E: ExampleTrait
 {
@@ -25,7 +25,6 @@ pub struct Problem<E>
 impl<E> Problem<E>
     where E: ExampleTrait
 {
-    #[inline]
     pub fn new<I>(positive: I, negative: I) -> Self
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator
@@ -51,7 +50,7 @@ impl<E> ProblemTrait for Problem<E>
 
     #[inline]
     fn identifiers(&self) -> Self::Identifiers {
-        0..(self.pos_len + self.neg_len)
+        0..(self.examples.len())
     }
 
     #[inline]
@@ -63,14 +62,19 @@ impl<E> ProblemTrait for Problem<E>
     }
 
     #[inline]
-    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
-        if *identifier < self.pos_len {
-            BinaryLabel::Positive
-        } else if *identifier < (self.pos_len + self.neg_len) {
-            BinaryLabel::Negative
-        } else {
-            panic!("Unrecognized identifier");
+    fn label(&self, identifier: &Self::Identifier) -> Self::Label {
+        // FIXME: Migrate to `Range*::contains` once
+        // https://github.com/rust-lang/rust/issues/32311 has been accepted:
+        let pos_range = self.identifiers_for(&BinaryLabel::Positive);
+        if (pos_range.start <= *identifier) && (pos_range.end > *identifier) {
+            // if *identifier < self.pos_len {
+            return BinaryLabel::Positive;
         }
+        let neg_range = self.identifiers_for(&BinaryLabel::Negative);
+        if (neg_range.start <= *identifier) && (neg_range.end > *identifier) {
+            return BinaryLabel::Negative;
+        }
+        panic!("Unrecognized identifier");
     }
 
     #[inline]
@@ -89,10 +93,13 @@ impl<E> fmt::Debug for Problem<E>
     where E: ExampleTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let pos_range = self.identifiers_for(&BinaryLabel::Positive);
+        let neg_range = self.identifiers_for(&BinaryLabel::Negative);
+        let positives: Vec<_> = self.examples[pos_range].to_owned();
+        let negatives: Vec<_> = self.examples[neg_range].to_owned();
         let _ = write!(f, "{{ ");
-        let _ = write!(f, "examples: {:?}, ", self.examples);
-        let _ = write!(f, "positive: {:?}, ", self.pos_len);
-        let _ = write!(f, "negative: {:?}", self.neg_len);
+        let _ = write!(f, "positive: {:?}, ", positives);
+        let _ = write!(f, "negative: {:?}", negatives);
         let _ = write!(f, " }}");
         Ok(())
     }
