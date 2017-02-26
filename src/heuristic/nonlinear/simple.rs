@@ -6,9 +6,7 @@ use example::nonlinear::Trait as ExampleTrait;
 use heuristic::nonlinear::Trait;
 use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 
-use heuristic::nonlinear::Sample;
-use label::binary::Label as BinaryLabel;
-use optimizer::nonlinear::Parameters;
+use heuristic::nonlinear::{Parameters, Sample, SampleSet};
 
 use rand;
 
@@ -16,7 +14,7 @@ use rand;
 ///
 /// The heuristic returns a pair of langrange modifiers consisting of:
 ///
-/// - The first langrange modifier returned by the problem's `Identifier`
+/// - The lhs langrange modifier returned by the problem's `Identifier`
 /// iterator which violates the Karush–Kuhn–Tucker (KKT) condition.
 /// - A randomly selected langrange modifier.
 pub struct Heuristic {
@@ -32,40 +30,54 @@ impl Default for Heuristic {
 
 impl Trait for Heuristic {
     #[inline]
-    fn apply<M>(&mut self,
-                model: &M,
-                parameters: &Parameters)
-                -> Option<(Sample<M::Identifier>, Sample<M::Identifier>)>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait
     {
-        let first_label = BinaryLabel::random();
-        let identifiers = model.identifiers_for(&first_label);
+        let &(ref lhs_label, ref rhs_label) = model.labels();
+        let random_label = || {
+            if rand::random::<bool>() {
+                lhs_label
+            } else {
+                rhs_label
+            }
+        };
+        let label = random_label();
+        let identifiers = model.identifiers_for(label);
         // FIXME: This always starts at beginning of `identifiers`.
-        //        while SMO chooses `first` via round-robin for-loop.
+        //        while SMO chooses `lhs` via round-robin for-loop.
         //        Could this cause solver to get stuck on an example?
         let mut samples = identifiers.into_iter().map(|identifier| {
             let example = model.example(&identifier);
             let alpha = model.alpha(&identifier);
             let margin = model.margin(example);
-            (first_label, identifier, alpha, margin)
+            Sample {
+                identifier: identifier,
+                sign: model.sign(lhs_label),
+                alpha: alpha,
+                margin: margin,
+            }
         });
         let violator = samples.find(|sample| {
-            Heuristic::violates_kkt(first_label.sign(),
-                                    sample.3,
-                                    sample.2,
-                                    parameters.tolerance,
-                                    parameters.c)
+            Heuristic::violates_kkt(sample.sign, sample.margin, sample.alpha, parameters)
         });
-        violator.map(|first| {
-            let second_label = BinaryLabel::random();
-            let identifiers = model.identifiers_for(&second_label);
-            let identifier = rand::sample(&mut self.rng, identifiers, 1)[0].clone();
+        violator.map(|lhs| {
+            let label = random_label();
+            let identifiers = model.identifiers_for(rhs_label);
+            let identifier = rand::sample(&mut self.rng, identifiers, 1)[0];
             let example = model.example(&identifier);
             let alpha = model.alpha(&identifier);
             let margin = model.margin(example);
-            let second = (second_label, identifier, alpha, margin);
-            (first, second)
+            let rhs = Sample {
+                identifier: identifier,
+                sign: model.sign(label),
+                alpha: alpha,
+                margin: margin,
+            };
+            SampleSet {
+                lhs: lhs,
+                rhs: rhs,
+            }
         })
     }
 }

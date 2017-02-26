@@ -7,7 +7,7 @@ use heuristic::nonlinear::Trait as HeuristicTrait;
 use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use optimizer::nonlinear::Trait;
 
-use optimizer::nonlinear::Parameters;
+use parameters::nonlinear::Parameters;
 use policy::Action;
 use policy::nonlinear::Trait as PolicyTrait;
 use step::nonlinear::Trait as StepTrait;
@@ -38,8 +38,9 @@ impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
 {
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         loop {
-            let choices = self.heuristic.apply(&model, &parameters);
-            let result = choices.and_then(|choices| self.step.eval(&model, choices, &parameters));
+            let sample_set = self.heuristic.apply(&model, &parameters);
+            let result =
+                sample_set.and_then(|sample_set| self.step.eval(&model, sample_set, &parameters));
             match self.policy.eval(&model, result) {
                 Action::Continue(Some(gradient)) => model.update(gradient),
                 Action::Continue(None) => continue,
@@ -66,7 +67,7 @@ mod test {
     use kernel::rbf::Kernel;
     use label::binary::Label;
     use model::binary::nonlinear::borrowed::Model;
-    use optimizer::nonlinear::Parameters;
+    use parameters::nonlinear::Parameters;
     use policy::nonlinear::simple::Policy;
     use problem::binary::owned::Problem;
     use step::nonlinear::smo::Step;
@@ -89,7 +90,8 @@ mod test {
             dense_vec![1.8636, 1.1677],
         ];
         let max_passes = 100;
-        let problem = Problem::new(positives.clone(), negatives.clone());
+        let problem = Problem::new((Label::Positive, positives.clone()),
+                                   (Label::Negative, negatives.clone()));
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
         let heuristic = Heuristic::default();
@@ -105,11 +107,11 @@ mod test {
 
         for positive in positives {
             let (label, _) = result.predict(&positive);
-            expect!(label).to(be_equal_to(Label::Positive));
+            expect!(*label).to(be_equal_to(Label::Positive));
         }
         for negative in negatives {
             let (label, _) = result.predict(&negative);
-            expect!(label).to(be_equal_to(Label::Negative));
+            expect!(*label).to(be_equal_to(Label::Negative));
         }
     }
 }

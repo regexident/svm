@@ -7,14 +7,11 @@
 pub mod borrowed;
 pub mod owned;
 
-use example::nonlinear::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
 use model::binary::Trait as ModelTrait;
 
 /// A trait for non-linear binary models.
-pub trait Trait: ModelTrait
-    where Self::Example: ExampleTrait
-{
+pub trait Trait: ModelTrait {
     type Kernel: KernelTrait<Self::Example>;
 
     fn bias(&self) -> f64;
@@ -30,20 +27,19 @@ pub mod optimizable {
     use model::binary::Trait as ModelTrait;
 
     use gradient::nonlinear::Gradient;
-    use label::binary::Label as BinaryLabel;
 
     /// A trait for optimizable non-linear binary models.
     pub trait Trait: NonlinearModelTrait
         where Self::Example: ExampleTrait
     {
         type Identifier: IdentifierTrait;
-        type Identifiers: Iterator<Item = Self::Identifier> + IntoIterator<Item = Self::Identifier> + ExactSizeIterator + Clone;
+        type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
 
         fn update(&mut self, gradient: Gradient<Self::Identifier>);
 
         fn identifiers(&self) -> Self::Identifiers;
-        fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers;
-        fn label(&self, identifier: &Self::Identifier) -> BinaryLabel;
+        fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers;
+        fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
         fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;
         fn alpha(&self, identifier: &Self::Identifier) -> f64;
     }

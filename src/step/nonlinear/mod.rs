@@ -10,8 +10,8 @@ use example::nonlinear::Trait as ExampleTrait;
 use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
 use gradient::nonlinear::Gradient;
-use heuristic::nonlinear::Sample;
-use optimizer::nonlinear::Parameters;
+use heuristic::nonlinear::SampleSet;
+use parameters::nonlinear::Parameters;
 
 /// A trait for non-linear optimization steps.
 pub trait Trait<M>
@@ -20,7 +20,7 @@ pub trait Trait<M>
 {
     fn eval(&mut self,
             model: &M,
-            samples: (Sample<M::Identifier>, Sample<M::Identifier>),
+            sample_set: SampleSet<M::Identifier>,
             parameters: &Parameters)
             -> Option<Gradient<M::Identifier>>;
 }

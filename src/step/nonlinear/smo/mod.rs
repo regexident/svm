@@ -16,9 +16,9 @@ use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use step::nonlinear::Trait;
 
 use gradient::nonlinear::Gradient;
-use heuristic::nonlinear::Sample;
-use lagrange::Pair as LagrangePair;
-use optimizer::nonlinear::Parameters;
+use heuristic::nonlinear::SampleSet;
+use lagrange::Multiplier as LagrangeMultiplier;
+use parameters::nonlinear::Parameters;
 
 use step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
 use step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
@@ -51,28 +51,29 @@ impl<M, C, I> Trait<M> for Step<C, I>
 {
     fn eval(&mut self,
             model: &M,
-            samples: (Sample<M::Identifier>, Sample<M::Identifier>),
+            sample_set: SampleSet<M::Identifier>,
             parameters: &Parameters)
             -> Option<Gradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => (match $e { Some(e) => e, None => return None })
         }
-        let (first, second) = samples;
-        let labels = (first.0, second.0);
-        let identifiers = (first.1, second.1);
-        let alphas = (first.2, second.2);
-        let margins = (first.3, second.3);
+        let SampleSet { lhs, rhs } = sample_set;
+        // let labels = (lhs.label, rhs.label);
+        let identifiers = (lhs.identifier, rhs.identifier);
+        let signs = (lhs.sign, rhs.sign);
+        let alphas = (lhs.alpha, rhs.alpha);
+        let margins = (lhs.margin, rhs.margin);
         let examples = (model.example(&identifiers.0), model.example(&identifiers.1));
-        let signs = (labels.0.sign(), labels.1.sign());
 
         let c = parameters.c;
         let bias = model.bias();
         let tolerance = parameters.tolerance;
+        let equal_signs = signs.0.is_sign_positive() == signs.1.is_sign_positive();
 
         let BoundsOutput { low, high } = get!(Bounds::calculate(BoundsInput {
             c: c,
             tolerance: tolerance,
-            labels: labels.clone(),
+            equal_signs: equal_signs,
             alphas: alphas,
         }));
 
@@ -106,18 +107,18 @@ impl<M, C, I> Trait<M> for Step<C, I>
             kernels: kernels,
         }));
 
-        let pair = if identifiers.0 <= identifiers.1 {
-            LagrangePair {
-                first: (identifiers.0.clone(), new_alphas.0 - alphas.0),
-                second: (identifiers.1.clone(), new_alphas.1 - alphas.1),
-            }
-        } else {
-            LagrangePair {
-                first: (identifiers.1.clone(), new_alphas.1 - alphas.1),
-                second: (identifiers.0.clone(), new_alphas.0 - alphas.0),
-            }
-        };
-        Some(Gradient::new(new_bias, vec![pair]))
+        let bias_delta = new_bias - bias;
+        let alpha_deltas = vec![
+            LagrangeMultiplier {
+                identifier: identifiers.0,
+                alpha: new_alphas.0 - alphas.0
+            },
+            LagrangeMultiplier {
+                identifier: identifiers.1,
+                alpha: new_alphas.1 - alphas.1
+            },
+        ];
+        Some(Gradient::new(bias_delta, alpha_deltas))
     }
 }
 
@@ -134,11 +135,13 @@ mod test {
     use step::nonlinear::Trait;
 
     use cache::hashmap::Cache;
+    use heuristic::nonlinear::{Sample, SampleSet};
     use gradient::nonlinear::Gradient;
     use kernel::rbf::Kernel;
-    use lagrange::Pair as LagrangePair;
-    use model::binary::nonlinear::borrowed::Model as BorrowedModel;
-    use optimizer::nonlinear::Parameters;
+    use label::binary::Label;
+    use lagrange::Multiplier;
+    use model::binary::nonlinear::borrowed::Model;
+    use parameters::nonlinear::Parameters;
     use problem::binary::owned::Problem;
     use vectors::DenseVector;
 
@@ -171,43 +174,46 @@ mod test {
                 negatives: negatives.clone(),
                 choices: vec![(0, 2), (2, 0), (0, 3), (3, 0), (1, 2), (2, 1), (1, 3), (3, 1)],
                 expected: Some(Gradient::new(0.0, vec![
-                    LagrangePair::new((0, 1.0), (1, 1.0))
+                    Multiplier { identifier: 0, alpha: 1.0},
+                    Multiplier { identifier: 1, alpha: 1.0},
                 ])),
             },
         ];
         for subject in subjects {
-            let problem = Problem::new(subject.positives, subject.negatives);
+            let problem = Problem::new((Label::Positive, subject.positives),
+                                       (Label::Negative, subject.negatives));
             for identifiers in subject.choices {
                 let kernel = Kernel::new(0.5);
-                let model = BorrowedModel::default(&problem, kernel);
+                let model = Model::default(&problem, kernel);
                 let cache = Cache::default();
                 let mut step = Step::new(cache);
-                let first_sample = (model.label(&identifiers.0),
-                                    identifiers.0,
-                                    0.0,
-                                    model.margin(model.example(&identifiers.0)));
-                let second_sample = (model.label(&identifiers.1),
-                                     identifiers.1,
-                                     0.0,
-                                     model.margin(model.example(&identifiers.1)));
-                let samples = (first_sample, second_sample);
+                let lhs_sample = Sample {
+                    identifier: identifiers.0,
+                    sign: model.sign(model.label(&identifiers.0)),
+                    alpha: 0.0,
+                    margin: model.margin(model.example(&identifiers.0)),
+                };
+                let rhs_sample = Sample {
+                    identifier: identifiers.1,
+                    sign: model.sign(model.label(&identifiers.1)),
+                    alpha: 0.0,
+                    margin: model.margin(model.example(&identifiers.1)),
+                };
+                let sample_set = SampleSet {
+                    lhs: lhs_sample,
+                    rhs: rhs_sample,
+                };
                 let parameters = Parameters {
                     c: 1.0,
                     tolerance: 0.0001,
                 };
-                let result = step.eval(&model, samples, &parameters);
+                let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {
                     (&Some(ref result), &Some(ref expected)) => {
                         expect!(result.bias).to(be_close_to(expected.bias));
                         let zip = result.alphas.iter().zip(expected.alphas.iter());
                         for (result, expected) in zip {
-                            if result.first.0 == expected.first.0 {
-                                expect!(result.first.1).to(be_equal_to(expected.first.1));
-                                expect!(result.second.1).to(be_close_to(expected.second.1));
-                            } else {
-                                expect!(result.first.1).to(be_equal_to(expected.second.1));
-                                expect!(result.second.1).to(be_close_to(expected.first.1));
-                            }
+                            expect!(result.alpha).to(be_equal_to(expected.alpha));
                         }
                     }
                     (&Some(ref result), &None) => panic!("Expected None, found {:?}.", result),

@@ -8,42 +8,47 @@ use std::ops::Range;
 use std::fmt;
 
 use example::Trait as ExampleTrait;
+use label::binary::Trait as LabelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use problem::Trait as ProblemTrait;
 
-use label::binary::Label as BinaryLabel;
-
 /// Binary problem that owns its examples.
-pub struct Problem<E>
-    where E: ExampleTrait
+pub struct Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
 {
+    labels: (L, L),
+    ranges: (Range<usize>, Range<usize>),
     examples: Vec<E>,
-    pos_len: usize,
-    neg_len: usize,
 }
 
-impl<E> Problem<E>
-    where E: ExampleTrait
+impl<L, E> Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
 {
-    pub fn new<I>(positive: I, negative: I) -> Self
+    pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator
     {
-        let (pos_iter, neg_iter) = (positive.into_iter(), negative.into_iter());
-        let (pos_len, neg_len) = (pos_iter.len(), neg_iter.len());
-        let examples = pos_iter.chain(neg_iter).collect();
+        let ((lhs_label, lhs_into_iter), (rhs_label, rhs_into_iter)) = (lhs, rhs);
+        let (lhs_iter, rhs_iter) = (lhs_into_iter.into_iter(), rhs_into_iter.into_iter());
+        let (lhs_len, rhs_len) = (lhs_iter.len(), rhs_iter.len());
+        let labels = (lhs_label, rhs_label);
+        let ranges = (0..lhs_len, lhs_len..(lhs_len + rhs_len));
+        let examples = lhs_iter.chain(rhs_iter).collect();
         Problem {
+            labels: labels,
+            ranges: ranges,
             examples: examples,
-            pos_len: pos_len,
-            neg_len: neg_len,
         }
     }
 }
 
-impl<E> ProblemTrait for Problem<E>
-    where E: ExampleTrait
+impl<L, E> ProblemTrait for Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
 {
-    type Label = BinaryLabel;
+    type Label = L;
     type Example = E;
     type Identifier = usize;
     type Identifiers = Range<usize>;
@@ -55,26 +60,24 @@ impl<E> ProblemTrait for Problem<E>
 
     #[inline]
     fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
-        match *label {
-            BinaryLabel::Positive => 0..(self.pos_len),
-            BinaryLabel::Negative => (self.pos_len)..(self.pos_len + self.neg_len),
+        if self.labels.0 == *label {
+            self.ranges.0.clone()
+        } else if self.labels.1 == *label {
+            self.ranges.1.clone()
+        } else {
+            panic!("Unrecognized label");
         }
     }
 
     #[inline]
-    fn label(&self, identifier: &Self::Identifier) -> Self::Label {
-        // FIXME: Migrate to `Range*::contains` once
-        // https://github.com/rust-lang/rust/issues/32311 has been accepted:
-        let pos_range = self.identifiers_for(&BinaryLabel::Positive);
-        if (pos_range.start <= *identifier) && (pos_range.end > *identifier) {
-            // if *identifier < self.pos_len {
-            return BinaryLabel::Positive;
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+        if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
+            &self.labels.0
+        } else if (self.ranges.1.start <= *identifier) && (self.ranges.1.end > *identifier) {
+            &self.labels.1
+        } else {
+            panic!("Unrecognized identifier");
         }
-        let neg_range = self.identifiers_for(&BinaryLabel::Negative);
-        if (neg_range.start <= *identifier) && (neg_range.end > *identifier) {
-            return BinaryLabel::Negative;
-        }
-        panic!("Unrecognized identifier");
     }
 
     #[inline]
@@ -87,19 +90,25 @@ impl<E> ProblemTrait for Problem<E>
     }
 }
 
-impl<E> BinaryProblemTrait for Problem<E> where E: ExampleTrait {}
+impl<L, E> BinaryProblemTrait for Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
+    fn labels(&self) -> &(Self::Label, Self::Label) {
+        &self.labels
+    }
+}
 
-impl<E> fmt::Debug for Problem<E>
-    where E: ExampleTrait + fmt::Debug
+impl<L, E> fmt::Debug for Problem<L, E>
+    where L: LabelTrait + fmt::Debug,
+          E: ExampleTrait + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let pos_range = self.identifiers_for(&BinaryLabel::Positive);
-        let neg_range = self.identifiers_for(&BinaryLabel::Negative);
-        let positives: Vec<_> = self.examples[pos_range].to_owned();
-        let negatives: Vec<_> = self.examples[neg_range].to_owned();
         let _ = write!(f, "{{ ");
-        let _ = write!(f, "positive: {:?}, ", positives);
-        let _ = write!(f, "negative: {:?}", negatives);
+        let lhs_examples: Vec<_> = self.examples[self.ranges.0.clone()].to_owned();
+        let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_examples);
+        let rhs_examples: Vec<_> = self.examples[self.ranges.1.clone()].to_owned();
+        let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_examples);
         let _ = write!(f, " }}");
         Ok(())
     }

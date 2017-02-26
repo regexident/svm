@@ -17,11 +17,7 @@ pub mod perceptron;
 use example::linear::Trait as ExampleTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
-pub struct Parameters {
-    pub batch_size: usize,
-    pub c: f64,
-    pub tolerance: f64,
-}
+use parameters::linear::Parameters;
 
 impl Default for Parameters {
     fn default() -> Self {

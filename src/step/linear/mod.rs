@@ -10,8 +10,8 @@ use example::linear::Trait as ExampleTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
 use gradient::linear::Gradient;
-use heuristic::linear::Sample;
-use optimizer::linear::Parameters;
+use heuristic::linear::SampleSet;
+use parameters::linear::Parameters;
 
 /// A trait for linear optimization steps.
 pub trait Trait<M>
@@ -20,7 +20,7 @@ pub trait Trait<M>
 {
     fn eval(&mut self,
             model: &M,
-            samples: Vec<Sample<M::Identifier>>,
+            sample_set: SampleSet<M::Identifier>,
             parameters: &Parameters)
             -> Option<Gradient<M::Example>>;
 }

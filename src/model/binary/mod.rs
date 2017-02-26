@@ -7,21 +7,30 @@
 pub mod linear;
 pub mod nonlinear;
 
-use label::binary::Label as BinaryLabel;
+use example::Trait as ExampleTrait;
+use label::Trait as LabelTrait;
 
 /// A trait for binary models.
 pub trait Trait: Sized {
-    type Example;
+    type Label: LabelTrait;
+    type Example: ExampleTrait;
 
+    fn labels(&self) -> &(Self::Label, Self::Label);
     fn margin(&self, example: &Self::Example) -> f64;
 
     #[inline]
-    fn predict(&self, example: &Self::Example) -> (BinaryLabel, f64) {
+    fn sign(&self, label: &Self::Label) -> f64 {
+        if self.labels().0 == *label { 1.0 } else { -1.0 }
+    }
+
+    #[inline]
+    fn predict(&self, example: &Self::Example) -> (&Self::Label, f64) {
+        let &(ref lhs_label, ref rhs_label) = self.labels();
         let margin = self.margin(example);
         if margin > 0.0 {
-            (BinaryLabel::Positive, margin.abs())
+            (lhs_label, margin.abs())
         } else {
-            (BinaryLabel::Negative, margin.abs())
+            (rhs_label, margin.abs())
         }
     }
 }

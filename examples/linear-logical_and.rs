@@ -13,9 +13,10 @@ use vectors::DenseVector;
 use suvema::optimizer::linear::Trait;
 
 use suvema::heuristic::linear::random::Heuristic;
+use suvema::label::binary::Label;
 use suvema::model::binary::linear::borrowed::Model;
 use suvema::optimizer::linear::perceptron::Optimizer;
-use suvema::optimizer::linear::Parameters;
+use suvema::parameters::linear::Parameters;
 use suvema::policy::linear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
 use suvema::step::linear::perceptron::Step;
@@ -28,14 +29,14 @@ fn main() {
     );
 
     let problem = Problem::new(
-        vec![ // positive
+        (Label::Positive, vec![
             dense_vec![1.0, 1.0],
-        ],
-        vec![ // negative
+        ]),
+        (Label::Negative, vec![
             dense_vec![0.0, 0.0],
             dense_vec![0.0, 1.0],
             dense_vec![1.0, 0.0],
-        ]
+        ])
     );
 
     let model = optimizer.optimize(

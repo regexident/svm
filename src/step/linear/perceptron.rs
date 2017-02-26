@@ -10,8 +10,8 @@ use step::linear::Trait;
 use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
-use heuristic::linear::Sample;
-use optimizer::linear::Parameters;
+use heuristic::linear::{Sample, SampleSet};
+use parameters::linear::Parameters;
 
 /// Linear optimization step based on Perceptron.
 #[derive(Default)]
@@ -25,11 +25,12 @@ impl<M> Trait<M> for Step
 {
     fn eval(&mut self,
             model: &M,
-            samples: Vec<Sample<M::Identifier>>,
+            sample_set: SampleSet<M::Identifier>,
             parameters: &Parameters)
             -> Option<Gradient<M::Example>> {
-        let results = samples.into_iter()
-            .map(|(label, identifier)| (label.sign(), model.example(&identifier)))
+        let results = sample_set.samples
+            .into_iter()
+            .map(|Sample { sign, identifier }| (sign, model.example(&identifier)))
             .filter_map(|(expected, example)| {
                 let margin = model.margin(example);
                 if (expected * margin) <= parameters.c {
@@ -64,7 +65,7 @@ mod test {
     use gradient::linear::Gradient;
     use label::binary::Label;
     use model::binary::linear::borrowed::Model as BorrowedModel;
-    use optimizer::linear::Parameters;
+    use parameters::linear::Parameters;
     use problem::binary::owned::Problem;
     use vectors::DenseVector;
 
@@ -72,7 +73,7 @@ mod test {
     fn optimize() {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
-        let problem = Problem::new(positives, negatives);
+        let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = BorrowedModel::default(&problem);
         let mut step = Step::default();
         let parameters = Parameters {
@@ -80,8 +81,17 @@ mod test {
             c: 1.0,
             tolerance: 0.0001,
         };
-        let samples = vec![(Label::Positive, 0), (Label::Negative, 1)];
-        let gradient = step.eval(&model, samples, &parameters).unwrap();
+        let sample_set = SampleSet {
+            samples: vec![Sample {
+                              identifier: 0,
+                              sign: 1.0,
+                          },
+                          Sample {
+                              identifier: 1,
+                              sign: -1.0,
+                          }],
+        };
+        let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
             weights: dense_vec![0.0, 0.2, 0.4],

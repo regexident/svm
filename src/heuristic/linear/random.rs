@@ -12,9 +12,7 @@ use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
 
-use heuristic::linear::Sample;
-use label::binary::Label;
-use optimizer::linear::Parameters;
+use heuristic::linear::{Parameters, Sample, SampleSet};
 
 /// A Heuristic based on random sampling.
 ///
@@ -34,26 +32,37 @@ impl Default for Heuristic {
 
 impl Trait for Heuristic {
     #[inline]
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Vec<Sample<M::Identifier>>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
         let sub_batch_size = parameters.batch_size / 2;
-        let pos_iter = model.identifiers_for(&Label::Positive);
-        let neg_iter = model.identifiers_for(&Label::Negative);
-        let count = cmp::min(cmp::min(pos_iter.len(), neg_iter.len()), sub_batch_size);
-        let positive = rand::sample(&mut self.rng, pos_iter, count)
+        let &(ref lhs_label, ref rhs_label) = model.labels();
+        let lhs_iter = model.identifiers_for(lhs_label);
+        let rhs_iter = model.identifiers_for(rhs_label);
+        let lhs = rand::sample(&mut self.rng, lhs_iter, sub_batch_size)
             .into_iter()
-            .map(|identifier| (Label::Positive, identifier));
-        let negative = rand::sample(&mut self.rng, neg_iter, count)
+            .map(|identifier| {
+                Sample {
+                    identifier: identifier,
+                    sign: model.sign(lhs_label),
+                }
+            });
+        let rhs = rand::sample(&mut self.rng, rhs_iter, sub_batch_size)
             .into_iter()
-            .map(|identifier| (Label::Negative, identifier));
+            .map(|identifier| {
+                Sample {
+                    identifier: identifier,
+                    sign: model.sign(rhs_label),
+                }
+            });
+        let count = cmp::min(lhs.len(), rhs.len());
         let mut samples = vec![];
-        for (positive, negative) in positive.zip(negative) {
-            samples.push(positive);
-            samples.push(negative);
+        for (lhs, rhs) in lhs.into_iter().take(count).zip(rhs.into_iter().take(count)) {
+            samples.push(lhs);
+            samples.push(rhs);
         }
-        samples
+        SampleSet { samples: samples }
     }
 }
 
@@ -67,19 +76,20 @@ mod test {
 
     use heuristic::linear::Trait;
 
+    use label::binary::Label;
     use model::binary::linear::borrowed::Model;
-    use optimizer::linear::Parameters;
+    use parameters::linear::Parameters;
     use problem::binary::owned::Problem as OwnedProblem;
     use vectors::DenseVector;
 
     type Example = DenseVector<f64>;
-    type Problem = OwnedProblem<Example>;
+    type Problem = OwnedProblem<Label, Example>;
 
     #[test]
     fn default() {
         let positive = vec![dense_vec![0.0, 0.1, 0.2]];
         let negative = vec![dense_vec![0.1, 0.2, 0.3]];
-        let problem = Problem::new(positive, negative);
+        let problem = Problem::new((Label::Positive, positive), (Label::Negative, negative));
         let model = Model::default(&problem);
         let mut subject = Heuristic::default();
         let parameters = Parameters {

@@ -19,8 +19,7 @@ use model::binary::Trait as ModelTrait;
 use problem::binary::Trait as ProblemTrait;
 
 use gradient::nonlinear::Gradient;
-use label::binary::Label as BinaryLabel;
-use lagrange::Pair as LagrangePair;
+use lagrange::Multiplier as LagrangeMultiplier;
 
 /// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
@@ -78,14 +77,20 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
 {
+    type Label = P::Label;
     type Example = P::Example;
+
+    fn labels(&self) -> &(Self::Label, Self::Label) {
+        self.problem.labels()
+    }
 
     #[inline]
     fn margin(&self, example: &P::Example) -> f64 {
         self.alphas.iter().fold(self.bias, |sum, (identifier, alpha)| {
             let support = self.problem.example(identifier);
             let label = self.problem.label(identifier);
-            sum + alpha * label.sign() * self.kernel.eval(example, support)
+            let sign = self.sign(label);
+            sum + alpha * sign * self.kernel.eval(example, support)
         })
     }
 }
@@ -144,19 +149,14 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
     #[inline]
     fn update(&mut self, gradient: Gradient<Self::Identifier>) {
         let Gradient { bias, alphas } = gradient;
-        self.bias = bias;
-        let mut update_lagrange = |(identifier, delta)| {
-            let alpha = self.alpha(&identifier);
-            let new_alpha = alpha + delta;
+        self.bias += bias;
+        for LagrangeMultiplier { identifier, alpha } in alphas {
+            let new_alpha = self.alpha(&identifier) + alpha;
             if new_alpha == 0.0 {
                 self.alphas.remove(&identifier);
             } else {
-                self.alphas.insert(identifier.clone(), new_alpha);
+                self.alphas.insert(identifier, new_alpha);
             }
-        };
-        for LagrangePair { first, second } in alphas {
-            update_lagrange(first);
-            update_lagrange(second);
         }
     }
 
@@ -166,12 +166,12 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
     }
 
     #[inline]
-    fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers {
+    fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
         self.problem.identifiers_for(label)
     }
 
     #[inline]
-    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.problem.label(identifier)
     }
 

@@ -6,9 +6,10 @@
 
 use std::ops::Not;
 
-use rand;
-
 use label::Trait as LabelTrait;
+
+/// A trait for binary training labels.
+pub trait Trait: LabelTrait {}
 
 /// Label for binary classification.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -19,33 +20,14 @@ pub enum Label {
     Negative,
 }
 
-impl Label {
-    /// Returns a randomly chosen label
-    #[inline]
-    pub fn random() -> Label {
-        if rand::random::<bool>() {
-            Label::Positive
-        } else {
-            Label::Negative
-        }
-    }
-
-    /// Returns the label's associated sign (`1.0` or `-1.0`)
-    #[inline]
-    pub fn sign(&self) -> f64 {
-        match *self {
-            Label::Positive => 1.0,
-            Label::Negative => -1.0,
-        }
-    }
-}
-
 impl LabelTrait for Label {
     #[inline]
     fn is_member_of(&self, rhs: &Self) -> bool {
         self == rhs
     }
 }
+
+impl Trait for Label {}
 
 impl Not for Label {
     type Output = Self;

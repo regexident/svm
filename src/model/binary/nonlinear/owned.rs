@@ -12,6 +12,7 @@ use std::vec::IntoIter as VecIntoIter;
 use example::nonlinear::Trait as ExampleTrait;
 use identifier::Trait as IdentifierTrait;
 use kernel::Trait as KernelTrait;
+use label::binary::Trait as LabelTrait;
 use model::binary::nonlinear::Trait as NonlinearModelTrait;
 use model::binary::Trait as ModelTrait;
 use problem::binary::Trait as ProblemTrait;
@@ -19,24 +20,28 @@ use problem::binary::Trait as ProblemTrait;
 use model::binary::nonlinear::borrowed::Model as BorrowedModel;
 
 /// Non-linear binary model used for persistence.
-pub struct Model<E, K>
-    where E: ExampleTrait,
+pub struct Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
+    labels: (L, L),
     kernel: K,
     bias: f64,
     supports: Vec<(E, f64)>,
 }
 
-impl<E, K> Model<E, K>
-    where E: ExampleTrait,
+impl<L, E, K> Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
     #[inline]
-    pub fn new<S>(kernel: K, bias: f64, supports: S) -> Self
+    pub fn new<S>(labels: (L, L), kernel: K, bias: f64, supports: S) -> Self
         where S: Iterator<Item = (E, f64)>
     {
         Model {
+            labels: labels,
             kernel: kernel,
             bias: bias,
             supports: Vec::from_iter(supports),
@@ -44,8 +49,9 @@ impl<E, K> Model<E, K>
     }
 
     #[inline]
-    pub fn default(kernel: K) -> Self {
+    pub fn default(labels: (L, L), kernel: K) -> Self {
         Model {
+            labels: labels,
             kernel: kernel,
             bias: 0.0,
             supports: Vec::new(),
@@ -53,37 +59,46 @@ impl<E, K> Model<E, K>
     }
 }
 
-impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Example, K>
+impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Label, P::Example, K>
     where P: 'a + ProblemTrait,
+          P::Label: LabelTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
 {
     fn from(borrowed: BorrowedModel<'a, P, K>) -> Self {
+        let labels = borrowed.labels().clone();
         let kernel = borrowed.kernel().clone();
-        let bias = borrowed.bias().clone();
+        let bias = borrowed.bias();
         let alphas = borrowed.into_iter();
-        Self::new(kernel, bias, alphas)
+        Self::new(labels, kernel, bias, alphas)
     }
 }
 
-impl<E, K> ModelTrait for Model<E, K>
-    where E: ExampleTrait,
+impl<L, E, K> ModelTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
+    type Label = L;
     type Example = E;
+
+    fn labels(&self) -> &(Self::Label, Self::Label) {
+        &self.labels
+    }
 
     #[inline]
     fn margin(&self, example: &E) -> f64 {
-        let &Model { ref kernel, bias, ref supports } = self;
+        let &Model { ref kernel, bias, ref supports, .. } = self;
         supports.iter().fold(bias, |sum, &(ref support, ref alpha)| {
             sum + alpha * kernel.eval(example, support)
         })
     }
 }
 
-impl<E, K> NonlinearModelTrait for Model<E, K>
-    where E: ExampleTrait,
+impl<L, E, K> NonlinearModelTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
     type Kernel = K;
@@ -99,8 +114,9 @@ impl<E, K> NonlinearModelTrait for Model<E, K>
     }
 }
 
-impl<'a, E, K> IntoIterator for Model<E, K>
-    where E: ExampleTrait,
+impl<'a, L, E, K> IntoIterator for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
     type Item = (E, f64);
@@ -112,8 +128,9 @@ impl<'a, E, K> IntoIterator for Model<E, K>
     }
 }
 
-impl<'a, E, K> IntoIterator for &'a Model<E, K>
-    where E: ExampleTrait,
+impl<'a, L, E, K> IntoIterator for &'a Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
           K: KernelTrait<E>
 {
     type Item = (&'a E, f64);
@@ -125,8 +142,9 @@ impl<'a, E, K> IntoIterator for &'a Model<E, K>
     }
 }
 
-impl<E, K> fmt::Debug for Model<E, K>
-    where E: ExampleTrait + fmt::Debug,
+impl<L, E, K> fmt::Debug for Model<L, E, K>
+    where L: LabelTrait + fmt::Debug,
+          E: ExampleTrait + fmt::Debug,
           K: KernelTrait<E> + fmt::Debug
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

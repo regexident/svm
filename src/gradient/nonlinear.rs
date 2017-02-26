@@ -12,7 +12,7 @@ use std::ops::{Mul, MulAssign};
 
 use identifier::Trait as IdentifierTrait;
 
-use lagrange::Pair as LagrangePair;
+use lagrange::Multiplier as LagrangeMultiplier;
 
 /// Gradient used to specify the direction and amount of change performed
 /// by an optimization step in non-linear classification training.
@@ -21,7 +21,7 @@ pub struct Gradient<I>
     where I: IdentifierTrait
 {
     pub bias: f64,
-    pub alphas: Vec<LagrangePair<I>>,
+    pub alphas: Vec<LagrangeMultiplier<I>>,
 }
 
 impl<I> Gradient<I>
@@ -29,7 +29,7 @@ impl<I> Gradient<I>
 {
     /// Creates a new Gradient with given `bias` and `alphas` delta values.
     #[inline]
-    pub fn new(bias: f64, alphas: Vec<LagrangePair<I>>) -> Self {
+    pub fn new(bias: f64, alphas: Vec<LagrangeMultiplier<I>>) -> Self {
         Gradient {
             bias: bias,
             alphas: alphas,
@@ -53,9 +53,8 @@ impl<I> MulAssign<f64> for Gradient<I>
 {
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
-        for pair in &mut self.alphas {
-            pair.first.1 *= rhs;
-            pair.second.1 *= rhs;
+        for multiplier in &mut self.alphas {
+            multiplier.alpha *= rhs;
         }
     }
 }
@@ -66,7 +65,8 @@ impl<I> fmt::Debug for Gradient<I>
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "bias: {}, ", self.bias);
-        let strings: Vec<_> = self.alphas.iter().map(|pair| format!("{:?}", pair)).collect();
+        let strings: Vec<_> =
+            self.alphas.iter().map(|multiplier| format!("{:?}", multiplier)).collect();
         let _ = write!(f, "alphas: [{:?}]", strings.join(", "));
         let _ = write!(f, " }}");
         Ok(())

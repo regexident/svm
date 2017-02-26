@@ -8,7 +8,7 @@ pub mod owned;
 
 use problem::Trait as ProblemTrait;
 
-use label::binary::Label as BinaryLabel;
-
 /// A trait for binary problems.
-pub trait Trait: ProblemTrait where Self: ProblemTrait<Label = BinaryLabel> {}
+pub trait Trait: ProblemTrait {
+    fn labels(&self) -> &(Self::Label, Self::Label);
+}

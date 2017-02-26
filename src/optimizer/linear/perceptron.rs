@@ -7,7 +7,7 @@
 use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
-use optimizer::linear::Parameters;
+use parameters::linear::Parameters;
 use optimizer::linear::Trait;
 use policy::linear::Trait as PolicyTrait;
 use step::linear::Trait as StepTrait;
@@ -41,8 +41,8 @@ impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         assert!(parameters.batch_size >= 2);
         loop {
-            let choices = self.heuristic.apply(&model, &parameters);
-            let result = self.step.eval(&model, choices, &parameters);
+            let sample_set = self.heuristic.apply(&model, &parameters);
+            let result = self.step.eval(&model, sample_set, &parameters);
             match self.policy.eval(&model, result) {
                 Action::Continue(Some(gradient)) => model.update(gradient),
                 Action::Continue(None) => continue,
@@ -68,9 +68,10 @@ mod test {
 
     use gradient::linear::Gradient;
     use heuristic::linear::random::Heuristic;
+    use heuristic::linear::SampleSet;
     use label::binary::Label;
     use model::binary::linear::borrowed::Model;
-    use optimizer::linear::Parameters;
+    use parameters::linear::Parameters;
     use policy::linear::simple::Policy;
     use problem::binary::owned::Problem;
     use vectors::DenseVector;
@@ -83,7 +84,7 @@ mod test {
     {
         fn eval(&mut self,
                 _model: &M,
-                _samples: Vec<(Label, M::Identifier)>,
+                _sample_set: SampleSet<M::Identifier>,
                 _parameters: &Parameters)
                 -> Option<Gradient<M::Example>> {
             Some(Gradient::default())
@@ -102,7 +103,7 @@ mod test {
         ];
         let max_eta = 0.1;
         let max_epochs = 10;
-        let problem = Problem::new(positives, negatives);
+        let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = Model::default(&problem);
         let heuristic = Heuristic::default();
         let step = DummyStep {};

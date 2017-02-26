@@ -15,7 +15,6 @@ use problem::binary::Trait as ProblemTrait;
 use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
-use label::binary::Label as BinaryLabel;
 
 /// Linear binary model used for optimization.
 pub struct Model<'a, P>
@@ -87,12 +86,12 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     }
 
     #[inline]
-    fn identifiers_for(&self, label: &BinaryLabel) -> Self::Identifiers {
+    fn identifiers_for(&self, label: &P::Label) -> Self::Identifiers {
         self.problem.identifiers_for(label)
     }
 
     #[inline]
-    fn label(&self, identifier: &Self::Identifier) -> BinaryLabel {
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.problem.label(identifier)
     }
 
@@ -106,7 +105,13 @@ impl<'a, P> ModelTrait for Model<'a, P>
     where P: 'a + ProblemTrait,
           P::Example: ExampleTrait
 {
+    type Label = P::Label;
     type Example = P::Example;
+
+    fn labels(&self) -> &(Self::Label, Self::Label) {
+        self.problem.labels()
+    }
+
     #[inline]
     fn margin(&self, example: &P::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
@@ -135,16 +140,18 @@ mod test {
 
     use model::binary::linear::Trait as LinearModelTrait;
 
+    use label::binary::Label;
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use problem::binary::owned::Problem as OwnedProblem;
     use vectors::DenseVector;
 
     type Example = DenseVector<f64>;
-    type Problem = OwnedProblem<Example>;
+    type Problem = OwnedProblem<Label, Example>;
 
     #[test]
     fn new() {
-        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
+                                                 (Label::Negative, vec![]));
         let bias = 42.0;
         let weights = dense_vec![0.1, 0.2, 0.3];
         let subject = BorrowedModel::new(&problem, bias, weights.clone());
@@ -154,7 +161,8 @@ mod test {
 
     #[test]
     fn default() {
-        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
+                                                 (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.bias).to(be_equal_to(0.0));
         expect!(subject.weights).to(be_equal_to(dense_vec![]));
@@ -162,14 +170,16 @@ mod test {
 
     #[test]
     fn bias() {
-        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
+                                                 (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.bias()).to(be_equal_to(0.0));
     }
 
     #[test]
     fn weights() {
-        let problem: Problem = OwnedProblem::new(vec![], vec![]);
+        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
+                                                 (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.weights()).to(be_equal_to(&dense_vec![]));
     }
