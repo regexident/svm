@@ -24,7 +24,7 @@ pub enum Label<T: Clone + Eq> {
 impl<T> LabelTrait for Label<T>
     where T: Clone + Eq + Hash
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         match (self, rhs) {
             (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) |
@@ -41,7 +41,7 @@ impl<T> Not for Label<T>
     where T: Clone + Eq + Hash
 {
     type Output = Label<T>;
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn not(self) -> Label<T> {
         match self {
             Label::Inclusive(value) => Label::Exclusive(value),

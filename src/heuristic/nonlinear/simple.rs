@@ -22,14 +22,14 @@ pub struct Heuristic {
 }
 
 impl Default for Heuristic {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn default() -> Self {
         Heuristic { rng: rand::weak_rng() }
     }
 }
 
 impl Trait for Heuristic {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait
@@ -58,6 +58,7 @@ impl Trait for Heuristic {
                 margin: margin,
             }
         });
+        // let violator = Some(rand::sample(&mut self.rng, samples, 1)[0].clone());
         let violator = samples.find(|sample| {
             Heuristic::violates_kkt(sample.sign, sample.margin, sample.alpha, parameters)
         });

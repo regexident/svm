@@ -28,7 +28,7 @@ impl<I> Gradient<I>
     where I: IdentifierTrait
 {
     /// Creates a new Gradient with given `bias` and `alphas` delta values.
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(bias: f64, alphas: Vec<LagrangeMultiplier<I>>) -> Self {
         Gradient {
             bias: bias,

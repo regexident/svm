@@ -12,11 +12,14 @@ use model::binary::linear::optimizable::Trait as ModelTrait;
 use parameters::linear::Parameters;
 
 /// Sample instance returned by heuristic.
+#[derive(Clone)]
 pub struct Sample<I> {
     pub identifier: I,
     pub sign: f64,
 }
 
+/// Sample set of instances returned by heuristic.
+#[derive(Clone)]
 pub struct SampleSet<I> {
     pub samples: Vec<Sample<I>>,
 }

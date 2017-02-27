@@ -35,17 +35,17 @@ impl<'a, T> NonlinearExampleTrait for &'a DenseVector<T> where T: Clone {}
 impl<T> WeightsTrait<DenseVector<T>> for DenseVector<f64>
     where T: Clone + Into<f64>
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn apply_example(&mut self, example: &DenseVector<T>, factor: f64) {
         self.add_assign_scaled(example, factor)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn apply_gradient(&mut self, gradient: &Self) {
         self.add_assign(gradient)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn dot_product(&self, rhs: &DenseVector<T>) -> f64 {
         self.dot(rhs)
     }

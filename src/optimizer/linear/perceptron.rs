@@ -21,7 +21,7 @@ pub struct Optimizer<H, S, P> {
 }
 
 impl<H, S, P> Optimizer<H, S, P> {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,

@@ -28,7 +28,7 @@ impl<E> Gradient<E>
     where E: ExampleTrait
 {
     /// Creates a new Gradient with given `bias` and `weights` delta values.
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(bias: f64, weights: E::Weights) -> Self {
         Gradient {
             bias: bias,
@@ -63,7 +63,7 @@ impl<E> PartialEq<Gradient<E>> for Gradient<E>
     where E: ExampleTrait,
           E::Weights: PartialEq
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn eq(&self, other: &Gradient<E>) -> bool {
         self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
     }

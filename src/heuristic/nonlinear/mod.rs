@@ -14,6 +14,7 @@ use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 use parameters::nonlinear::Parameters;
 
 /// Sample instance returned by heuristic.
+#[derive(Clone)]
 pub struct Sample<I> {
     pub identifier: I,
     pub sign: f64,
@@ -21,6 +22,8 @@ pub struct Sample<I> {
     pub margin: f64,
 }
 
+/// Sample set of instances returned by heuristic.
+#[derive(Clone)]
 pub struct SampleSet<I> {
     pub lhs: Sample<I>,
     pub rhs: Sample<I>,

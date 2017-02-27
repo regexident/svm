@@ -53,12 +53,12 @@ impl<L, E> ProblemTrait for Problem<L, E>
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers(&self) -> Self::Identifiers {
         0..(self.examples.len())
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
             self.ranges.0.clone()
@@ -69,7 +69,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
             &self.labels.0
@@ -80,7 +80,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.examples.len() {
             &self.examples[*identifier]
@@ -94,6 +94,7 @@ impl<L, E> BinaryProblemTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
+    #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         &self.labels
     }

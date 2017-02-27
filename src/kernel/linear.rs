@@ -16,7 +16,7 @@ pub struct Kernel {
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         lhs.dot(rhs)
     }

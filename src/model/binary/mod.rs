@@ -18,12 +18,12 @@ pub trait Trait: Sized {
     fn labels(&self) -> &(Self::Label, Self::Label);
     fn margin(&self, example: &Self::Example) -> f64;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn sign(&self, label: &Self::Label) -> f64 {
         if self.labels().0 == *label { 1.0 } else { -1.0 }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn predict(&self, example: &Self::Example) -> (&Self::Label, f64) {
         let &(ref lhs_label, ref rhs_label) = self.labels();
         let margin = self.margin(example);

@@ -18,7 +18,7 @@ impl<I> CacheTrait for Cache<I>
 {
     type Identifier = I;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn get_or_insert<F>(&mut self, identifiers: (Self::Identifier, Self::Identifier), f: F) -> f64
         where F: FnOnce() -> f64
     {

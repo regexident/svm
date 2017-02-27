@@ -29,7 +29,7 @@ impl<L, E> Model<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(labels: (L, L), bias: f64, weights: E::Weights) -> Self {
         Model {
             labels: labels,
@@ -38,7 +38,7 @@ impl<L, E> Model<L, E>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn default(labels: (L, L)) -> Self {
         Model {
             labels: labels,
@@ -53,7 +53,7 @@ impl<'a, P> From<BorrowedModel<'a, P>> for Model<P::Label, P::Example>
           P::Label: LabelTrait,
           P::Example: ExampleTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn from(borrowed: BorrowedModel<'a, P>) -> Self {
         Self::new(borrowed.labels().clone(),
                   borrowed.bias(),
@@ -65,12 +65,12 @@ impl<L, E> LinearModelTrait for Model<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn weights(&self) -> &E::Weights {
         &self.weights
     }
@@ -87,7 +87,7 @@ impl<L, E> ModelTrait for Model<L, E>
         &self.labels
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &Self::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }

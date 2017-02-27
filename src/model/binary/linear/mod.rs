@@ -37,6 +37,7 @@ pub mod optimizable {
 
         fn update(&mut self, gradient: Gradient<Self::Example>);
 
+        // FIXME: Move these methods into `model::Trait`:
         fn identifiers(&self) -> Self::Identifiers;
         fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers;
         fn label(&self, identifier: &Self::Identifier) -> &Self::Label;

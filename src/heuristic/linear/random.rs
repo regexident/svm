@@ -24,14 +24,14 @@ pub struct Heuristic {
 }
 
 impl Default for Heuristic {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn default() -> Self {
         Heuristic { rng: rand::weak_rng() }
     }
 }
 
 impl Trait for Heuristic {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
         where M: ModelTrait,
               M::Example: ExampleTrait

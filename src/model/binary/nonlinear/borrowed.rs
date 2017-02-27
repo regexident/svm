@@ -40,7 +40,7 @@ impl<'a, P, K> Model<'a, P, K>
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new<I>(problem: &'a P, kernel: K, bias: f64, alphas: I) -> Self
         where I: Iterator<Item = (P::Identifier, (P::Example, f64))>
     {
@@ -52,7 +52,7 @@ impl<'a, P, K> Model<'a, P, K>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn default(problem: &'a P, kernel: K) -> Self {
         Model {
             problem: problem,
@@ -62,7 +62,7 @@ impl<'a, P, K> Model<'a, P, K>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn iter(&'a self) -> Iter<'a, P> {
         Iter {
             problem: self.problem,
@@ -80,11 +80,12 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
     type Label = P::Label;
     type Example = P::Example;
 
+    #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         self.problem.labels()
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
         self.alphas.iter().fold(self.bias, |sum, (identifier, alpha)| {
             let support = self.problem.example(identifier);
@@ -103,12 +104,12 @@ impl<'a, P, K> NonlinearModelTrait for Model<'a, P, K>
 {
     type Kernel = K;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn kernel(&self) -> &Self::Kernel {
         &self.kernel
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
@@ -123,7 +124,7 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
     type Item = (P::Example, f64);
     type IntoIter = IntoIter<P::Example>;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn into_iter(self) -> Self::IntoIter {
         let supports: Vec<_> = self.alphas
             .iter()
@@ -146,7 +147,7 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Identifier>) {
         let Gradient { bias, alphas } = gradient;
         self.bias += bias;
@@ -160,27 +161,27 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers(&self) -> Self::Identifiers {
         self.problem.identifiers()
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
         self.problem.identifiers_for(label)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.problem.label(identifier)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
         self.problem.example(identifier)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn alpha(&self, identifier: &Self::Identifier) -> f64 {
         self.alphas.get(identifier).map_or(0.0, |a| *a)
     }
@@ -223,7 +224,7 @@ impl<'a, P> Iterator for Iter<'a, P>
 {
     type Item = (&'a P::Example, f64);
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         if let Some((identifier, alpha)) = self.alphas.next() {
             let example = self.problem.example(identifier);
@@ -245,7 +246,7 @@ impl<E> Iterator for IntoIter<E>
 {
     type Item = (E, f64);
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         self.inner.next()
     }

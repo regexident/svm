@@ -17,7 +17,7 @@ pub struct Output {
 pub struct Bounds;
 
 impl Bounds {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
         let Input { c, tolerance, equal_signs, alphas } = input;
         let (low, high) = if equal_signs {

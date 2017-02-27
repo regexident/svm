@@ -36,7 +36,7 @@ impl<L, E, K> Model<L, E, K>
           E: ExampleTrait,
           K: KernelTrait<E>
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new<S>(labels: (L, L), kernel: K, bias: f64, supports: S) -> Self
         where S: Iterator<Item = (E, f64)>
     {
@@ -48,7 +48,7 @@ impl<L, E, K> Model<L, E, K>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn default(labels: (L, L), kernel: K) -> Self {
         Model {
             labels: labels,
@@ -87,7 +87,7 @@ impl<L, E, K> ModelTrait for Model<L, E, K>
         &self.labels
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &E) -> f64 {
         let &Model { ref kernel, bias, ref supports, .. } = self;
         supports.iter().fold(bias, |sum, &(ref support, ref alpha)| {
@@ -103,12 +103,12 @@ impl<L, E, K> NonlinearModelTrait for Model<L, E, K>
 {
     type Kernel = K;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn kernel(&self) -> &Self::Kernel {
         &self.kernel
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
@@ -122,7 +122,7 @@ impl<'a, L, E, K> IntoIterator for Model<L, E, K>
     type Item = (E, f64);
     type IntoIter = IntoIter<E>;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn into_iter(self) -> Self::IntoIter {
         IntoIter { inner: self.supports.into_iter() }
     }
@@ -136,7 +136,7 @@ impl<'a, L, E, K> IntoIterator for &'a Model<L, E, K>
     type Item = (&'a E, f64);
     type IntoIter = Iter<'a, E>;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn into_iter(self) -> Self::IntoIter {
         Iter { inner: self.supports.iter() }
     }
@@ -168,7 +168,7 @@ impl<'a, E> Iterator for Iter<'a, E>
 {
     type Item = (&'a E, f64);
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         if let Some(&(ref example, ref alpha)) = self.inner.next() {
             Some((example, *alpha))
@@ -189,7 +189,7 @@ impl<E> Iterator for IntoIter<E>
 {
     type Item = (E, f64);
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         self.inner.next()
     }

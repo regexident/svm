@@ -17,7 +17,7 @@ pub struct Kernel {
 
 impl Kernel {
     /// Creates new kernel with given parameters.
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(gamma: f64, degree: f64, coeff: f64) -> Self {
         Kernel {
             gamma: gamma,
@@ -27,19 +27,19 @@ impl Kernel {
     }
 
     /// Returns kernel's `gamma` parameter
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
     /// Returns kernel's `degree` parameter
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn get_degree(&self) -> f64 {
         self.degree
     }
 
     /// Returns kernel's `coeff` parameter
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn get_coeff(&self) -> f64 {
         self.coeff
     }
@@ -48,7 +48,7 @@ impl Kernel {
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (self.gamma * lhs.dot(rhs) + self.coeff).powf(self.degree)
     }

@@ -27,7 +27,7 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
         Policy {
             max_eta: max_eta,
@@ -39,7 +39,7 @@ impl Policy {
 
 impl Default for Policy {
     fn default() -> Policy {
-        Policy::new(0.1, 1000)
+        Policy::new(0.1, 100)
     }
 }
 
@@ -48,7 +48,7 @@ impl<M> Trait<M> for Policy
           M::Example: ExampleTrait,
           <M::Example as ExampleTrait>::Weights: MulAssign<f64>
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn eval(&mut self,
             _model: &M,
             gradient: Option<Gradient<M::Example>>)

@@ -29,7 +29,7 @@ pub struct Output {
 pub struct Kernels;
 
 impl Kernels {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate<'a, I, E, K, C>(input: Input<'a, I, E, K, C>) -> Option<Output>
         where I: IdentifierTrait,
               E: 'a + ExampleTrait,

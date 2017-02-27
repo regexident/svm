@@ -30,7 +30,7 @@ impl<'a, P> Model<'a, P>
     where P: 'a + ProblemTrait,
           P::Example: ExampleTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(problem: &'a P, bias: f64, weights: <P::Example as ExampleTrait>::Weights) -> Self {
         Model {
             problem: problem,
@@ -39,7 +39,7 @@ impl<'a, P> Model<'a, P>
         }
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn default(problem: &'a P) -> Self {
         Model {
             problem: problem,
@@ -53,12 +53,12 @@ impl<'a, P> LinearModelTrait for Model<'a, P>
     where P: 'a + ProblemTrait,
           P::Example: ExampleTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn weights(&self) -> &<P::Example as ExampleTrait>::Weights {
         &self.weights
     }
@@ -73,29 +73,29 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Example>) {
         let Gradient { bias, weights } = gradient;
         self.bias += bias;
         self.weights.apply_gradient(&weights);
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers(&self) -> Self::Identifiers {
         self.problem.identifiers()
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn identifiers_for(&self, label: &P::Label) -> Self::Identifiers {
         self.problem.identifiers_for(label)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.problem.label(identifier)
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example {
         self.problem.example(identifier)
     }
@@ -108,11 +108,12 @@ impl<'a, P> ModelTrait for Model<'a, P>
     type Label = P::Label;
     type Example = P::Example;
 
+    #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         self.problem.labels()
     }
 
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }

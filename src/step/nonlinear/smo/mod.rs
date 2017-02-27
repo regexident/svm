@@ -58,7 +58,6 @@ impl<M, C, I> Trait<M> for Step<C, I>
             ($e:expr) => (match $e { Some(e) => e, None => return None })
         }
         let SampleSet { lhs, rhs } = sample_set;
-        // let labels = (lhs.label, rhs.label);
         let identifiers = (lhs.identifier, rhs.identifier);
         let signs = (lhs.sign, rhs.sign);
         let alphas = (lhs.alpha, rhs.alpha);

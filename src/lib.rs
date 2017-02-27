@@ -80,9 +80,6 @@
 #[macro_use(expect)]
 extern crate expectest;
 
-#[cfg(test)]
-extern crate hprof;
-
 extern crate ordered_iter;
 extern crate rand;
 

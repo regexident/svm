@@ -17,7 +17,7 @@ vectors = "0.1"
 
 [dev-dependencies]
 expectest = "0.6"
-hprof = "0.1"
 
 [features]
 default = []
+inline_it = []

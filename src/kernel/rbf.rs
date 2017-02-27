@@ -17,19 +17,19 @@ pub struct Kernel {
 
 impl Kernel {
     /// Creates new kernel with given parameters.
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new(sigma: f64) -> Self {
         Kernel { gamma: 1.0 / (2.0 * sigma * sigma) }
     }
 
     /// Returns kernel's `gamma` parameter
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
     /// Returns kernel's `sigma` parameter
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn get_sigma(&self) -> f64 {
         (1.0 / (2.0 * self.gamma)).sqrt()
     }
@@ -38,7 +38,7 @@ impl Kernel {
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait
 {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (-self.gamma * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
     }

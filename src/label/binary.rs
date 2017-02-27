@@ -21,7 +21,7 @@ pub enum Label {
 }
 
 impl LabelTrait for Label {
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         self == rhs
     }
@@ -31,7 +31,7 @@ impl Trait for Label {}
 
 impl Not for Label {
     type Output = Self;
-    #[inline]
+    #[cfg_attr(feature="inline_it", inline)]
     fn not(self) -> Self::Output {
         match self {
             Label::Positive => Label::Negative,
