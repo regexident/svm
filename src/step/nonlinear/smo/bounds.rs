@@ -17,6 +17,7 @@ pub struct Output {
 pub struct Bounds;
 
 impl Bounds {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
         let Input { c, tolerance, equal_signs, alphas } = input;

@@ -31,6 +31,7 @@ impl Default for Heuristic {
 }
 
 impl Trait for Heuristic {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
         where M: ModelTrait,

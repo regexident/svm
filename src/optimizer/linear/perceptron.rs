@@ -38,6 +38,7 @@ impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
           M: ModelTrait,
           M::Example: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         assert!(parameters.batch_size >= 2);
         loop {

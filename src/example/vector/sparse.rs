@@ -29,16 +29,19 @@ impl<'a, T> NonlinearExampleTrait for &'a SparseVector<T> where T: Clone {}
 impl<T> WeightsTrait<SparseVector<T>> for SparseVector<f64>
     where T: Clone + Into<f64>
 {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn apply_example(&mut self, example: &SparseVector<T>, factor: f64) {
         self.add_assign_scaled(example, factor)
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn apply_gradient(&mut self, gradient: &Self) {
         self.add_assign(gradient)
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn dot_product(&self, rhs: &SparseVector<T>) -> f64 {
         self.dot(rhs)

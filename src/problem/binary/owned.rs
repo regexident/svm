@@ -26,6 +26,7 @@ impl<L, E> Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator
@@ -53,11 +54,13 @@ impl<L, E> ProblemTrait for Problem<L, E>
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn identifiers(&self) -> Self::Identifiers {
         0..(self.examples.len())
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
@@ -69,6 +72,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
@@ -80,6 +84,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.examples.len() {
@@ -94,6 +99,7 @@ impl<L, E> BinaryProblemTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         &self.labels

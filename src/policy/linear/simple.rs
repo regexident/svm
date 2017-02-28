@@ -48,6 +48,7 @@ impl<M> Trait<M> for Policy
           M::Example: ExampleTrait,
           <M::Example as ExampleTrait>::Weights: MulAssign<f64>
 {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn eval(&mut self,
             _model: &M,

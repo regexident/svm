@@ -19,6 +19,7 @@ pub struct Output {
 pub struct Bias;
 
 impl Bias {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
         let Input { c, bias, signs, margins, alphas_old, alphas_new, kernels } = input;

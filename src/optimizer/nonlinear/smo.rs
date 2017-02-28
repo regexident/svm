@@ -36,6 +36,7 @@ impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
           M: ModelTrait,
           M::Example: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         loop {
             let sample_set = self.heuristic.apply(&model, &parameters);

@@ -49,6 +49,7 @@ impl<M, C, I> Trait<M> for Step<C, I>
           C: CacheTrait<Identifier = I>,
           I: IdentifierTrait + ::std::fmt::Debug
 {
+    #[cfg_attr(feature="flame_it", flame)]
     fn eval(&mut self,
             model: &M,
             sample_set: SampleSet<M::Identifier>,

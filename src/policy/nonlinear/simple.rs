@@ -31,7 +31,7 @@ impl Policy {
 
 impl Default for Policy {
     fn default() -> Policy {
-        Policy::new(1000)
+        Policy::new(100)
     }
 }
 
@@ -39,6 +39,7 @@ impl<M> Trait<M> for Policy
     where M: ModelTrait,
           M::Example: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn eval(&mut self,
             _model: &M,

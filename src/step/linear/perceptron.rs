@@ -23,6 +23,7 @@ impl<M> Trait<M> for Step
     where M: OptimizableLinearModelTrait,
           M::Example: ExampleTrait
 {
+    #[cfg_attr(feature="flame_it", flame)]
     fn eval(&mut self,
             model: &M,
             sample_set: SampleSet<M::Identifier>,

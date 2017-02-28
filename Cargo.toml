@@ -14,10 +14,13 @@ version = "0.1.0"
 ordered_iter = "0.1"
 rand = "0.3"
 vectors = "0.1"
+flame = { version = "^0.1.11", optional = true }
+flamer = { git = "https://github.com/llogiq/flamer.git", optional = true }
 
 [dev-dependencies]
 expectest = "0.6"
 
 [features]
 default = []
+flame_it = ["flame", "flamer"]
 inline_it = []

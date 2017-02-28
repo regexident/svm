@@ -80,6 +80,7 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
     type Label = P::Label;
     type Example = P::Example;
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         self.problem.labels()

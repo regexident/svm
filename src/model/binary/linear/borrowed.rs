@@ -73,6 +73,7 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Example>) {
         let Gradient { bias, weights } = gradient;
@@ -108,11 +109,13 @@ impl<'a, P> ModelTrait for Model<'a, P>
     type Label = P::Label;
     type Example = P::Example;
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> &(Self::Label, Self::Label) {
         self.problem.labels()
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
