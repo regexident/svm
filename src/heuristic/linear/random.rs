@@ -38,9 +38,9 @@ impl Trait for Heuristic {
               M::Example: ExampleTrait
     {
         let sub_batch_size = parameters.batch_size / 2;
-        let &(ref lhs_label, ref rhs_label) = model.labels();
-        let lhs_iter = model.identifiers_for(lhs_label);
-        let rhs_iter = model.identifiers_for(rhs_label);
+        let (lhs_label, rhs_label) = model.labels();
+        let lhs_iter = model.identifiers(lhs_label);
+        let rhs_iter = model.identifiers(rhs_label);
         let lhs = rand::sample(&mut self.rng, lhs_iter, sub_batch_size)
             .into_iter()
             .map(|identifier| {

@@ -6,6 +6,7 @@
 
 use std::fmt;
 use std::iter::FromIterator;
+use std::ops::Range;
 use std::slice::Iter as VecIter;
 use std::vec::IntoIter as VecIntoIter;
 
@@ -15,7 +16,10 @@ use kernel::Trait as KernelTrait;
 use label::binary::Trait as LabelTrait;
 use model::binary::nonlinear::Trait as NonlinearModelTrait;
 use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use problem::Trait as ProblemTrait;
+use problem::binary::Trait as BinaryProblemTrait;
+use topic::binary::Trait as BinaryTopicTrait;
+use topic::Trait as TopicTrait;
 
 use model::binary::nonlinear::borrowed::Model as BorrowedModel;
 
@@ -26,6 +30,7 @@ pub struct Model<L, E, K>
           K: KernelTrait<E>
 {
     labels: (L, L),
+    ranges: (Range<usize>, Range<usize>),
     kernel: K,
     bias: f64,
     supports: Vec<(E, f64)>,
@@ -42,6 +47,7 @@ impl<L, E, K> Model<L, E, K>
     {
         Model {
             labels: labels,
+            ranges: (0..0, 0..0), // FIXME!!
             kernel: kernel,
             bias: bias,
             supports: Vec::from_iter(supports),
@@ -52,6 +58,7 @@ impl<L, E, K> Model<L, E, K>
     pub fn default(labels: (L, L), kernel: K) -> Self {
         Model {
             labels: labels,
+            ranges: (0..0, 0..0),
             kernel: kernel,
             bias: 0.0,
             supports: Vec::new(),
@@ -60,14 +67,17 @@ impl<L, E, K> Model<L, E, K>
 }
 
 impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Label, P::Example, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Label: LabelTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
 {
     fn from(borrowed: BorrowedModel<'a, P, K>) -> Self {
-        let labels = borrowed.labels().clone();
+        let labels = {
+            let (lhs_label, rhs_label) = borrowed.labels();
+            (lhs_label.clone(), rhs_label.clone())
+        };
         let kernel = borrowed.kernel().clone();
         let bias = borrowed.bias();
         let alphas = borrowed.into_iter();
@@ -75,18 +85,83 @@ impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Label, P::Example, K>
     }
 }
 
-impl<L, E, K> ModelTrait for Model<L, E, K>
+impl<L, E, K> TopicTrait for Model<L, E, K>
     where L: LabelTrait,
           E: ExampleTrait,
           K: KernelTrait<E>
 {
     type Label = L;
     type Example = E;
+}
 
-    fn labels(&self) -> &(Self::Label, Self::Label) {
-        &self.labels
+impl<L, E, K> BinaryTopicTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
+          K: KernelTrait<E>
+{
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn labels(&self) -> (&Self::Label, &Self::Label) {
+        (&self.labels.0, &self.labels.1)
+    }
+}
+
+impl<L, E, K> ProblemTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
+          K: KernelTrait<E>
+{
+    type Identifier = usize;
+    type Identifiers = Range<usize>;
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+        if self.labels.0 == *label {
+            self.ranges.0.clone()
+        } else if self.labels.1 == *label {
+            self.ranges.1.clone()
+        } else {
+            panic!("Unrecognized label");
+        }
     }
 
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+        if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
+            &self.labels.0
+        } else if (self.ranges.1.start <= *identifier) && (self.ranges.1.end > *identifier) {
+            &self.labels.1
+        } else {
+            panic!("Unrecognized identifier");
+        }
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn example(&self, identifier: &Self::Identifier) -> &E {
+        if *identifier < self.supports.len() {
+            &self.supports[*identifier].0
+        } else {
+            panic!("Unrecognized identifier");
+        }
+    }
+}
+
+impl<L, E, K> BinaryProblemTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
+          K: KernelTrait<E>
+{
+}
+
+impl<L, E, K> ModelTrait for Model<L, E, K>
+    where L: LabelTrait,
+          E: ExampleTrait,
+          K: KernelTrait<E>
+{
+    #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &E) -> f64 {
         let &Model { ref kernel, bias, ref supports, .. } = self;
@@ -111,6 +186,12 @@ impl<L, E, K> NonlinearModelTrait for Model<L, E, K>
     #[cfg_attr(feature="inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn alpha(&self, identifier: &Self::Identifier) -> f64 {
+        self.supports.get(*identifier).map_or(0.0, |&(_, ref a)| *a)
     }
 }
 

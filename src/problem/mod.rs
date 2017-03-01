@@ -6,19 +6,15 @@
 
 pub mod binary;
 
-use example::Trait as ExampleTrait;
 use identifier::Trait as IdentifierTrait;
-use label::Trait as LabelTrait;
+use topic::Trait as TopicTrait;
 
 /// A trait for problems.
-pub trait Trait {
-    type Label: LabelTrait;
-    type Example: ExampleTrait;
+pub trait Trait: TopicTrait {
     type Identifier: IdentifierTrait;
     type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
 
-    fn identifiers(&self) -> Self::Identifiers;
-    fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers;
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
 }

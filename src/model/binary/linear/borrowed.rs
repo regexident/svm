@@ -11,14 +11,17 @@ use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use problem::Trait as ProblemTrait;
+use problem::binary::Trait as BinaryProblemTrait;
+use topic::binary::Trait as BinaryTopicTrait;
+use topic::Trait as TopicTrait;
 use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
 
 /// Linear binary model used for optimization.
 pub struct Model<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait
 {
     problem: &'a P,
@@ -27,7 +30,7 @@ pub struct Model<'a, P>
 }
 
 impl<'a, P> Model<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait
 {
     #[cfg_attr(feature="inline_it", inline)]
@@ -49,8 +52,67 @@ impl<'a, P> Model<'a, P>
     }
 }
 
+impl<'a, P> TopicTrait for Model<'a, P>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait
+{
+    type Label = P::Label;
+    type Example = P::Example;
+}
+
+impl<'a, P> BinaryTopicTrait for Model<'a, P>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait
+{
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn labels(&self) -> (&Self::Label, &Self::Label) {
+        self.problem.labels()
+    }
+}
+
+impl<'a, P> ProblemTrait for Model<'a, P>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait
+{
+    type Identifier = P::Identifier;
+    type Identifiers = P::Identifiers;
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+        self.problem.identifiers(label)
+    }
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+        self.problem.label(identifier)
+    }
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
+        self.problem.example(identifier)
+    }
+}
+
+impl<'a, P> BinaryProblemTrait for Model<'a, P>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait
+{
+}
+
+impl<'a, P> ModelTrait for Model<'a, P>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait
+{
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn margin(&self, example: &P::Example) -> f64 {
+        self.bias + self.weights.dot_product(example)
+    }
+}
+
 impl<'a, P> LinearModelTrait for Model<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait
 {
     #[cfg_attr(feature="inline_it", inline)]
@@ -65,14 +127,11 @@ impl<'a, P> LinearModelTrait for Model<'a, P>
 }
 
 impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           P::Identifiers: Clone
 {
-    type Identifier = P::Identifier;
-    type Identifiers = P::Identifiers;
-
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Example>) {
@@ -80,50 +139,10 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
         self.bias += bias;
         self.weights.apply_gradient(&weights);
     }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers(&self) -> Self::Identifiers {
-        self.problem.identifiers()
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers_for(&self, label: &P::Label) -> Self::Identifiers {
-        self.problem.identifiers_for(label)
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
-        self.problem.label(identifier)
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example {
-        self.problem.example(identifier)
-    }
-}
-
-impl<'a, P> ModelTrait for Model<'a, P>
-    where P: 'a + ProblemTrait,
-          P::Example: ExampleTrait
-{
-    type Label = P::Label;
-    type Example = P::Example;
-
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
-    fn labels(&self) -> &(Self::Label, Self::Label) {
-        self.problem.labels()
-    }
-
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
-    fn margin(&self, example: &P::Example) -> f64 {
-        self.bias + self.weights.dot_product(example)
-    }
 }
 
 impl<'a, P> fmt::Debug for Model<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           <P::Example as ExampleTrait>::Weights: fmt::Debug
 {

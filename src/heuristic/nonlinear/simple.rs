@@ -35,7 +35,7 @@ impl Trait for Heuristic {
         where M: NonlinearModelTrait,
               M::Example: ExampleTrait
     {
-        let &(ref lhs_label, ref rhs_label) = model.labels();
+        let (lhs_label, rhs_label) = model.labels();
         let random_label = || {
             if rand::random::<bool>() {
                 lhs_label
@@ -44,7 +44,7 @@ impl Trait for Heuristic {
             }
         };
         let label = random_label();
-        let identifiers = model.identifiers_for(label);
+        let identifiers = model.identifiers(label);
         // FIXME: This always starts at beginning of `identifiers`.
         //        while SMO chooses `lhs` via round-robin for-loop.
         //        Could this cause solver to get stuck on an example?
@@ -65,7 +65,7 @@ impl Trait for Heuristic {
         });
         violator.map(|lhs| {
             let label = random_label();
-            let identifiers = model.identifiers_for(rhs_label);
+            let identifiers = model.identifiers(rhs_label);
             let identifier = rand::sample(&mut self.rng, identifiers, 1)[0];
             let example = model.example(&identifier);
             let alpha = model.alpha(&identifier);

@@ -11,6 +11,8 @@ use label::binary::Trait as LabelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use model::binary::Trait as ModelTrait;
 use problem::binary::Trait as ProblemTrait;
+use topic::binary::Trait as BinaryTopicTrait;
+use topic::Trait as TopicTrait;
 use weights::Trait as WeightsTrait;
 
 use model::binary::linear::borrowed::Model as BorrowedModel;
@@ -55,9 +57,40 @@ impl<'a, P> From<BorrowedModel<'a, P>> for Model<P::Label, P::Example>
 {
     #[cfg_attr(feature="inline_it", inline)]
     fn from(borrowed: BorrowedModel<'a, P>) -> Self {
-        Self::new(borrowed.labels().clone(),
-                  borrowed.bias(),
-                  borrowed.weights().clone())
+        let labels = {
+            let (lhs_label, rhs_label) = borrowed.labels();
+            (lhs_label.clone(), rhs_label.clone())
+        };
+        let bias = borrowed.bias();
+        let weights = borrowed.weights().clone();
+        Self::new(labels, bias, weights)
+    }
+}
+
+impl<L, E> TopicTrait for Model<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
+    type Label = L;
+    type Example = E;
+}
+
+impl<L, E> BinaryTopicTrait for Model<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
+    fn labels(&self) -> (&Self::Label, &Self::Label) {
+        (&self.labels.0, &self.labels.1)
+    }
+}
+
+impl<L, E> ModelTrait for Model<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
+    #[cfg_attr(feature="inline_it", inline)]
+    fn margin(&self, example: &Self::Example) -> f64 {
+        self.bias + self.weights.dot_product(example)
     }
 }
 
@@ -73,23 +106,6 @@ impl<L, E> LinearModelTrait for Model<L, E>
     #[cfg_attr(feature="inline_it", inline)]
     fn weights(&self) -> &E::Weights {
         &self.weights
-    }
-}
-
-impl<L, E> ModelTrait for Model<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
-{
-    type Label = L;
-    type Example = E;
-
-    fn labels(&self) -> &(Self::Label, Self::Label) {
-        &self.labels
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn margin(&self, example: &Self::Example) -> f64 {
-        self.bias + self.weights.dot_product(example)
     }
 }
 

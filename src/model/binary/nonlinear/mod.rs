@@ -9,22 +9,23 @@ pub mod owned;
 
 use kernel::Trait as KernelTrait;
 use model::binary::Trait as ModelTrait;
+use problem::binary::Trait as BinaryProblemTrait;
 
 /// A trait for non-linear binary models.
-pub trait Trait: ModelTrait {
+pub trait Trait: ModelTrait + BinaryProblemTrait {
     type Kernel: KernelTrait<Self::Example>;
 
-    fn bias(&self) -> f64;
     fn kernel(&self) -> &Self::Kernel;
+    fn bias(&self) -> f64;
+
+    fn alpha(&self, identifier: &Self::Identifier) -> f64;
 }
 
 pub mod optimizable {
     //! Models used to optimize non-linear binary problem solutions.
 
     use example::nonlinear::Trait as ExampleTrait;
-    use identifier::Trait as IdentifierTrait;
     use model::binary::nonlinear::Trait as NonlinearModelTrait;
-    use model::binary::Trait as ModelTrait;
 
     use gradient::nonlinear::Gradient;
 
@@ -32,17 +33,6 @@ pub mod optimizable {
     pub trait Trait: NonlinearModelTrait
         where Self::Example: ExampleTrait
     {
-        type Identifier: IdentifierTrait;
-        type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
-
         fn update(&mut self, gradient: Gradient<Self::Identifier>);
-
-        // FIXME: Move these methods into `model::Trait`:
-        fn identifiers(&self) -> Self::Identifiers;
-        fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers;
-        fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
-        fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;
-        // FIXME: Move this method into `model::nonlinear::Trait`:
-        fn alpha(&self, identifier: &Self::Identifier) -> f64;
     }
 }

@@ -16,14 +16,17 @@ use kernel::Trait as KernelTrait;
 use model::binary::nonlinear::optimizable::Trait as OptimizableLinearModelTrait;
 use model::binary::nonlinear::Trait as NonlinearModelTrait;
 use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use problem::Trait as ProblemTrait;
+use problem::binary::Trait as BinaryProblemTrait;
+use topic::binary::Trait as BinaryTopicTrait;
+use topic::Trait as TopicTrait;
 
 use gradient::nonlinear::Gradient;
 use lagrange::Multiplier as LagrangeMultiplier;
 
 /// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: 'a + KernelTrait<P::Example>
@@ -35,7 +38,7 @@ pub struct Model<'a, P, K>
 }
 
 impl<'a, P, K> Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
@@ -71,21 +74,68 @@ impl<'a, P, K> Model<'a, P, K>
     }
 }
 
-impl<'a, P, K> ModelTrait for Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+impl<'a, P, K> TopicTrait for Model<'a, P, K>
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
 {
     type Label = P::Label;
     type Example = P::Example;
+}
 
+impl<'a, P, K> BinaryTopicTrait for Model<'a, P, K>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          K: KernelTrait<P::Example>
+{
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    fn labels(&self) -> &(Self::Label, Self::Label) {
+    fn labels(&self) -> (&Self::Label, &Self::Label) {
         self.problem.labels()
     }
+}
 
+impl<'a, P, K> ProblemTrait for Model<'a, P, K>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          K: KernelTrait<P::Example>
+{
+    type Identifier = P::Identifier;
+    type Identifiers = P::Identifiers;
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+        self.problem.identifiers(label)
+    }
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+        self.problem.label(identifier)
+    }
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
+        self.problem.example(identifier)
+    }
+}
+
+impl<'a, P, K> BinaryProblemTrait for Model<'a, P, K>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          K: KernelTrait<P::Example>
+{
+}
+
+impl<'a, P, K> ModelTrait for Model<'a, P, K>
+    where P: 'a + BinaryProblemTrait,
+          P::Example: ExampleTrait,
+          P::Identifier: IdentifierTrait,
+          K: KernelTrait<P::Example>
+{
     #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
         self.alphas.iter().fold(self.bias, |sum, (identifier, alpha)| {
@@ -98,7 +148,7 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
 }
 
 impl<'a, P, K> NonlinearModelTrait for Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
@@ -114,10 +164,15 @@ impl<'a, P, K> NonlinearModelTrait for Model<'a, P, K>
     fn bias(&self) -> f64 {
         self.bias
     }
+
+    #[cfg_attr(feature="inline_it", inline)]
+    fn alpha(&self, identifier: &Self::Identifier) -> f64 {
+        self.alphas.get(identifier).map_or(0.0, |a| *a)
+    }
 }
 
 impl<'a, P, K> IntoIterator for Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           K: KernelTrait<P::Example>
@@ -139,15 +194,12 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
 }
 
 impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait,
           P::Identifiers: Clone,
           K: KernelTrait<P::Example>
 {
-    type Identifier = P::Identifier;
-    type Identifiers = P::Identifiers;
-
     #[cfg_attr(feature="inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Identifier>) {
         let Gradient { bias, alphas } = gradient;
@@ -161,35 +213,10 @@ impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
             }
         }
     }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers(&self) -> Self::Identifiers {
-        self.problem.identifiers()
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
-        self.problem.identifiers_for(label)
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
-        self.problem.label(identifier)
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
-        self.problem.example(identifier)
-    }
-
-    #[cfg_attr(feature="inline_it", inline)]
-    fn alpha(&self, identifier: &Self::Identifier) -> f64 {
-        self.alphas.get(identifier).map_or(0.0, |a| *a)
-    }
 }
 
 impl<'a, P, K> fmt::Debug for Model<'a, P, K>
-    where P: 'a + ProblemTrait + fmt::Debug,
+    where P: 'a + BinaryProblemTrait + fmt::Debug,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait + fmt::Debug,
           K: KernelTrait<P::Example> + fmt::Debug
@@ -210,7 +237,7 @@ impl<'a, P, K> fmt::Debug for Model<'a, P, K>
 }
 
 pub struct Iter<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait
 {
@@ -219,7 +246,7 @@ pub struct Iter<'a, P>
 }
 
 impl<'a, P> Iterator for Iter<'a, P>
-    where P: 'a + ProblemTrait,
+    where P: 'a + BinaryProblemTrait,
           P::Example: ExampleTrait,
           P::Identifier: IdentifierTrait
 {

@@ -11,6 +11,8 @@ use example::Trait as ExampleTrait;
 use label::binary::Trait as LabelTrait;
 use problem::binary::Trait as BinaryProblemTrait;
 use problem::Trait as ProblemTrait;
+use topic::binary::Trait as BinaryTopicTrait;
+use topic::Trait as TopicTrait;
 
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
@@ -27,6 +29,7 @@ impl<L, E> Problem<L, E>
           E: ExampleTrait
 {
     #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
     pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
         where I: IntoIterator<Item = E>,
               I::IntoIter: ExactSizeIterator
@@ -45,24 +48,35 @@ impl<L, E> Problem<L, E>
     }
 }
 
-impl<L, E> ProblemTrait for Problem<L, E>
+impl<L, E> TopicTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
     type Label = L;
     type Example = E;
+}
+
+impl<L, E> BinaryTopicTrait for Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn labels(&self) -> (&Self::Label, &Self::Label) {
+        (&self.labels.0, &self.labels.1)
+    }
+}
+
+impl<L, E> ProblemTrait for Problem<L, E>
+    where L: LabelTrait,
+          E: ExampleTrait
+{
     type Identifier = usize;
     type Identifiers = Range<usize>;
 
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers(&self) -> Self::Identifiers {
-        0..(self.examples.len())
-    }
-
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
-    fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers {
+    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
             self.ranges.0.clone()
         } else if self.labels.1 == *label {
@@ -99,11 +113,6 @@ impl<L, E> BinaryProblemTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
-    fn labels(&self) -> &(Self::Label, Self::Label) {
-        &self.labels
-    }
 }
 
 impl<L, E> fmt::Debug for Problem<L, E>
@@ -112,10 +121,10 @@ impl<L, E> fmt::Debug for Problem<L, E>
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
-        let lhs_examples: Vec<_> = self.examples[self.ranges.0.clone()].to_owned();
-        let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_examples);
-        let rhs_examples: Vec<_> = self.examples[self.ranges.1.clone()].to_owned();
-        let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_examples);
+        let lhs_count = self.identifiers(&self.labels.0).into_iter().count();
+        let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count);
+        let rhs_count = self.identifiers(&self.labels.1).into_iter().count();
+        let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count);
         let _ = write!(f, " }}");
         Ok(())
     }

@@ -106,4 +106,5 @@ pub mod parameters;
 pub mod policy;
 pub mod problem;
 pub mod step;
+pub mod topic;
 pub mod weights;

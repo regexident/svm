@@ -7,8 +7,7 @@
 pub mod owned;
 
 use problem::Trait as ProblemTrait;
+use topic::binary::Trait as TopicTrait;
 
 /// A trait for binary problems.
-pub trait Trait: ProblemTrait {
-    fn labels(&self) -> &(Self::Label, Self::Label);
-}
+pub trait Trait: TopicTrait + ProblemTrait {}

@@ -4,8 +4,8 @@
 
 //! Models used to store linear binary problem solutions.
 
-pub mod owned;
 pub mod borrowed;
+pub mod owned;
 
 use example::linear::Trait as ExampleTrait;
 use model::binary::Trait as ModelTrait;
@@ -22,25 +22,15 @@ pub mod optimizable {
     //! Models used to optimize linear binary problem solutions.
 
     use example::linear::Trait as ExampleTrait;
-    use identifier::Trait as IdentifierTrait;
     use model::binary::linear::Trait as LinearModelTrait;
-    use model::binary::Trait as ModelTrait;
+    use problem::binary::Trait as ProblemTrait;
 
     use gradient::linear::Gradient;
 
     /// A trait for optimizable linear binary models.
-    pub trait Trait: LinearModelTrait
+    pub trait Trait: LinearModelTrait + ProblemTrait
         where Self::Example: ExampleTrait
     {
-        type Identifier: IdentifierTrait;
-        type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
-
         fn update(&mut self, gradient: Gradient<Self::Example>);
-
-        // FIXME: Move these methods into `model::Trait`:
-        fn identifiers(&self) -> Self::Identifiers;
-        fn identifiers_for(&self, label: &Self::Label) -> Self::Identifiers;
-        fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
-        fn example(&self, identifier: &Self::Identifier) -> &<Self as ModelTrait>::Example;
     }
 }
