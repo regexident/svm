@@ -4,6 +4,7 @@
 
 //! Problems used to produce binary models for.
 
+pub mod borrowed;
 pub mod owned;
 
 use problem::Trait as ProblemTrait;

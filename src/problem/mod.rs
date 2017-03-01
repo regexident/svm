@@ -5,6 +5,7 @@
 //! Problems used to produce models for.
 
 pub mod binary;
+pub mod multi;
 
 use identifier::Trait as IdentifierTrait;
 use topic::Trait as TopicTrait;
