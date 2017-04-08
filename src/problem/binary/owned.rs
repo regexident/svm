@@ -35,6 +35,7 @@ impl<L, E> Problem<L, E>
               I::IntoIter: ExactSizeIterator
     {
         let ((lhs_label, lhs_into_iter), (rhs_label, rhs_into_iter)) = (lhs, rhs);
+        assert!(lhs_label != rhs_label);
         let (lhs_iter, rhs_iter) = (lhs_into_iter.into_iter(), rhs_into_iter.into_iter());
         let (lhs_len, rhs_len) = (lhs_iter.len(), rhs_iter.len());
         let labels = (lhs_label, rhs_label);

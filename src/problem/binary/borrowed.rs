@@ -29,6 +29,7 @@ impl<'a, P> Problem<'a, P>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn from(problem: &'a P, labels: (&'a P::Label, &'a P::Label)) -> Self {
+        assert!(labels.0 != labels.1);
         Problem {
             problem: problem,
             labels: labels,
