@@ -50,10 +50,11 @@ impl<M> Trait<M> for Policy
 {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    fn eval(&mut self,
-            _model: &M,
-            gradient: Option<Gradient<M::Example>>)
-            -> Action<Option<Gradient<M::Example>>> {
+    fn eval(
+        &mut self,
+        _model: &M,
+        gradient: Option<Gradient<M::Example>>
+    ) -> Action<Option<Gradient<M::Example>>> {
         gradient.map_or(Action::Stop, |mut gradient| {
             let c: f64 = self.epoch as f64;
             let m: f64 = self.max_epochs as f64;

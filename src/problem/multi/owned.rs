@@ -71,7 +71,10 @@ impl<L, E> MultiTopicTrait for Problem<L, E>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> Self::Labels {
-        self.label_ranges.keys().cloned().collect()
+        self.label_ranges
+            .keys()
+            .cloned()
+            .collect()
     }
 }
 
@@ -94,11 +97,11 @@ impl<L, E> ProblemTrait for Problem<L, E>
         self.label_ranges
             .iter()
             .find(|&(_, ref range)| {
-                // FIXME: Migrate to `Range*::contains` once
-                // https://github.com/rust-lang/rust/issues/32311 has been accepted:
-                // range.contains(identifier)
-                (range.start <= *identifier) && (range.end > *identifier)
-            })
+                      // FIXME: Migrate to `Range*::contains` once
+                      // https://github.com/rust-lang/rust/issues/32311 has been accepted:
+                      // range.contains(identifier)
+                      (range.start <= *identifier) && (range.end > *identifier)
+                  })
             .map(|(label, _)| label)
             .expect("Unrecognized identifier")
     }

@@ -45,16 +45,17 @@ impl<C, I> Step<C, I>
 
 impl<M, C, I> Trait<M> for Step<C, I>
     where M: ModelTrait<Identifier = I>,
-          M::Example: ExampleTrait + ::std::fmt::Debug,
+          M::Example: ExampleTrait,
           C: CacheTrait<Identifier = I>,
-          I: IdentifierTrait + ::std::fmt::Debug
+          I: IdentifierTrait
 {
     #[cfg_attr(feature="flame_it", flame)]
-    fn eval(&mut self,
-            model: &M,
-            sample_set: SampleSet<M::Identifier>,
-            parameters: &Parameters)
-            -> Option<Gradient<M::Identifier>> {
+    fn eval(
+        &mut self,
+        model: &M,
+        sample_set: SampleSet<M::Identifier>,
+        parameters: &Parameters
+    ) -> Option<Gradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => (match $e { Some(e) => e, None => return None })
         }
@@ -70,34 +71,37 @@ impl<M, C, I> Trait<M> for Step<C, I>
         let tolerance = parameters.tolerance;
         let equal_signs = signs.0.is_sign_positive() == signs.1.is_sign_positive();
 
-        let BoundsOutput { low, high } = get!(Bounds::calculate(BoundsInput {
+        let bounds_input = BoundsInput {
             c: c,
             tolerance: tolerance,
             equal_signs: equal_signs,
             alphas: alphas,
-        }));
+        };
+        let BoundsOutput { low, high } = get!(Bounds::calculate(bounds_input));
 
         let bounds = (low, high);
 
-        let KernelsOutput { eta, ii, ij, jj } = get!(Kernels::calculate(KernelsInput {
+        let kernels_input = KernelsInput {
             identifiers: &identifiers,
             examples: examples,
             kernel: model.kernel(),
             cache: &mut self.cache,
-        }));
+        };
+        let KernelsOutput { eta, ii, ij, jj } = get!(Kernels::calculate(kernels_input));
 
-        let AlphasOutput { alphas: new_alphas } = get!(Alphas::calculate(AlphasInput {
+        let alphas_input = AlphasInput {
             eta: eta,
             tolerance: tolerance,
             signs: signs,
             alphas: alphas,
             margins: margins,
             bounds: bounds,
-        }));
+        };
+        let AlphasOutput { alphas: new_alphas } = get!(Alphas::calculate(alphas_input));
 
         let kernels = (ii, ij, jj);
 
-        let BiasOutput { bias: new_bias } = get!(Bias::calculate(BiasInput {
+        let bias_input = BiasInput {
             c: c,
             bias: bias,
             signs: signs,
@@ -105,19 +109,18 @@ impl<M, C, I> Trait<M> for Step<C, I>
             alphas_old: alphas,
             alphas_new: new_alphas,
             kernels: kernels,
-        }));
+        };
+        let BiasOutput { bias: new_bias } = get!(Bias::calculate(bias_input));
 
         let bias_delta = new_bias - bias;
-        let alpha_deltas = vec![
-            LagrangeMultiplier {
-                identifier: identifiers.0,
-                alpha: new_alphas.0 - alphas.0
-            },
-            LagrangeMultiplier {
-                identifier: identifiers.1,
-                alpha: new_alphas.1 - alphas.1
-            },
-        ];
+        let alpha_deltas = vec![LagrangeMultiplier {
+                                    identifier: identifiers.0,
+                                    alpha: new_alphas.0 - alphas.0,
+                                },
+                                LagrangeMultiplier {
+                                    identifier: identifiers.1,
+                                    alpha: new_alphas.1 - alphas.1,
+                                }];
         Some(Gradient::new(bias_delta, alpha_deltas))
     }
 }
@@ -132,6 +135,7 @@ mod test {
 
     use model::binary::Trait as ModelTrait;
     use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+    use problem::Trait as ProblemTrait;
     use step::nonlinear::Trait;
 
     use cache::hashmap::Cache;
@@ -153,32 +157,30 @@ mod test {
             choices: Vec<(usize, usize)>,
             expected: Option<Gradient<usize>>,
         }
-        let positives = vec![
-            dense_vec![ 1.0, -1.0],
-            dense_vec![-1.0,  1.0],
-        ];
-        let negatives = vec![
-            dense_vec![ 1.0,  1.0],
-            dense_vec![-1.0, -1.0],
-        ];
+        let positives = vec![dense_vec![1.0, -1.0], dense_vec![-1.0, 1.0]];
+        let negatives = vec![dense_vec![1.0, 1.0], dense_vec![-1.0, -1.0]];
 
-        let subjects = vec![
-            Subject {
-                positives: positives.clone(),
-                negatives: negatives.clone(),
-                choices: vec![(0, 0), (0, 1), (1, 0), (1, 1), (2, 2), (2, 3), (3, 2), (3, 3)],
-                expected: None,
-            },
-            Subject {
-                positives: positives.clone(),
-                negatives: negatives.clone(),
-                choices: vec![(0, 2), (2, 0), (0, 3), (3, 0), (1, 2), (2, 1), (1, 3), (3, 1)],
-                expected: Some(Gradient::new(0.0, vec![
-                    Multiplier { identifier: 0, alpha: 1.0},
-                    Multiplier { identifier: 1, alpha: 1.0},
-                ])),
-            },
-        ];
+        let subjects =
+            vec![Subject {
+                     positives: positives.clone(),
+                     negatives: negatives.clone(),
+                     choices: vec![(0, 0), (0, 1), (1, 0), (1, 1), (2, 2), (2, 3), (3, 2), (3, 3)],
+                     expected: None,
+                 },
+                 Subject {
+                     positives: positives.clone(),
+                     negatives: negatives.clone(),
+                     choices: vec![(0, 2), (2, 0), (0, 3), (3, 0), (1, 2), (2, 1), (1, 3), (3, 1)],
+                     expected: Some(Gradient::new(0.0,
+                                                  vec![Multiplier {
+                                                           identifier: 0,
+                                                           alpha: 1.0,
+                                                       },
+                                                       Multiplier {
+                                                           identifier: 1,
+                                                           alpha: 1.0,
+                                                       }])),
+                 }];
         for subject in subjects {
             let problem = Problem::new((Label::Positive, subject.positives),
                                        (Label::Negative, subject.negatives));

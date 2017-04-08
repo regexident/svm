@@ -36,12 +36,10 @@ impl Trait for Heuristic {
               M::Example: ExampleTrait
     {
         let (lhs_label, rhs_label) = model.labels();
-        let random_label = || {
-            if rand::random::<bool>() {
-                lhs_label
-            } else {
-                rhs_label
-            }
+        let random_label = || if rand::random::<bool>() {
+            lhs_label
+        } else {
+            rhs_label
         };
         let label = random_label();
         let identifiers = model.identifiers(label);
@@ -61,8 +59,11 @@ impl Trait for Heuristic {
         });
         // let violator = Some(rand::sample(&mut self.rng, samples, 1)[0].clone());
         let violator = samples.find(|sample| {
-            Heuristic::violates_kkt(sample.sign, sample.margin, sample.alpha, parameters)
-        });
+                                        Heuristic::violates_kkt(sample.sign,
+                                                                sample.margin,
+                                                                sample.alpha,
+                                                                parameters)
+                                    });
         violator.map(|lhs| {
             let label = random_label();
             let identifiers = model.identifiers(rhs_label);

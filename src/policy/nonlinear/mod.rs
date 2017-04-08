@@ -17,10 +17,11 @@ pub trait Trait<M>
     where M: ModelTrait,
           M::Example: ExampleTrait
 {
-    fn eval(&mut self,
-            model: &M,
-            gradient: Option<Gradient<M::Identifier>>)
-            -> Action<Option<Gradient<M::Identifier>>>;
+    fn eval(
+        &mut self,
+        model: &M,
+        gradient: Option<Gradient<M::Identifier>>
+    ) -> Action<Option<Gradient<M::Identifier>>>;
 }
 
 /// Due to a [bug in the type inference](https://github.com/rust-lang/rust/issues/24735) one may
@@ -30,10 +31,11 @@ impl<M, F> Trait<M> for F
           M::Example: ExampleTrait,
           F: FnMut(&M, Option<Gradient<M::Identifier>>) -> Action<Option<Gradient<M::Identifier>>>
 {
-    fn eval(&mut self,
-            model: &M,
-            gradient: Option<Gradient<M::Identifier>>)
-            -> Action<Option<Gradient<M::Identifier>>> {
+    fn eval(
+        &mut self,
+        model: &M,
+        gradient: Option<Gradient<M::Identifier>>
+    ) -> Action<Option<Gradient<M::Identifier>>> {
         self(model, gradient)
     }
 }

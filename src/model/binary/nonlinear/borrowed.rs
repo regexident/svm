@@ -185,9 +185,9 @@ impl<'a, P, K> IntoIterator for Model<'a, P, K>
         let supports: Vec<_> = self.alphas
             .iter()
             .map(|(identifier, alpha)| {
-                let example = self.problem.example(identifier);
-                (example.clone(), *alpha)
-            })
+                     let example = self.problem.example(identifier);
+                     (example.clone(), *alpha)
+                 })
             .collect();
         IntoIter { inner: supports.into_iter() }
     }

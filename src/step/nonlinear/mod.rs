@@ -18,9 +18,10 @@ pub trait Trait<M>
     where M: ModelTrait,
           M::Example: ExampleTrait
 {
-    fn eval(&mut self,
-            model: &M,
-            sample_set: SampleSet<M::Identifier>,
-            parameters: &Parameters)
-            -> Option<Gradient<M::Identifier>>;
+    fn eval(
+        &mut self,
+        model: &M,
+        sample_set: SampleSet<M::Identifier>,
+        parameters: &Parameters
+    ) -> Option<Gradient<M::Identifier>>;
 }

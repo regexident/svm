@@ -83,25 +83,20 @@ mod test {
         where M: ModelTrait,
               M::Example: ExampleTrait
     {
-        fn eval(&mut self,
-                _model: &M,
-                _sample_set: SampleSet<M::Identifier>,
-                _parameters: &Parameters)
-                -> Option<Gradient<M::Example>> {
+        fn eval(
+            &mut self,
+            _model: &M,
+            _sample_set: SampleSet<M::Identifier>,
+            _parameters: &Parameters
+        ) -> Option<Gradient<M::Example>> {
             Some(Gradient::default())
         }
     }
 
     #[test]
     fn optimize() {
-        let positives = vec![
-            dense_vec![1.0, 1.0],
-        ];
-        let negatives = vec![
-            dense_vec![0.0, 0.0],
-            dense_vec![0.0, 1.0],
-            dense_vec![1.0, 0.0],
-        ];
+        let positives = vec![dense_vec![1.0, 1.0]];
+        let negatives = vec![dense_vec![0.0, 0.0], dense_vec![0.0, 1.0], dense_vec![1.0, 0.0]];
         let max_eta = 0.1;
         let max_epochs = 10;
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));

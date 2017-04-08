@@ -41,10 +41,11 @@ impl<M> Trait<M> for Policy
 {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    fn eval(&mut self,
-            _model: &M,
-            gradient: Option<Gradient<M::Identifier>>)
-            -> Action<Option<Gradient<M::Identifier>>> {
+    fn eval(
+        &mut self,
+        _model: &M,
+        gradient: Option<Gradient<M::Identifier>>
+    ) -> Action<Option<Gradient<M::Identifier>>> {
         if gradient.is_none() {
             self.passes += 1;
         } else {

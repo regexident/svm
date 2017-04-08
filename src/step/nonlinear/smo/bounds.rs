@@ -28,9 +28,9 @@ impl Bounds {
         };
         if (low - high).abs() >= tolerance {
             Some(Output {
-                low: low,
-                high: high,
-            })
+                     low: low,
+                     high: high,
+                 })
         } else {
             None
         }

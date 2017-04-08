@@ -65,8 +65,10 @@ impl<I> fmt::Debug for Gradient<I>
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "bias: {}, ", self.bias);
-        let strings: Vec<_> =
-            self.alphas.iter().map(|multiplier| format!("{:?}", multiplier)).collect();
+        let strings: Vec<_> = self.alphas
+            .iter()
+            .map(|multiplier| format!("{:?}", multiplier))
+            .collect();
         let _ = write!(f, "alphas: [{:?}]", strings.join(", "));
         let _ = write!(f, " }}");
         Ok(())

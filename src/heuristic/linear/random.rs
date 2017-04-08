@@ -44,19 +44,19 @@ impl Trait for Heuristic {
         let lhs = rand::sample(&mut self.rng, lhs_iter, sub_batch_size)
             .into_iter()
             .map(|identifier| {
-                Sample {
-                    identifier: identifier,
-                    sign: model.sign(lhs_label),
-                }
-            });
+                     Sample {
+                         identifier: identifier,
+                         sign: model.sign(lhs_label),
+                     }
+                 });
         let rhs = rand::sample(&mut self.rng, rhs_iter, sub_batch_size)
             .into_iter()
             .map(|identifier| {
-                Sample {
-                    identifier: identifier,
-                    sign: model.sign(rhs_label),
-                }
-            });
+                     Sample {
+                         identifier: identifier,
+                         sign: model.sign(rhs_label),
+                     }
+                 });
         let count = cmp::min(lhs.len(), rhs.len());
         let mut samples = vec![];
         for (lhs, rhs) in lhs.into_iter().take(count).zip(rhs.into_iter().take(count)) {

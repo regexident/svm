@@ -15,20 +15,19 @@ use parameters::linear::Parameters;
 
 /// Linear optimization step based on Perceptron.
 #[derive(Default)]
-pub struct Step {
-
-}
+pub struct Step {}
 
 impl<M> Trait<M> for Step
     where M: OptimizableLinearModelTrait,
           M::Example: ExampleTrait
 {
     #[cfg_attr(feature="flame_it", flame)]
-    fn eval(&mut self,
-            model: &M,
-            sample_set: SampleSet<M::Identifier>,
-            parameters: &Parameters)
-            -> Option<Gradient<M::Example>> {
+    fn eval(
+        &mut self,
+        model: &M,
+        sample_set: SampleSet<M::Identifier>,
+        parameters: &Parameters
+    ) -> Option<Gradient<M::Example>> {
         let results = sample_set.samples
             .into_iter()
             .map(|Sample { sign, identifier }| (sign, model.example(&identifier)))
@@ -94,8 +93,8 @@ mod test {
         };
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {
-            bias: 0.0,
-            weights: dense_vec![0.0, 0.2, 0.4],
-        }));
+                                             bias: 0.0,
+                                             weights: dense_vec![0.0, 0.2, 0.4],
+                                         }));
     }
 }

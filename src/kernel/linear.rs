@@ -9,9 +9,7 @@ use example::vector::Trait as VectorTrait;
 
 /// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
-pub struct Kernel {
-
-}
+pub struct Kernel {}
 
 impl<E> KernelTrait<E> for Kernel
     where E: VectorTrait

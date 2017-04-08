@@ -1,0 +1,2 @@
+error_on_line_overflow = false # <boolean> Default: true # Error if unable to get all lines within max_width
+fn_args_layout = 'Block' # [Visual|Block|BlockAlways] Default: Visual # Layout of function arguments

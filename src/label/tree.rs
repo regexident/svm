@@ -90,9 +90,8 @@ impl<T> LabelTrait for Label<T>
             (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) => (true, false, l, r),
             (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => (false, true, l, r),
         };
-        let equal_path = l_path.iter()
-            .zip(r_path.iter())
-            .fold(true, |flag, (l, r)| flag & (l == r));
+        let equal_path =
+            l_path.iter().zip(r_path.iter()).fold(true, |flag, (l, r)| flag & (l == r));
         (l_inclusive != r_inclusive) ^ equal_path
     }
 }

@@ -76,20 +76,16 @@ mod test {
 
     #[test]
     fn optimize() {
-        let positives = vec![
-            dense_vec![-0.4326,  1.1909],
-            dense_vec![ 3.0000,  4.0000],
-            dense_vec![ 0.1253, -0.0376],
-            dense_vec![ 0.2877,  0.3273],
-            dense_vec![-1.1465,  0.1746],
-        ];
-        let negatives = vec![
-            dense_vec![1.8133, 2.1139],
-            dense_vec![2.7258, 3.0668],
-            dense_vec![1.4117, 2.0593],
-            dense_vec![4.1832, 1.9044],
-            dense_vec![1.8636, 1.1677],
-        ];
+        let positives = vec![dense_vec![-0.4326, 1.1909],
+                             dense_vec![3.0000, 4.0000],
+                             dense_vec![0.1253, -0.0376],
+                             dense_vec![0.2877, 0.3273],
+                             dense_vec![-1.1465, 0.1746]];
+        let negatives = vec![dense_vec![1.8133, 2.1139],
+                             dense_vec![2.7258, 3.0668],
+                             dense_vec![1.4117, 2.0593],
+                             dense_vec![4.1832, 1.9044],
+                             dense_vec![1.8636, 1.1677]];
         let max_passes = 100;
         let problem = Problem::new((Label::Positive, positives.clone()),
                                    (Label::Negative, negatives.clone()));
