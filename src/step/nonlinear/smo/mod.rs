@@ -27,27 +27,28 @@ use step::nonlinear::smo::kernels::{Kernels, Input as KernelsInput, Output as Ke
 
 /// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
-pub struct Step<C, I>
-    where C: CacheTrait<Identifier = I>,
-          I: IdentifierTrait
+pub struct Step<C>
+    where C: CacheTrait
 {
     cache: C,
 }
 
-impl<C, I> Step<C, I>
-    where C: CacheTrait<Identifier = I>,
-          I: IdentifierTrait
+impl<C> Step<C>
+    where C: CacheTrait
 {
-    pub fn new(cache: C) -> Self {
+    pub fn new<I>(cache: C) -> Self
+        where C: CacheTrait<Identifier = I>,
+              I: IdentifierTrait
+    {
         Step { cache: cache }
     }
 }
 
-impl<M, C, I> Trait<M> for Step<C, I>
-    where M: ModelTrait<Identifier = I>,
+impl<M, C> Trait<M> for Step<C>
+    where M: ModelTrait,
+          C: CacheTrait<Identifier = M::Identifier>,
           M::Example: ExampleTrait,
-          C: CacheTrait<Identifier = I>,
-          I: IdentifierTrait
+          C: CacheTrait
 {
     #[cfg_attr(feature="flame_it", flame)]
     fn eval(
@@ -59,11 +60,12 @@ impl<M, C, I> Trait<M> for Step<C, I>
         macro_rules! get {
             ($e:expr) => (match $e { Some(e) => e, None => return None })
         }
-        let SampleSet { lhs, rhs } = sample_set;
-        let identifiers = (lhs.identifier, rhs.identifier);
-        let signs = (lhs.sign, rhs.sign);
-        let alphas = (lhs.alpha, rhs.alpha);
-        let margins = (lhs.margin, rhs.margin);
+        let SampleSet {
+            identifiers,
+            signs,
+            alphas,
+            margins,
+        } = sample_set;
         let examples = (model.example(&identifiers.0), model.example(&identifiers.1));
 
         let c = parameters.c;
@@ -134,7 +136,6 @@ mod test {
     use std::iter::FromIterator;
 
     use model::binary::Trait as ModelTrait;
-    use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
     use problem::Trait as ProblemTrait;
     use step::nonlinear::Trait;
 
@@ -189,22 +190,21 @@ mod test {
                 let model = Model::default(&problem, kernel);
                 let cache = Cache::default();
                 let mut step = Step::new(cache);
+                let lhs_identifier = identifiers.0;
                 let lhs_sample = Sample {
-                    identifier: identifiers.0,
                     sign: model.sign(model.label(&identifiers.0)),
                     alpha: 0.0,
                     margin: model.margin(model.example(&identifiers.0)),
                 };
+                let rhs_identifier = identifiers.1;
                 let rhs_sample = Sample {
-                    identifier: identifiers.1,
                     sign: model.sign(model.label(&identifiers.1)),
                     alpha: 0.0,
                     margin: model.margin(model.example(&identifiers.1)),
                 };
-                let sample_set = SampleSet {
-                    lhs: lhs_sample,
-                    rhs: rhs_sample,
-                };
+                let identifiers = (lhs_identifier, rhs_identifier);
+                let samples = (lhs_sample, rhs_sample);
+                let sample_set = SampleSet::new(identifiers, samples);
                 let parameters = Parameters {
                     c: 1.0,
                     tolerance: 0.0001,

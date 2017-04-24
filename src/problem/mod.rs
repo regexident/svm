@@ -8,14 +8,17 @@ pub mod binary;
 pub mod multi;
 
 use identifier::Trait as IdentifierTrait;
+use sampler::Trait as SamplerTrait;
 use topic::Trait as TopicTrait;
 
 /// A trait for problems.
 pub trait Trait: TopicTrait {
     type Identifier: IdentifierTrait;
     type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
+    type Sampler: SamplerTrait<Identifier = Self::Identifier>;
 
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler;
 }

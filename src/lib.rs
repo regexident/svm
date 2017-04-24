@@ -105,6 +105,7 @@ pub mod optimizer;
 pub mod parameters;
 pub mod policy;
 pub mod problem;
+pub mod sampler;
 pub mod step;
 pub mod topic;
 pub mod weights;

@@ -15,31 +15,46 @@ use parameters::nonlinear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
-pub struct Sample<I> {
-    pub identifier: I,
+pub struct Sample {
     pub sign: f64,
     pub alpha: f64,
     pub margin: f64,
 }
 
+impl Sample {
+    /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
+    pub fn violates_kkt(&self, parameters: &Parameters) -> bool {
+        let e = self.margin - self.sign;
+        ((e < -parameters.tolerance) && (self.alpha < parameters.c)) ||
+        ((e > parameters.tolerance) && (self.alpha > 0.0))
+    }
+}
+
 /// Sample set of instances returned by heuristic.
 #[derive(Clone)]
 pub struct SampleSet<I> {
-    pub lhs: Sample<I>,
-    pub rhs: Sample<I>,
+    pub identifiers: (I, I),
+    pub signs: (f64, f64),
+    pub alphas: (f64, f64),
+    pub margins: (f64, f64),
+}
+
+impl<I> SampleSet<I> {
+    pub fn new(identifiers: (I, I), samples: (Sample, Sample)) -> Self {
+        SampleSet {
+            identifiers: (identifiers.0, identifiers.1),
+            signs: (samples.0.sign, samples.1.sign),
+            alphas: (samples.0.alpha, samples.1.alpha),
+            margins: (samples.0.margin, samples.1.margin),
+        }
+    }
 }
 
 /// A trait for Heuristics.
-pub trait Trait {
+pub trait Trait<M>
+    where M: NonlinearModelTrait,
+          M::Example: ExampleTrait
+{
     /// Returns an optimal sample pair for a given model.
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>
-        where M: NonlinearModelTrait,
-              M::Example: ExampleTrait;
-
-    /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
-    fn violates_kkt(sign: f64, margin: f64, alpha: f64, parameters: &Parameters) -> bool {
-        let e = margin - sign;
-        ((e < -parameters.tolerance) && (alpha < parameters.c)) ||
-        ((e > parameters.tolerance) && (alpha > 0.0))
-    }
+    fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>;
 }

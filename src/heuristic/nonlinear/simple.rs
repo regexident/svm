@@ -5,82 +5,51 @@
 use example::nonlinear::Trait as ExampleTrait;
 use heuristic::nonlinear::Trait;
 use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+use sampler::Trait as SamplerTrait;
 
-use heuristic::nonlinear::{Parameters, Sample, SampleSet};
-
-use rand;
+use heuristic::nonlinear::{Parameters, SampleSet};
 
 /// A Heuristic based on simplified SMO paper.
 ///
 /// The heuristic returns a pair of langrange modifiers consisting of:
 ///
-/// - The lhs langrange modifier returned by the problem's `Identifier`
-/// iterator which violates the Karush–Kuhn–Tucker (KKT) condition.
+/// - The lhs langrange modifier returned by the problem's sampler
+///   which violates the Karush–Kuhn–Tucker (KKT) condition.
 /// - A randomly selected langrange modifier.
 pub struct Heuristic {
-    rng: rand::XorShiftRng,
+    i: usize, j: usize,
 }
 
 impl Default for Heuristic {
     #[cfg_attr(feature="inline_it", inline)]
     fn default() -> Self {
-        Heuristic { rng: rand::weak_rng() }
+        Heuristic { i: 0, j: 0 }
     }
 }
 
-impl Trait for Heuristic {
+impl<M> Trait<M> for Heuristic
+    where M: NonlinearModelTrait,
+          M::Example: ExampleTrait
+{
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>
-        where M: NonlinearModelTrait,
-              M::Example: ExampleTrait
-    {
+    fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         let (lhs_label, rhs_label) = model.labels();
-        let random_label = || if rand::random::<bool>() {
-            lhs_label
+        let labels = [lhs_label, rhs_label];
+        let lhs_label = labels[self.i & 0b1];
+        let lhs_sampler = model.sampler(lhs_label);
+        let lhs_identifier = lhs_sampler.one();
+        let lhs_sample = model.sample(&lhs_identifier);
+        if lhs_sample.violates_kkt(parameters) {
+            let rhs_label = labels[self.j & 0b1];
+            let rhs_sampler = model.sampler(rhs_label);
+            let rhs_identifier = rhs_sampler.one();
+            let rhs_sample = model.sample(&rhs_identifier);
+            self.j += 1;
+            Some(SampleSet::new((lhs_identifier, rhs_identifier), (lhs_sample, rhs_sample)))
         } else {
-            rhs_label
-        };
-        let label = random_label();
-        let identifiers = model.identifiers(label);
-        // FIXME: This always starts at beginning of `identifiers`.
-        //        while SMO chooses `lhs` via round-robin for-loop.
-        //        Could this cause solver to get stuck on an example?
-        let mut samples = identifiers.into_iter().map(|identifier| {
-            let example = model.example(&identifier);
-            let alpha = model.alpha(&identifier);
-            let margin = model.margin(example);
-            Sample {
-                identifier: identifier,
-                sign: model.sign(lhs_label),
-                alpha: alpha,
-                margin: margin,
-            }
-        });
-        // let violator = Some(rand::sample(&mut self.rng, samples, 1)[0].clone());
-        let violator = samples.find(|sample| {
-                                        Heuristic::violates_kkt(sample.sign,
-                                                                sample.margin,
-                                                                sample.alpha,
-                                                                parameters)
-                                    });
-        violator.map(|lhs| {
-            let label = random_label();
-            let identifiers = model.identifiers(rhs_label);
-            let identifier = rand::sample(&mut self.rng, identifiers, 1)[0];
-            let example = model.example(&identifier);
-            let alpha = model.alpha(&identifier);
-            let margin = model.margin(example);
-            let rhs = Sample {
-                identifier: identifier,
-                sign: model.sign(label),
-                alpha: alpha,
-                margin: margin,
-            };
-            SampleSet {
-                lhs: lhs,
-                rhs: rhs,
-            }
-        })
+            self.i += 1;
+            None
+        }
     }
 }

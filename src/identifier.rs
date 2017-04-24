@@ -17,8 +17,25 @@
 //! Implementors of `Identifier` are expected to be light-weight and cheaply copied.
 
 use std::hash::Hash;
+use std::ops::Range;
 
 /// A trait for identifying training examples.
 pub trait Trait: Eq + Ord + Hash + Copy {}
 
 impl<T> Trait for T where T: Eq + Ord + Hash + Copy {}
+
+pub struct Identifiers(Range<usize>);
+
+impl Identifiers {
+    pub fn new(range: Range<usize>) -> Self {
+        Identifiers(range)
+    }
+}
+
+impl Iterator for Identifiers {
+    type Item = usize;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        (self.0).next()
+    }
+}

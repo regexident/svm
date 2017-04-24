@@ -105,6 +105,7 @@ impl<'a, P, K> ProblemTrait for Model<'a, P, K>
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
+    type Sampler = P::Sampler;
 
     #[cfg_attr(feature="inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
@@ -119,6 +120,12 @@ impl<'a, P, K> ProblemTrait for Model<'a, P, K>
     #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
         self.problem.example(identifier)
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+        self.problem.sampler(label)
     }
 }
 
@@ -138,12 +145,14 @@ impl<'a, P, K> ModelTrait for Model<'a, P, K>
 {
     #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
-        self.alphas.iter().fold(self.bias, |sum, (identifier, alpha)| {
-            let support = self.problem.example(identifier);
-            let label = self.problem.label(identifier);
-            let sign = self.sign(label);
-            sum + alpha * sign * self.kernel.eval(example, support)
-        })
+        self.alphas
+            .iter()
+            .fold(self.bias, |sum, (identifier, alpha)| {
+                let support = self.problem.example(identifier);
+                let label = self.problem.label(identifier);
+                let sign = self.sign(label);
+                sum + alpha * sign * self.kernel.eval(example, support)
+            })
     }
 }
 

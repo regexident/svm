@@ -62,6 +62,7 @@ impl<'a, P> ProblemTrait for Problem<'a, P>
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
+    type Sampler = P::Sampler;
 
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
@@ -81,6 +82,12 @@ impl<'a, P> ProblemTrait for Problem<'a, P>
     #[cfg_attr(feature="inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &P::Example {
         self.problem.example(identifier)
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+        self.problem.sampler(label)
     }
 }
 

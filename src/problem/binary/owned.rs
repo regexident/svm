@@ -14,6 +14,8 @@ use problem::Trait as ProblemTrait;
 use topic::binary::Trait as BinaryTopicTrait;
 use topic::Trait as TopicTrait;
 
+use sampler::range::Sampler;
+
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
     where L: LabelTrait,
@@ -73,7 +75,8 @@ impl<L, E> ProblemTrait for Problem<L, E>
           E: ExampleTrait
 {
     type Identifier = usize;
-    type Identifiers = Range<usize>;
+    type Identifiers = Range<Self::Identifier>;
+    type Sampler = Sampler;
 
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
@@ -106,6 +109,18 @@ impl<L, E> ProblemTrait for Problem<L, E>
             &self.examples[*identifier]
         } else {
             panic!("Unrecognized identifier");
+        }
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+        if *label == self.labels.0 {
+            Sampler::new(self.ranges.0.clone())
+        } else if *label == self.labels.1 {
+            Sampler::new(self.ranges.1.clone())
+        } else {
+            panic!("Unrecognized label");
         }
     }
 }

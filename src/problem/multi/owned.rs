@@ -15,6 +15,7 @@ use topic::multi::Trait as MultiTopicTrait;
 use topic::Trait as TopicTrait;
 
 use label::multi::Trait as LabelTrait;
+use sampler::range::Sampler;
 
 /// Problem that owns its examples.
 pub struct Problem<L, E>
@@ -83,7 +84,8 @@ impl<L, E> ProblemTrait for Problem<L, E>
           E: ExampleTrait
 {
     type Identifier = usize;
-    type Identifiers = Range<usize>;
+    type Identifiers = Range<Self::Identifier>;
+    type Sampler = Sampler;
 
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
@@ -113,6 +115,16 @@ impl<L, E> ProblemTrait for Problem<L, E>
             &self.examples[*identifier]
         } else {
             panic!("Unrecognized identifier");
+        }
+    }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+        if let Some(range) = self.label_ranges.get(label) {
+            Sampler::new(range.clone())
+        } else {
+            panic!("Unrecognized label");
         }
     }
 }

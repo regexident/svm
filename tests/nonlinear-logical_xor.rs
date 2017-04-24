@@ -25,7 +25,6 @@ mod nonlinear {
 
     use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::nonlinear::Trait;
-    use suvema::problem::Trait as ProblemTrait;
 
     use suvema::cache::hashmap::Cache;
     use suvema::heuristic::nonlinear::simple::Heuristic;
@@ -103,7 +102,7 @@ mod nonlinear {
         // println!("{:?}", result);
         println!("Positives: {} vs. {}", count, valid_positives);
         println!("Negatives: {} vs. {}", count, valid_negatives);
-        // expect!(valid_positives).to(be_equal_to(count));
-        // expect!(valid_negatives).to(be_equal_to(count));
+        expect!(valid_positives).to(be_equal_to(count));
+        expect!(valid_negatives).to(be_equal_to(count));
     }
 }

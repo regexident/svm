@@ -13,15 +13,15 @@ use parameters::linear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
-pub struct Sample<I> {
-    pub identifier: I,
+pub struct Sample {
     pub sign: f64,
+    pub margin: f64,
 }
 
 /// Sample set of instances returned by heuristic.
 #[derive(Clone)]
 pub struct SampleSet<I> {
-    pub samples: Vec<Sample<I>>,
+    pub samples: Vec<(I, Sample)>,
 }
 
 /// A trait for Heuristics.

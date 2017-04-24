@@ -10,7 +10,7 @@ use step::linear::Trait;
 use weights::Trait as WeightsTrait;
 
 use gradient::linear::Gradient;
-use heuristic::linear::{Sample, SampleSet};
+use heuristic::linear::SampleSet;
 use parameters::linear::Parameters;
 
 /// Linear optimization step based on Perceptron.
@@ -30,12 +30,11 @@ impl<M> Trait<M> for Step
     ) -> Option<Gradient<M::Example>> {
         let results = sample_set.samples
             .into_iter()
-            .map(|Sample { sign, identifier }| (sign, model.example(&identifier)))
-            .filter_map(|(expected, example)| {
-                let margin = model.margin(example);
-                if (expected * margin) <= parameters.c {
-                    let error = expected - margin;
-                    Some((error, example))
+            .filter_map(|(identifier, sample)| {
+                let expected = sample.sign;
+                if (expected * sample.margin) <= parameters.c {
+                    let error = expected - sample.margin;
+                    Some((error, model.example(&identifier)))
                 } else {
                     None
                 }
@@ -63,6 +62,7 @@ mod test {
     use step::linear::Trait;
 
     use gradient::linear::Gradient;
+    use heuristic::linear::Sample;
     use label::binary::Label;
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use parameters::linear::Parameters;
@@ -82,14 +82,14 @@ mod test {
             tolerance: 0.0001,
         };
         let sample_set = SampleSet {
-            samples: vec![Sample {
-                              identifier: 0,
+            samples: vec![(0, Sample {
                               sign: 1.0,
-                          },
-                          Sample {
-                              identifier: 1,
+                              margin: 0.0,
+                          }),
+                          (1, Sample {
                               sign: -1.0,
-                          }],
+                              margin: 0.0,
+                          })],
         };
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {

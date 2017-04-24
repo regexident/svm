@@ -22,6 +22,7 @@ use topic::binary::Trait as BinaryTopicTrait;
 use topic::Trait as TopicTrait;
 
 use model::binary::nonlinear::borrowed::Model as BorrowedModel;
+use sampler::range::Sampler;
 
 /// Non-linear binary model used for persistence.
 pub struct Model<L, E, K>
@@ -112,7 +113,8 @@ impl<L, E, K> ProblemTrait for Model<L, E, K>
           K: KernelTrait<E>
 {
     type Identifier = usize;
-    type Identifiers = Range<usize>;
+    type Identifiers = Range<Self::Identifier>;
+    type Sampler = Sampler;
 
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
@@ -147,6 +149,18 @@ impl<L, E, K> ProblemTrait for Model<L, E, K>
             panic!("Unrecognized identifier");
         }
     }
+
+    #[cfg_attr(feature="flame_it", flame)]
+    #[cfg_attr(feature="inline_it", inline)]
+    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+        if *label == self.labels.0 {
+            Sampler::new(self.ranges.0.clone())
+        } else if *label == self.labels.1 {
+            Sampler::new(self.ranges.1.clone())
+        } else {
+            panic!("Unrecognized label");
+        }
+    }
 }
 
 impl<L, E, K> BinaryProblemTrait for Model<L, E, K>
@@ -164,10 +178,16 @@ impl<L, E, K> ModelTrait for Model<L, E, K>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn margin(&self, example: &E) -> f64 {
-        let &Model { ref kernel, bias, ref supports, .. } = self;
-        supports.iter().fold(bias, |sum, &(ref support, ref alpha)| {
-            sum + alpha * kernel.eval(example, support)
-        })
+        let &Model {
+                 ref kernel,
+                 bias,
+                 ref supports,
+                 ..
+             } = self;
+        supports
+            .iter()
+            .fold(bias,
+                  |sum, &(ref support, ref alpha)| sum + alpha * kernel.eval(example, support))
     }
 }
 
@@ -191,7 +211,9 @@ impl<L, E, K> NonlinearModelTrait for Model<L, E, K>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn alpha(&self, identifier: &Self::Identifier) -> f64 {
-        self.supports.get(*identifier).map_or(0.0, |&(_, ref a)| *a)
+        self.supports
+            .get(*identifier)
+            .map_or(0.0, |&(_, ref a)| *a)
     }
 }
 

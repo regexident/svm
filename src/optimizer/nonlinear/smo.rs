@@ -30,7 +30,7 @@ impl<H, S, P> Optimizer<H, S, P> {
 }
 
 impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
-    where H: HeuristicTrait,
+    where H: HeuristicTrait<M>,
           S: StepTrait<M>,
           P: PolicyTrait<M>,
           M: ModelTrait,

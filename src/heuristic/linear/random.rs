@@ -4,29 +4,26 @@
 
 //! A Heuristic based on random sampling.
 
-use rand;
-
 use std::cmp;
 
 use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
+use sampler::Trait as SamplerTrait;
 
-use heuristic::linear::{Parameters, Sample, SampleSet};
+use heuristic::linear::{Parameters, SampleSet};
 
 /// A Heuristic based on random sampling.
 ///
 /// The actual number of identifiers returned by `heuristic.apply(…)` per binary label is the
 /// lesser of `max_count` and the count of examples in the smaller example set (per label).
 /// This is to reduce bias during training caused by an inbalance of example set sizes.
-pub struct Heuristic {
-    rng: rand::XorShiftRng,
-}
+pub struct Heuristic;
 
 impl Default for Heuristic {
     #[cfg_attr(feature="inline_it", inline)]
     fn default() -> Self {
-        Heuristic { rng: rand::weak_rng() }
+        Heuristic
     }
 }
 
@@ -39,27 +36,27 @@ impl Trait for Heuristic {
     {
         let sub_batch_size = parameters.batch_size / 2;
         let (lhs_label, rhs_label) = model.labels();
-        let lhs_iter = model.identifiers(lhs_label);
-        let rhs_iter = model.identifiers(rhs_label);
-        let lhs = rand::sample(&mut self.rng, lhs_iter, sub_batch_size)
+        let lhs_sampler = model.sampler(lhs_label);
+        let lhs_identifiers = lhs_sampler.multi(sub_batch_size);
+        let rhs_sampler = model.sampler(rhs_label);
+        let rhs_identifiers = rhs_sampler.multi(sub_batch_size);
+        let count = cmp::min(lhs_identifiers.len(), rhs_identifiers.len());
+        let lhs = lhs_identifiers
             .into_iter()
+            .take(count)
             .map(|identifier| {
-                     Sample {
-                         identifier: identifier,
-                         sign: model.sign(lhs_label),
-                     }
-                 });
-        let rhs = rand::sample(&mut self.rng, rhs_iter, sub_batch_size)
+                let sample = model.sample(&identifier);
+                (identifier, sample)
+            });
+        let rhs = rhs_identifiers
             .into_iter()
+            .take(count)
             .map(|identifier| {
-                     Sample {
-                         identifier: identifier,
-                         sign: model.sign(rhs_label),
-                     }
+                let sample = model.sample(&identifier);
+                (identifier, sample)
                  });
-        let count = cmp::min(lhs.len(), rhs.len());
         let mut samples = vec![];
-        for (lhs, rhs) in lhs.into_iter().take(count).zip(rhs.into_iter().take(count)) {
+        for (lhs, rhs) in lhs.zip(rhs) {
             samples.push(lhs);
             samples.push(rhs);
         }

@@ -26,11 +26,21 @@ pub mod optimizable {
     use problem::binary::Trait as ProblemTrait;
 
     use gradient::linear::Gradient;
+    use heuristic::linear::Sample;
 
     /// A trait for optimizable linear binary models.
     pub trait Trait: LinearModelTrait + ProblemTrait
         where Self::Example: ExampleTrait
     {
         fn update(&mut self, gradient: Gradient<Self::Example>);
+
+        fn sample(&self, identifier: &Self::Identifier) -> Sample {
+            let label = self.label(identifier);
+            let example = self.example(identifier);
+            Sample {
+                sign: self.sign(label),
+                margin: self.margin(example),
+            }
+        }
     }
 }
