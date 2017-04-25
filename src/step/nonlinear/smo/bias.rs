@@ -22,7 +22,15 @@ impl Bias {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
-        let Input { c, bias, signs, margins, alphas_old, alphas_new, kernels } = input;
+        let Input {
+            c,
+            bias,
+            signs,
+            margins,
+            alphas_old,
+            alphas_new,
+            kernels,
+        } = input;
         let (ii, ij, jj) = kernels;
         let alpha_i_delta = alphas_new.0 - alphas_old.0;
         let alpha_j_delta = alphas_new.1 - alphas_old.1;

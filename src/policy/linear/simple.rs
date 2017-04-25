@@ -53,7 +53,7 @@ impl<M> Trait<M> for Policy
     fn eval(
         &mut self,
         _model: &M,
-        gradient: Option<Gradient<M::Example>>
+        gradient: Option<Gradient<M::Example>>,
     ) -> Action<Option<Gradient<M::Example>>> {
         gradient.map_or(Action::Stop, |mut gradient| {
             let c: f64 = self.epoch as f64;

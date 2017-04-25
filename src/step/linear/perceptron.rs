@@ -26,9 +26,10 @@ impl<M> Trait<M> for Step
         &mut self,
         model: &M,
         sample_set: SampleSet<M::Identifier>,
-        parameters: &Parameters
+        parameters: &Parameters,
     ) -> Option<Gradient<M::Example>> {
-        let results = sample_set.samples
+        let results = sample_set
+            .samples
             .into_iter()
             .filter_map(|(identifier, sample)| {
                 let expected = sample.sign;
@@ -82,14 +83,16 @@ mod test {
             tolerance: 0.0001,
         };
         let sample_set = SampleSet {
-            samples: vec![(0, Sample {
-                              sign: 1.0,
-                              margin: 0.0,
-                          }),
-                          (1, Sample {
-                              sign: -1.0,
-                              margin: 0.0,
-                          })],
+            samples: vec![(0,
+                           Sample {
+                               sign: 1.0,
+                               margin: 0.0,
+                           }),
+                          (1,
+                           Sample {
+                               sign: -1.0,
+                               margin: 0.0,
+                           })],
         };
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {

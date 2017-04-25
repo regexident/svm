@@ -55,7 +55,7 @@ impl<M, C> Trait<M> for Step<C>
         &mut self,
         model: &M,
         sample_set: SampleSet<M::Identifier>,
-        parameters: &Parameters
+        parameters: &Parameters,
     ) -> Option<Gradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => (match $e { Some(e) => e, None => return None })

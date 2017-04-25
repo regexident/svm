@@ -20,7 +20,12 @@ impl Bounds {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
-        let Input { c, tolerance, equal_signs, alphas } = input;
+        let Input {
+            c,
+            tolerance,
+            equal_signs,
+            alphas,
+        } = input;
         let (low, high) = if equal_signs {
             (0.0f64.max(alphas.0 + alphas.1 - c), c.min(alphas.0 + alphas.1))
         } else {

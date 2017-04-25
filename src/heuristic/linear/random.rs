@@ -45,15 +45,15 @@ impl Trait for Heuristic {
             .into_iter()
             .take(count)
             .map(|identifier| {
-                let sample = model.sample(&identifier);
-                (identifier, sample)
-            });
+                     let sample = model.sample(&identifier);
+                     (identifier, sample)
+                 });
         let rhs = rhs_identifiers
             .into_iter()
             .take(count)
             .map(|identifier| {
-                let sample = model.sample(&identifier);
-                (identifier, sample)
+                     let sample = model.sample(&identifier);
+                     (identifier, sample)
                  });
         let mut samples = vec![];
         for (lhs, rhs) in lhs.zip(rhs) {

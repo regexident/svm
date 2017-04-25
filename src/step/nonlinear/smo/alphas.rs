@@ -21,7 +21,14 @@ impl Alphas {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
-        let Input { eta, tolerance, signs, alphas, margins, bounds } = input;
+        let Input {
+            eta,
+            tolerance,
+            signs,
+            alphas,
+            margins,
+            bounds,
+        } = input;
         let new_alpha_j = alphas.1 -
                           signs.1 * ((margins.0 - signs.0) - (margins.1 - signs.1)) / eta;
         let new_alpha_j = new_alpha_j.max(bounds.0).min(bounds.1);

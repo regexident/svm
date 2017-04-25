@@ -46,10 +46,11 @@ mod test {
         {
             // should call closure if key missing:
             let mut did_compute = false;
-            expect!(cache.get_or_insert((12, 34), || {
-                    did_compute = true;
-                    12.34
-                })
+            expect!(cache
+                        .get_or_insert((12, 34), || {
+                did_compute = true;
+                12.34
+            })
                         .clone())
                     .to(be_equal_to(12.34));
             expect!(did_compute).to(be_true());
@@ -57,10 +58,11 @@ mod test {
         {
             // should not call closure if key exists:
             let mut did_compute = false;
-            expect!(cache.get_or_insert((12, 34), || {
-                    did_compute = true;
-                    12.34
-                })
+            expect!(cache
+                        .get_or_insert((12, 34), || {
+                did_compute = true;
+                12.34
+            })
                         .clone())
                     .to(be_equal_to(12.34));
             expect!(did_compute).to(be_false());

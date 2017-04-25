@@ -37,7 +37,12 @@ impl Kernels {
               K: 'a + KernelTrait<E>,
               C: 'a + CacheTrait<Identifier = I>
     {
-        let Input { identifiers, examples, kernel, cache } = input;
+        let Input {
+            identifiers,
+            examples,
+            kernel,
+            cache,
+        } = input;
         let ii = cache.get_or_insert((identifiers.0, identifiers.0),
                                      || kernel.eval(examples.0, examples.0));
         let ij = cache.get_or_insert((identifiers.0, identifiers.1),

@@ -44,7 +44,7 @@ impl<M> Trait<M> for Policy
     fn eval(
         &mut self,
         _model: &M,
-        gradient: Option<Gradient<M::Identifier>>
+        gradient: Option<Gradient<M::Identifier>>,
     ) -> Action<Option<Gradient<M::Identifier>>> {
         if gradient.is_none() {
             self.passes += 1;

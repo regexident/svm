@@ -20,7 +20,7 @@ pub trait Trait<M>
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Identifier>>
+        gradient: Option<Gradient<M::Identifier>>,
     ) -> Action<Option<Gradient<M::Identifier>>>;
 }
 
@@ -34,7 +34,7 @@ impl<M, F> Trait<M> for F
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Identifier>>
+        gradient: Option<Gradient<M::Identifier>>,
     ) -> Action<Option<Gradient<M::Identifier>>> {
         self(model, gradient)
     }

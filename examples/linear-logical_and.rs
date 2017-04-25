@@ -45,10 +45,11 @@ fn flame_it() {}
 fn main() {
     let mut optimizer = Optimizer::new(Heuristic::default(), Step::default(), Policy::default());
 
-    let problem =
-        Problem::new((Label::Positive, vec![dense_vec![1.0, 1.0]]),
-                     (Label::Negative,
-                      vec![dense_vec![0.0, 0.0], dense_vec![0.0, 1.0], dense_vec![1.0, 0.0]]));
+    let problem = Problem::new((Label::Positive, vec![dense_vec![1.0, 1.0]]),
+                               (Label::Negative,
+                                vec![dense_vec![0.0, 0.0],
+                                     dense_vec![0.0, 1.0],
+                                     dense_vec![1.0, 0.0]]));
 
     let model = optimizer.optimize(Model::default(&problem), Parameters::default());
 

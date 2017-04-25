@@ -17,7 +17,8 @@ use heuristic::nonlinear::{Parameters, SampleSet};
 ///   which violates the Karush–Kuhn–Tucker (KKT) condition.
 /// - A randomly selected langrange modifier.
 pub struct Heuristic {
-    i: usize, j: usize,
+    i: usize,
+    j: usize,
 }
 
 impl Default for Heuristic {

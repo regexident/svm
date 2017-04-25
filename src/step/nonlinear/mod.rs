@@ -22,6 +22,6 @@ pub trait Trait<M>
         &mut self,
         model: &M,
         sample_set: SampleSet<M::Identifier>,
-        parameters: &Parameters
+        parameters: &Parameters,
     ) -> Option<Gradient<M::Identifier>>;
 }

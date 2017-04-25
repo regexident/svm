@@ -72,10 +72,7 @@ impl<L, E> MultiTopicTrait for Problem<L, E>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> Self::Labels {
-        self.label_ranges
-            .keys()
-            .cloned()
-            .collect()
+        self.label_ranges.keys().cloned().collect()
     }
 }
 

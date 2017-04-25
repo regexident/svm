@@ -90,8 +90,10 @@ impl<T> LabelTrait for Label<T>
             (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) => (true, false, l, r),
             (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => (false, true, l, r),
         };
-        let equal_path =
-            l_path.iter().zip(r_path.iter()).fold(true, |flag, (l, r)| flag & (l == r));
+        let equal_path = l_path
+            .iter()
+            .zip(r_path.iter())
+            .fold(true, |flag, (l, r)| flag & (l == r));
         (l_inclusive != r_inclusive) ^ equal_path
     }
 }
@@ -103,10 +105,14 @@ impl<T> Trait for Label<T>
     fn parent(&self) -> Option<Self> {
         match *self {
             Label::Inclusive(ref path) => {
-                path[..].split_last().map(|(_, path)| Label::Inclusive(path.to_owned()))
+                path[..]
+                    .split_last()
+                    .map(|(_, path)| Label::Inclusive(path.to_owned()))
             }
             Label::Exclusive(ref path) => {
-                path[..].split_last().map(|(_, path)| Label::Exclusive(path.to_owned()))
+                path[..]
+                    .split_last()
+                    .map(|(_, path)| Label::Exclusive(path.to_owned()))
             }
         }
     }
