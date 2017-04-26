@@ -4,12 +4,14 @@
 
 //! Labels for binary classification.
 
+use std::hash::Hash;
 use std::ops::Not;
 
-use label::Trait as LabelTrait;
-
 /// A trait for binary training labels.
-pub trait Trait: LabelTrait {}
+pub trait Trait: Clone + Eq + Hash + Not {
+    /// Returns `true` iff `self` is a member of `rhs`, otherwise `false`.
+    fn is_member_of(&self, rhs: &Self) -> bool;
+}
 
 /// Label for binary classification.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -20,14 +22,25 @@ pub enum Label {
     Negative,
 }
 
-impl LabelTrait for Label {
-    #[cfg_attr(feature="inline_it", inline)]
-    fn is_member_of(&self, rhs: &Self) -> bool {
-        self == rhs
-    }
+macro_rules! impl_label {
+    ($head:ty, $($tail:ty),+) => {
+        impl_label!($head);
+        impl_label!($($tail),+);
+    };
+    ($type:ty) => {
+        impl Trait for $type {
+            #[cfg_attr(feature="inline_it", inline)]
+            fn is_member_of(&self, rhs: &Self) -> bool {
+                self == rhs
+            }
+        }
+    };
+    () => {}
 }
 
-impl Trait for Label {}
+impl_label!(bool, u8, i8, u16, i16, u32, i32, u64, i64, usize, isize);
+
+impl_label!(Label);
 
 impl Not for Label {
     type Output = Self;
@@ -46,7 +59,7 @@ mod test {
 
     use super::*;
 
-    use label::Trait as LabelTrait;
+    use label::binary::Trait;
 
     #[test]
     fn debug() {

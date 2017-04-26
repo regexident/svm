@@ -7,12 +7,3 @@
 pub mod binary;
 pub mod multi;
 pub mod tree;
-
-use std::hash::Hash;
-use std::ops::Not;
-
-/// A trait for training labels.
-pub trait Trait: Clone + Eq + Hash + Not {
-    /// Returns `true` iff `self` is a member of `rhs`, otherwise `false`.
-    fn is_member_of(&self, rhs: &Self) -> bool;
-}

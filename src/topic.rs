@@ -5,7 +5,7 @@
 //! Topics used to define problems and/or models for.
 
 use example::Trait as ExampleTrait;
-use label::Trait as LabelTrait;
+use label::binary::Trait as LabelTrait;
 
 /// A trait for topics.
 pub trait Trait: Sized {
