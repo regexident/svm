@@ -4,23 +4,26 @@
 
 //! Multi-class problem that owns its examples.
 
+use std::hash::Hash;
 use std::ops::Range;
 use std::fmt;
 use std::collections::HashMap;
 
 use example::Trait as ExampleTrait;
+use label::multi::Trait as LabelTrait;
+use problem::meta::Trait as MetaProblemTrait;
 use problem::multi::Trait as MultiProblemTrait;
 use problem::Trait as ProblemTrait;
 use topic::multi::Trait as MultiTopicTrait;
 use topic::Trait as TopicTrait;
 
-use label::multi::Trait as LabelTrait;
+
+use problem::binary::borrowed::Problem as BinaryProblem;
 use sampler::range::Sampler;
 
 /// Problem that owns its examples.
 pub struct Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+    where L: Hash
 {
     label_ranges: HashMap<L, Range<usize>>,
     examples: Vec<E>,
@@ -130,6 +133,29 @@ impl<L, E> MultiProblemTrait for Problem<L, E>
     where L: LabelTrait,
           E: ExampleTrait
 {
+}
+
+impl<'a, L, E> MetaProblemTrait<'a> for Problem<L, E>
+    where Self: 'a,
+          L: LabelTrait,
+          E: ExampleTrait
+{
+    type SubProblem = BinaryProblem<'a, Self>;
+    type SubProblems = Vec<Self::SubProblem>;
+
+    fn sub_problems(&'a self) -> Self::SubProblems {
+        let mut sub_problems = vec![];
+        for lhs in self.labels() {
+            for rhs in self.labels() {
+                if lhs != rhs {
+                    let labels = (lhs.clone(), rhs);
+                    let sub_problem = Self::SubProblem::from(self, labels);
+                    sub_problems.push(sub_problem);
+                }
+            }
+        }
+        sub_problems
+    }
 }
 
 impl<L, E> fmt::Debug for Problem<L, E>

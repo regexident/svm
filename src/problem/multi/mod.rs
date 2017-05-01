@@ -6,13 +6,10 @@
 
 pub mod owned;
 
+use label::multi::Trait as MultiLabelTrait;
 use problem::Trait as ProblemTrait;
 
-use label::multi::Trait as MultiLabelTrait;
-
 /// A trait for multi-class problems.
-pub trait Trait: ProblemTrait
-    where Self: ProblemTrait,
-          Self::Label: MultiLabelTrait
-{
-}
+// pub trait Trait: ProblemTrait where Self::Label: MultiLabelTrait {}
+
+pub trait Trait: ProblemTrait where Self::Label: MultiLabelTrait {}

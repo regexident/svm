@@ -22,3 +22,13 @@ pub trait Trait: TopicTrait {
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
     fn sampler(&self, label: &Self::Label) -> Self::Sampler;
 }
+
+pub mod meta {
+    pub trait Trait<'a>
+        where Self: 'a
+    {
+        type SubProblem: super::Trait;
+        type SubProblems: IntoIterator<Item = Self::SubProblem>;
+        fn sub_problems(&'a self) -> Self::SubProblems;
+    }
+}

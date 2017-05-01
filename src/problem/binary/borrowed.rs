@@ -19,7 +19,7 @@ pub struct Problem<'a, P>
           P::Label: MultiLabelTrait
 {
     problem: &'a P,
-    labels: (&'a P::Label, &'a P::Label),
+    labels: (P::Label, P::Label),
 }
 
 impl<'a, P> Problem<'a, P>
@@ -28,7 +28,7 @@ impl<'a, P> Problem<'a, P>
 {
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
-    pub fn from(problem: &'a P, labels: (&'a P::Label, &'a P::Label)) -> Self {
+    pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
         Problem {
             problem: problem,
@@ -52,7 +52,7 @@ impl<'a, P> BinaryTopicTrait for Problem<'a, P>
     #[cfg_attr(feature="flame_it", flame)]
     #[cfg_attr(feature="inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
-        self.labels
+        (&self.labels.0, &self.labels.1)
     }
 }
 
@@ -103,9 +103,9 @@ impl<'a, P> fmt::Debug for Problem<'a, P>
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
-        let lhs_count = self.identifiers(self.labels.0).into_iter().count();
+        let lhs_count = self.identifiers(&self.labels.0).into_iter().count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count);
-        let rhs_count = self.identifiers(self.labels.1).into_iter().count();
+        let rhs_count = self.identifiers(&self.labels.1).into_iter().count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count);
         let _ = write!(f, " }}");
         Ok(())
