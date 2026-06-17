@@ -1,38 +1,23 @@
 // Any copyright is dedicated to the Public Domain.
 // http://creativecommons.org/publicdomain/zero/1.0/
 
-extern crate suvema;
-
-#[macro_use(dense_vec)]
 extern crate vectors;
 
-use std::iter::FromIterator;
-
-use vectors::DenseVector;
+#[macro_use(dense_vec)]
+extern crate suvema;
 
 use suvema::optimizer::nonlinear::Trait;
-use suvema::dense_vec;
 
 use suvema::cache::hashmap::Cache;
-use suvema::dense_vec;
 use suvema::heuristic::nonlinear::simple::Heuristic;
-use suvema::dense_vec;
 use suvema::kernel::rbf::Kernel;
-use suvema::dense_vec;
 use suvema::label::binary::Label;
-use suvema::dense_vec;
 use suvema::model::binary::nonlinear::borrowed::Model;
-use suvema::dense_vec;
 use suvema::optimizer::nonlinear::smo::Optimizer;
-use suvema::dense_vec;
 use suvema::parameters::nonlinear::Parameters;
-use suvema::dense_vec;
 use suvema::policy::nonlinear::simple::Policy;
-use suvema::dense_vec;
 use suvema::problem::binary::owned::Problem;
-use suvema::dense_vec;
 use suvema::step::nonlinear::smo::Step;
-use suvema::dense_vec;
 
 fn main() {
     let mut optimizer = Optimizer::new(

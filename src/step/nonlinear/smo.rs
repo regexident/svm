@@ -143,8 +143,6 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
-
     use model::binary::Trait as ModelTrait;
     use problem::Trait as ProblemTrait;
     use step::nonlinear::Trait;

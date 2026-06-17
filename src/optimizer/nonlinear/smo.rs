@@ -58,8 +58,6 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
-
     use model::binary::Trait as ModelTrait;
     use optimizer::nonlinear::Trait;
 

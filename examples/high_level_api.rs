@@ -6,12 +6,11 @@
 //! This example shows how to use the SVC API to train and evaluate
 //! a multi-class classifier on a simple synthetic dataset.
 
-extern crate suvema;
-
-#[macro_use(dense_vec)]
 extern crate vectors;
 
-use vectors::DenseVector;
+extern crate suvema;
+
+use vectors::dense::heap::DenseVector;
 
 use suvema::label::multi::Label;
 use suvema::svc::SVC;

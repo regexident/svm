@@ -4,10 +4,10 @@
 
 extern crate rand;
 
-extern crate suvema;
+extern crate vectors;
 
 #[macro_use(dense_vec)]
-extern crate vectors;
+extern crate suvema;
 
 #[cfg(test)]
 #[macro_use(expect)]
@@ -17,9 +17,7 @@ extern crate expectest;
 mod nonlinear {
     use expectest::prelude::*;
 
-    use std::iter::FromIterator;
-
-    use vectors::DenseVector;
+    use vectors::dense::heap::DenseVector;
 
     use suvema::model::binary::nonlinear::Trait as NonlinearModelTrait;
     use suvema::model::binary::Trait as ModelTrait;

@@ -64,8 +64,6 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
-
     use heuristic::linear::Trait;
 
     use label::binary::Label;

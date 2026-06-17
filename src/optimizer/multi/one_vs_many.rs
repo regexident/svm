@@ -108,7 +108,7 @@ mod tests {
         use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
 
         let heuristic = Heuristic::default();
-        let cache = Cache::default();
+        let cache: Cache<usize> = Cache::default();
         let step = Step::new(cache);
         let policy = Policy::new(100);
         let binary_optimizer = SMOOptimizer::new(heuristic, step, policy);

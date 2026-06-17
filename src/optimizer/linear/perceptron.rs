@@ -60,8 +60,6 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
-
     use example::linear::Trait as ExampleTrait;
     use model::binary::linear::optimizable::Trait as ModelTrait;
     use optimizer::linear::Trait;

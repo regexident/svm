@@ -172,8 +172,6 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use std::iter::FromIterator;
-
     use model::binary::linear::Trait as LinearModelTrait;
 
     use label::binary::Label;

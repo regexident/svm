@@ -177,6 +177,15 @@ mod tests {
         margin: f64,
     }
 
+    #[derive(Debug, Clone)]
+    struct MockKernel;
+
+    impl KernelTrait<TestExample> for MockKernel {
+        fn eval(&self, lhs: &TestExample, rhs: &TestExample) -> f64 {
+            lhs.dot_product(rhs)
+        }
+    }
+
     impl TopicTrait for MockBinaryModel {
         type Label = BinaryLabel;
         type Example = TestExample;
@@ -208,7 +217,7 @@ mod tests {
         // C vs rest: margin = 1.0
         classifiers.insert(TestLabel::C, MockBinaryModel { margin: 1.0 });
 
-        let model = Model::<TestLabel, TestExample, (), MockBinaryModel>::new(labels, classifiers);
+        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
         let (predicted, confidence) = model.predict(&example);
@@ -226,7 +235,7 @@ mod tests {
         classifiers.insert(TestLabel::A, MockBinaryModel { margin: 3.0 });
         classifiers.insert(TestLabel::B, MockBinaryModel { margin: -1.0 });
 
-        let model = Model::<TestLabel, TestExample, (), MockBinaryModel>::new(labels, classifiers);
+        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
         let margins = model.decision_function(&example);
@@ -240,7 +249,7 @@ mod tests {
         let labels = vec![TestLabel::A, TestLabel::B, TestLabel::C];
         let classifiers = HashMap::new();
 
-        let model = Model::<TestLabel, TestExample, (), MockBinaryModel>::new(labels, classifiers);
+        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         // For 3 classes, should have 3 classifiers
         assert_eq!(model.num_classifiers(), 0); // Empty for this test

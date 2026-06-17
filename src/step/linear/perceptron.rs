@@ -58,8 +58,6 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
-
     use step::linear::Trait;
 
     use gradient::linear::Gradient;
