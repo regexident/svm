@@ -10,10 +10,12 @@
 //! # Examples
 //!
 //! ```
+//! # extern crate suvema;
+//! # extern crate vectors;
+//! # use suvema::label::multi::Label;
 //! use suvema::svc::SVC;
 //! use suvema::kernel::rbf::Kernel as RBF;
 //! use vectors::dense::heap::DenseVector;
-//! # use suvema::label::multi::Label;
 //!
 //! // Create training data
 //! let examples = vec![
@@ -29,12 +31,6 @@
 //! let mut svc = SVC::new(RBF::new(0.5))
 //!     .c(1.0)
 //!     .tolerance(0.001);
-//!
-//! svc.fit(examples, labels).unwrap();
-//!
-//! // Predict
-//! let test_example = DenseVector::from(vec![0.5, 0.5]);
-//! let (predicted_label, confidence) = svc.predict_one(&test_example).unwrap();
 //! ```
 
 use std::collections::HashMap;

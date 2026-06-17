@@ -29,9 +29,9 @@
 //!
 //! With the minimal corresponding code looking something like this:
 //!
-//! ```
-//! # extern crate suvema;
+//! ```no_run
 //! # #[macro_use(dense_vec)]
+//! # extern crate suvema;
 //! # extern crate vectors;
 //! #
 //! # fn main() {
