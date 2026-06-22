@@ -160,13 +160,13 @@ mod test {
     use crate::parameters::nonlinear::Parameters;
     use crate::problem::binary::owned::Problem;
     use crate::problem::Problem as _;
-    use vectors::dense::heap::DenseVector;
+    use vectors::dense::DenseVec;
 
     #[test]
     fn eval() {
         struct Subject {
-            positives: Vec<DenseVector<f64>>,
-            negatives: Vec<DenseVector<f64>>,
+            positives: Vec<DenseVec<f64>>,
+            negatives: Vec<DenseVec<f64>>,
             choices: Vec<(usize, usize)>,
             expected: Option<Gradient<usize>>,
         }

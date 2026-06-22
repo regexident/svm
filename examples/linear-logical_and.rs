@@ -1,10 +1,7 @@
 // Any copyright is dedicated to the Public Domain.
 // http://creativecommons.org/publicdomain/zero/1.0/
 
-extern crate vectors;
-
-#[macro_use(dense_vec)]
-extern crate suvema;
+use suvema::dense_vec;
 
 
 use suvema::heuristic::linear::random::Heuristic;

@@ -33,9 +33,9 @@
 #[macro_export]
 macro_rules! dense_vec {
     ($($elem:expr),*$(,)?) => {{
-        use vectors::dense::heap::DenseVector;
-        use std::iter::FromIterator;
-        DenseVector::from_iter(vec![$($elem),*])
+        use vectors::dense::DenseVec;
+        use vectors::FromIteratorLossy;
+        DenseVec::from_iter_lossy(vec![$($elem),*])
     }};
 }
 

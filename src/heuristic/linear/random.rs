@@ -70,9 +70,9 @@ mod test {
     use crate::model::binary::linear::borrowed::Model;
     use crate::parameters::linear::Parameters;
     use crate::problem::binary::owned::Problem as OwnedProblem;
-    use vectors::dense::heap::DenseVector;
+    use vectors::dense::DenseVec;
 
-    type Example = DenseVector<f64>;
+    type Example = DenseVec<f64>;
     type Problem = OwnedProblem<Label, Example>;
 
     #[test]

@@ -2,13 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-extern crate rand;
-
-extern crate vectors;
-
-#[macro_use(dense_vec)]
-extern crate suvema;
-
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
@@ -17,10 +10,9 @@ extern crate expectest;
 mod nonlinear {
     use expectest::prelude::*;
 
-    use rand::{self, Rng};
+    use rand::Rng;
 
-    use vectors::dense::heap::DenseVector;
-
+    use suvema::dense_vec;
 
     use suvema::model::binary::BinaryModel;
 
@@ -38,19 +30,19 @@ mod nonlinear {
 
     #[test]
     fn logical_xor() {
-        let mut rng: rand::XorShiftRng = rand::weak_rng();
+        let mut rng = rand::thread_rng();
         let count = 20;
         let positives: Vec<_> = (0..count)
             .map(|i| {
                 if i % 2 == 0 {
                     dense_vec![
-                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        -1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
+                        1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
                     ]
                 } else {
                     dense_vec![
-                        1.0 + (rng.next_f64() - 0.5) * 0.5,
-                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
+                        -1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
                     ]
                 }
             })
@@ -59,13 +51,13 @@ mod nonlinear {
             .map(|i| {
                 if i % 2 == 0 {
                     dense_vec![
-                        1.0 + (rng.next_f64() - 0.5) * 0.5,
-                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
+                        1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
                     ]
                 } else {
                     dense_vec![
-                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        -1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
+                        -1.0 + (rng.r#gen::<f64>() - 0.5) * 0.5,
                     ]
                 }
             })

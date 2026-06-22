@@ -6,11 +6,8 @@
 //! This example shows how to use the SVC API to train and evaluate
 //! a multi-class classifier on a simple synthetic dataset.
 
-extern crate vectors;
-
-extern crate suvema;
-
-use vectors::dense::heap::DenseVector;
+use suvema::dense_vec;
+use vectors::dense::DenseVec;
 
 use suvema::label::multi::Label;
 use suvema::svc::SVC;
@@ -26,19 +23,19 @@ fn main() {
 
     // Class 0 examples (near origin)
     for &(x, y) in &[(0.0, 0.0), (0.1, 0.1), (0.0, 0.2), (0.2, 0.0)] {
-        train_examples.push(DenseVector::from(vec![x, y]));
+        train_examples.push(dense_vec![x, y]);
         train_labels.push(Label::Inclusive(0));
     }
 
     // Class 1 examples (near (2, 2))
     for &(x, y) in &[(2.0, 2.0), (1.9, 2.1), (2.1, 1.9), (2.0, 2.2)] {
-        train_examples.push(DenseVector::from(vec![x, y]));
+        train_examples.push(dense_vec![x, y]);
         train_labels.push(Label::Inclusive(1));
     }
 
     // Class 2 examples (near (0, 2))
     for &(x, y) in &[(0.0, 2.0), (0.1, 2.1), (0.0, 1.9), (0.2, 2.0)] {
-        train_examples.push(DenseVector::from(vec![x, y]));
+        train_examples.push(dense_vec![x, y]);
         train_labels.push(Label::Inclusive(2));
     }
 
@@ -65,14 +62,14 @@ fn main() {
     println!("\nPredictions on test points:");
 
     let test_cases = vec![
-        (DenseVector::from(vec![0.05, 0.05]), "near origin", 0),
-        (DenseVector::from(vec![1.95, 1.95]), "near (2,2)", 1),
-        (DenseVector::from(vec![0.05, 1.95]), "near (0,2)", 2),
+        (dense_vec![0.05, 0.05], "near origin", 0),
+        (dense_vec![1.95, 1.95], "near (1,1)", 1),
+        (dense_vec![0.05, 1.95], "near (0,2)", 2),
     ];
 
     for (test_point, description, expected) in test_cases {
         let (predicted, confidence) = svc
-            .predict_one::<DenseVector<f64>, Label<i32>>(&test_point)
+            .predict_one::<DenseVec<f64>, Label<i32>>(&test_point)
             .expect("Prediction failed");
 
         let predicted_class = match predicted {
@@ -93,13 +90,13 @@ fn main() {
     // Demonstrate batch prediction
     println!("\nBatch prediction:");
     let batch_examples = vec![
-        DenseVector::from(vec![0.0, 0.0]),
-        DenseVector::from(vec![2.0, 2.0]),
-        DenseVector::from(vec![0.0, 2.0]),
+        dense_vec![0.0, 0.0],
+        dense_vec![2.0, 2.0],
+        dense_vec![0.0, 2.0],
     ];
 
     let predictions = svc
-        .predict::<DenseVector<f64>, Label<i32>>(&batch_examples)
+        .predict::<DenseVec<f64>, Label<i32>>(&batch_examples)
         .expect("Batch prediction failed");
 
     for (i, (label, conf)) in predictions.iter().enumerate() {

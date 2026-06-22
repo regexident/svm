@@ -2,13 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-extern crate rand;
-
-extern crate vectors;
-
-#[macro_use(dense_vec)]
-extern crate suvema;
-
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
@@ -17,8 +10,7 @@ extern crate expectest;
 mod nonlinear {
     use expectest::prelude::*;
 
-    use vectors::dense::heap::DenseVector;
-
+    use suvema::dense_vec;
 
     use suvema::model::binary::BinaryModel;
     use suvema::model::binary::nonlinear::NonlinearBinaryModel;

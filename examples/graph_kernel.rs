@@ -7,8 +7,6 @@
 //! for graph-structured data. Here we classify simple molecular graphs
 //! using subgraph similarity.
 
-extern crate suvema;
-
 use std::collections::HashSet;
 
 use suvema::cache::hashmap::Cache;

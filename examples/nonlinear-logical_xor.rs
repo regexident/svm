@@ -1,10 +1,9 @@
 // Any copyright is dedicated to the Public Domain.
 // http://creativecommons.org/publicdomain/zero/1.0/
 
-extern crate vectors;
+use suvema::dense_vec;
 
-#[macro_use(dense_vec)]
-extern crate suvema;
+
 
 
 use suvema::cache::hashmap::Cache;

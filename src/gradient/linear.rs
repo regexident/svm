@@ -92,11 +92,9 @@ mod test {
 
     use super::*;
 
-    use std::iter::FromIterator;
+    use vectors::dense::DenseVec;
 
-    use vectors::dense::heap::DenseVector;
-
-    type Example = DenseVector<f64>;
+    type Example = DenseVec<f64>;
 
     #[test]
     fn new() {

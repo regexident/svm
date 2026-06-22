@@ -7,8 +7,6 @@
 //! for non-vector data. Here we classify short text strings using
 //! edit distance as a similarity measure.
 
-extern crate suvema;
-
 use std::cmp;
 
 use suvema::cache::hashmap::Cache;
