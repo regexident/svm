@@ -32,10 +32,10 @@ where
     P::Identifier: Eq + Ord + Hash + Copy,
     K: 'a + Kernel<P::Example>,
 {
-    problem: &'a P,
+    pub(crate) problem: &'a P,
     kernel: K,
     bias: f64,
-    alphas: HashMap<P::Identifier, f64>,
+    pub(crate) alphas: HashMap<P::Identifier, f64>,
 }
 
 impl<'a, P, K> Model<'a, P, K>
@@ -190,8 +190,10 @@ where
             .alphas
             .iter()
             .map(|(identifier, alpha)| {
+                let label = self.problem.label(identifier);
+                let sign = if self.sign(label) > 0.0 { 1.0 } else { -1.0 };
                 let example = self.problem.example(identifier);
-                (example.clone(), *alpha)
+                (example.clone(), alpha * sign)
             })
             .collect();
         IntoIter {

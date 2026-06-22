@@ -44,15 +44,15 @@ where
     E: NonlinearExample,
     K: Kernel<E>,
 {
-    pub fn new<S>(labels: (L, L), kernel: K, bias: f64, supports: S) -> Self
+    pub fn new<S>(labels: (L, L), kernel: K, bias: f64, ranges: (Range<usize>, Range<usize>), supports: S) -> Self
     where
         S: Iterator<Item = (E, f64)>,
     {
         Model {
             labels: labels,
-            ranges: (0..0, 0..0),
             kernel: kernel,
             bias: bias,
+            ranges,
             supports: Vec::from_iter(supports),
         }
     }
@@ -83,8 +83,21 @@ where
         };
         let kernel = borrowed.kernel().clone();
         let bias = borrowed.bias();
+
+        let mut lhs_count = 0usize;
+        let mut rhs_count = 0usize;
+        for (identifier, _) in borrowed.alphas.iter() {
+            let label = borrowed.problem.label(identifier);
+            if *label == labels.0 {
+                lhs_count += 1;
+            } else {
+                rhs_count += 1;
+            }
+        }
+
+        let ranges = (0..lhs_count, lhs_count..(lhs_count + rhs_count));
         let alphas = borrowed.into_iter();
-        Self::new(labels, kernel, bias, alphas)
+        Self::new(labels, kernel, bias, ranges, alphas)
     }
 }
 
