@@ -45,7 +45,7 @@ impl<O> Optimizer<O> {
     ) -> OneVsOneModel<P::Label, P::Example, K, OwnedBinaryModel<P::Label, P::Example, K>>
     where
         P: Problem + MultiTopic,
-        P::Label: MultiLabel,
+        P::Label: MultiLabel + Ord,
         P::Example: NonlinearExample + Clone + 'static,
         K: Kernel<P::Example> + Clone + 'static,
         O: for<'a> crate::optimizer::nonlinear::Optimizer<BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>>,

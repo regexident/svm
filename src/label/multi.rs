@@ -37,6 +37,29 @@ where
 
 impl<T> MultiLabel for Label<T> where T: BinaryLabel {}
 
+impl<T> PartialOrd for Label<T>
+where
+    T: Clone + Eq + Ord,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl<T> Ord for Label<T>
+where
+    T: Clone + Eq + Ord,
+{
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        match (self, other) {
+            (Label::Inclusive(a), Label::Inclusive(b)) => a.cmp(b),
+            (Label::Exclusive(a), Label::Exclusive(b)) => a.cmp(b),
+            (Label::Inclusive(_), Label::Exclusive(_)) => std::cmp::Ordering::Less,
+            (Label::Exclusive(_), Label::Inclusive(_)) => std::cmp::Ordering::Greater,
+        }
+    }
+}
+
 impl<T> Not for Label<T>
 where
     T: Clone + Eq + Hash,

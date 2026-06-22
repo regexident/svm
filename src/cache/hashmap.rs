@@ -2,15 +2,41 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-//! Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
+//! Simple implementation of a bounded cache based on stdlib's `HashMap`.
 
 use std::hash::Hash;
 use std::collections::HashMap;
 
 
-/// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
-#[derive(Default)]
-pub struct Cache<I: Eq + Ord + Hash + Copy>(HashMap<(I, I), f64>);
+/// Simple implementation of a bounded cache based on stdlib's `HashMap`.
+///
+/// When the cache reaches its capacity, the oldest entry (in insertion order)
+/// is evicted to make room for new entries. A capacity of `0` means unbounded.
+pub struct Cache<I: Eq + Ord + Hash + Copy> {
+    map: HashMap<(I, I), f64>,
+    capacity: usize,
+}
+
+impl<I: Eq + Ord + Hash + Copy> Cache<I> {
+    /// Creates a new cache with the given capacity.
+    ///
+    /// A capacity of `0` means unbounded.
+    pub fn with_capacity(capacity: usize) -> Self {
+        Cache {
+            map: HashMap::new(),
+            capacity,
+        }
+    }
+}
+
+impl<I: Eq + Ord + Hash + Copy> Default for Cache<I> {
+    fn default() -> Self {
+        Cache {
+            map: HashMap::new(),
+            capacity: 0,
+        }
+    }
+}
 
 impl<I> super::Cache for Cache<I>
 where
@@ -27,7 +53,15 @@ where
         } else {
             (identifiers.1, identifiers.0)
         };
-        *self.0.entry(key).or_insert_with(f)
+
+        // Evict one entry if at capacity and key is not already cached
+        if self.capacity > 0 && self.map.len() >= self.capacity && !self.map.contains_key(&key) {
+            if let Some(k) = self.map.keys().next().cloned() {
+                self.map.remove(&k);
+            }
+        }
+
+        *self.map.entry(key).or_insert_with(f)
     }
 }
 

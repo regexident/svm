@@ -80,7 +80,7 @@ where
 
 impl<L, E, K, M> SVCModel for ConcreteModel<L, E, K, M>
 where
-    L: MultiLabel + Send + Sync + 'static,
+    L: MultiLabel + fmt::Debug + Send + Sync + 'static,
     E: Example + Send + Sync + 'static,
     K: Kernel<E> + Send + Sync + 'static,
     M: BinaryModel<Label = L, Example = E> + Send + Sync + 'static,
@@ -89,7 +89,7 @@ where
         let example = example
             .downcast_ref::<E>()
             .ok_or(Error::TypeMismatch)?;
-        let (label, confidence) = self.model.predict(example);
+        let (label, confidence) = self.model.predict(example).ok_or(Error::ModelNotTrained)?;
         Ok((Box::new(label.clone()), confidence))
     }
 
@@ -98,10 +98,13 @@ where
             .downcast_ref::<Vec<E>>()
             .ok_or(Error::TypeMismatch)?;
         let predictions = self.model.predict_batch(examples);
-        Ok(predictions
+        predictions
             .into_iter()
-            .map(|(label, conf)| (Box::new(label.clone()) as Box<dyn std::any::Any>, conf))
-            .collect())
+            .map(|pred| {
+                let (label, conf) = pred.ok_or(Error::ModelNotTrained)?;
+                Ok((Box::new(label.clone()) as Box<dyn std::any::Any>, conf))
+            })
+            .collect()
     }
 }
 
@@ -165,7 +168,7 @@ impl<K> SVC<K> {
     ) -> Result<&mut Self, Error>
     where
         E: Example + Clone + Send + Sync + 'static,
-        L: MultiLabel + Clone + Send + Sync + 'static,
+        L: MultiLabel + Clone + fmt::Debug + Ord + Send + Sync + 'static,
         K: Kernel<E> + Clone + Send + Sync + 'static,
     {
         if examples.len() != labels.len() {

@@ -60,7 +60,12 @@ where
     /// Each binary classifier votes for one of its two classes.
     /// Returns the label with the most votes and a confidence score
     /// (fraction of votes received).
-    pub fn predict(&self, example: &E) -> (&L, f64) {
+    ///
+    /// Returns `None` if no classifiers are available.
+    pub fn predict(&self, example: &E) -> Option<(&L, f64)>
+    where
+        L: fmt::Debug,
+    {
         let mut votes: HashMap<&L, usize> = HashMap::new();
 
         // Each binary classifier votes for one of its two classes
@@ -75,18 +80,28 @@ where
             *votes.entry(winner).or_insert(0) += 1;
         }
 
-        // Return label with most votes
-        let (winner, vote_count) = votes
-            .into_iter()
-            .max_by_key(|(_, count)| *count)
-            .expect("No classifiers available");
+        if votes.is_empty() {
+            return None;
+        }
 
+        // Sort by vote count descending, then by Debug representation for
+        // deterministic tie-breaking
+        let mut sorted_votes: Vec<(&L, usize)> = votes.into_iter().collect();
+        sorted_votes.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| format!("{:?}", a.0).cmp(&format!("{:?}", b.0)))
+        });
+
+        let (winner, vote_count) = sorted_votes.into_iter().next().unwrap();
         let confidence = vote_count as f64 / self.classifiers.len() as f64;
-        (winner, confidence)
+        Some((winner, confidence))
     }
 
     /// Predicts class labels for multiple examples.
-    pub fn predict_batch(&self, examples: &[E]) -> Vec<(&L, f64)> {
+    pub fn predict_batch(&self, examples: &[E]) -> Vec<Option<(&L, f64)>>
+    where
+        L: fmt::Debug,
+    {
         examples.iter().map(|ex| self.predict(ex)).collect()
     }
 
@@ -237,7 +252,9 @@ mod tests {
         let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
-        let (predicted, confidence) = model.predict(&example);
+        let result = model.predict(&example);
+        assert!(result.is_some());
+        let (predicted, confidence) = result.unwrap();
 
         // A should win with 2/3 votes
         assert_eq!(*predicted, TestLabel::A);

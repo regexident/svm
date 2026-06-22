@@ -71,13 +71,15 @@ where
 
 impl<L, E> MultiTopic for Problem<L, E>
 where
-    L: MultiLabel,
+    L: MultiLabel + Ord,
     E: Example,
 {
     type Labels = Vec<L>;
 
     fn labels(&self) -> Self::Labels {
-        self.label_ranges.keys().cloned().collect()
+        let mut labels: Vec<L> = self.label_ranges.keys().cloned().collect();
+        labels.sort();
+        labels
     }
 }
 
@@ -126,7 +128,7 @@ where
 impl<'a, L, E> MetaProblem<'a> for Problem<L, E>
 where
     Self: 'a,
-    L: MultiLabel,
+    L: MultiLabel + Ord,
     E: Example,
 {
     type SubProblem = BinaryProblem<'a, Self>;
@@ -149,7 +151,7 @@ where
 
 impl<L, E> fmt::Debug for Problem<L, E>
 where
-    L: MultiLabel + fmt::Debug,
+    L: MultiLabel + Ord + fmt::Debug,
     E: Example + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -172,7 +174,7 @@ mod tests {
     use crate::label::binary::BinaryLabel;
     use std::ops::Not;
 
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
     enum TestLabel {
         A,
         B,
