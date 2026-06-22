@@ -86,10 +86,7 @@ mod nonlinear {
 
         let result = optimizer.optimize(
             model,
-            Parameters {
-                c: 1.0,
-                tolerance: 0.0001,
-            },
+            Parameters::new(2, 1.0, 0.0001).unwrap(),
         );
 
         let mut valid_positives = 0;

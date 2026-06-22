@@ -246,10 +246,7 @@ mod test {
                 let identifiers = (lhs_identifier, rhs_identifier);
                 let samples = (lhs_sample, rhs_sample);
                 let sample_set = SampleSet::new(identifiers, samples);
-                let parameters = Parameters {
-                    c: 1.0,
-                    tolerance: 0.0001,
-                };
+                let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
                 let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {
                     (&Some(ref result), &Some(ref expected)) => {

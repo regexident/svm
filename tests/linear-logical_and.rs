@@ -80,11 +80,7 @@ mod linear {
 
         let result = optimizer.optimize(
             model,
-            Parameters {
-                batch_size: 2,
-                c: 1.0,
-                tolerance: 0.0001,
-            },
+            Parameters::new(2, 1.0, 0.0001).unwrap(),
         );
 
         for example in positives {

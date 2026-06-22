@@ -95,10 +95,7 @@ mod test {
         let heuristic = Heuristic::default();
         let cache = Cache::default();
         let step = Step::new(cache);
-        let parameters = Parameters {
-            c: 1.0,
-            tolerance: 0.0001,
-        };
+        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let policy = Policy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
         let result = optimizer.optimize(model, parameters);

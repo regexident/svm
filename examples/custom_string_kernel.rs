@@ -139,7 +139,7 @@ fn main() {
     let kernel = EditDistanceKernel::new(0.1);
 
     // Train the model
-    let model = optimizer.optimize(Model::default(&problem, kernel), Parameters::default());
+    let model = optimizer.optimize(Model::default(&problem, kernel), Parameters::new(2, 1.0, 0.0001).unwrap());
 
     println!("Training complete!");
     println!("Model: {:?}", model);

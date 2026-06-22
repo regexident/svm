@@ -105,11 +105,7 @@ mod test {
         let model = Model::default(&problem);
         let heuristic = Heuristic::default();
         let step = DummyStep {};
-        let parameters = Parameters {
-            batch_size: 2,
-            c: 1.0,
-            tolerance: 0.0001,
-        };
+        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let policy = Policy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
         let _result = optimizer.optimize(model, parameters);

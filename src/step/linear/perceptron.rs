@@ -76,11 +76,7 @@ mod test {
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = BorrowedModel::default(&problem);
         let mut step = Step::default();
-        let parameters = Parameters {
-            batch_size: 2,
-            c: 1.0,
-            tolerance: 0.0001,
-        };
+        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let sample_set = SampleSet {
             samples: vec![
                 (

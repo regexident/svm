@@ -193,10 +193,8 @@ impl<K> SVC<K> {
         let mut multi_optimizer = MultiOptimizer::new(binary_optimizer);
 
         // Train
-        let params = Parameters {
-            c: self.c,
-            tolerance: self.tolerance,
-        };
+        let params = Parameters::new(2, self.c, self.tolerance)
+            .map_err(|e| Error::InvalidParameters(e.to_string()))?;
         let trained_model = multi_optimizer.optimize(&problem, self.kernel.clone(), params);
 
         // Store type-erased model
@@ -326,6 +324,8 @@ pub enum Error {
     InsufficientClasses(usize),
     /// Internal type mismatch error.
     TypeMismatch,
+    /// Invalid training parameters.
+    InvalidParameters(String),
 }
 
 impl fmt::Display for Error {
@@ -344,6 +344,7 @@ impl fmt::Display for Error {
                 write!(f, "Insufficient classes: {}. Need at least 2 classes.", n)
             }
             Error::TypeMismatch => write!(f, "Internal type mismatch error"),
+            Error::InvalidParameters(msg) => write!(f, "Invalid parameters: {}", msg),
         }
     }
 }

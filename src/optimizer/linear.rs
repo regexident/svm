@@ -22,11 +22,7 @@ use crate::parameters::linear::Parameters;
 impl Default for Parameters {
     fn default() -> Self {
         // FIXME: are these good default values to begin with?
-        Parameters {
-            batch_size: 2,
-            c: 1.0,
-            tolerance: 0.0001,
-        }
+        Parameters::new(2, 1.0, 0.0001).unwrap()
     }
 }
 

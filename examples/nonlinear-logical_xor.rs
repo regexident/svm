@@ -40,7 +40,7 @@ fn main() {
     );
     let model = optimizer.optimize(
         Model::default(&problem, Kernel::new(0.5)),
-        Parameters::default(),
+        Parameters::new(2, 1.0, 0.0001).unwrap(),
     );
 
     println!("{:?}", model);

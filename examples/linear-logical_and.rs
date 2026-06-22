@@ -32,7 +32,7 @@ fn main() {
         ),
     );
 
-    let model = optimizer.optimize(Model::default(&problem), Parameters::default());
+    let model = optimizer.optimize(Model::default(&problem), Parameters::new(2, 1.0, 0.0001).unwrap());
 
     println!("{:?}", model);
 }
