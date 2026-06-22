@@ -34,9 +34,11 @@ impl LinearHeuristic for Heuristic {
     {
         let sub_batch_size = parameters.batch_size / 2;
         let (lhs_label, rhs_label) = model.labels();
-        let lhs_sampler = model.sampler(lhs_label);
+        let lhs_sampler = model.sampler(lhs_label)
+            .expect("labels are from model.labels()");
         let lhs_identifiers = lhs_sampler.multi(sub_batch_size);
-        let rhs_sampler = model.sampler(rhs_label);
+        let rhs_sampler = model.sampler(rhs_label)
+            .expect("labels are from model.labels()");
         let rhs_identifiers = rhs_sampler.multi(sub_batch_size);
         let count = cmp::min(lhs_identifiers.len(), rhs_identifiers.len());
         let lhs = lhs_identifiers.into_iter().take(count).map(|identifier| {

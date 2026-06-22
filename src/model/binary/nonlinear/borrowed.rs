@@ -108,19 +108,19 @@ where
     type Identifiers = P::Identifiers;
     type Sampler = P::Sampler;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         self.problem.identifiers(label)
     }
 
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.problem.label(identifier)
     }
 
-    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&Self::Example> {
         self.problem.example(identifier)
     }
 
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
         self.problem.sampler(label)
     }
 }
@@ -143,8 +143,10 @@ where
 {
     fn margin(&self, example: &P::Example) -> f64 {
         let supports = self.alphas.iter().map(|(identifier, alpha)| {
-            let support = self.problem.example(identifier);
-            let label = self.problem.label(identifier);
+            let support = self.problem.example(identifier)
+                .expect("identifier is a valid support vector from the internal map");
+            let label = self.problem.label(identifier)
+                .expect("identifier is a valid support vector from the internal map");
             let sign = self.sign(label);
             (support, alpha * sign)
         });
@@ -194,9 +196,11 @@ where
             .alphas
             .iter()
             .map(|(identifier, alpha)| {
-                let label = self.problem.label(identifier);
+                let label = self.problem.label(identifier)
+                    .expect("identifier is a valid support vector from the internal map");
                 let sign = if self.sign(label) > 0.0 { 1.0 } else { -1.0 };
-                let example = self.problem.example(identifier);
+                let example = self.problem.example(identifier)
+                    .expect("identifier is a valid support vector from the internal map");
                 (example.clone(), alpha * sign)
             })
             .collect();
@@ -271,7 +275,8 @@ where
 
     fn next(&mut self) -> Option<Self::Item> {
         if let Some((identifier, alpha)) = self.alphas.next() {
-            let example = self.problem.example(identifier);
+            let example = self.problem.example(identifier)
+                .expect("identifier is a valid support vector from the internal map");
             Some((example, *alpha))
         } else {
             None

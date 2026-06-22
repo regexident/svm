@@ -84,7 +84,8 @@ impl Heuristic {
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
 
-            let sampler = model.sampler(label);
+            let sampler = model.sampler(label)
+                .expect("labels are from model.labels()");
             let candidates = sampler.multi(5.min(sampler.len()));
 
             for identifier in candidates {
@@ -115,7 +116,8 @@ impl Heuristic {
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
 
-            let sampler = model.sampler(label);
+            let sampler = model.sampler(label)
+                .expect("labels are from model.labels()");
             let candidates = sampler.multi(5.min(sampler.len()));
 
             for identifier in candidates {
@@ -191,8 +193,10 @@ where
         // Second choice: find j that maximizes |E_i - E_j|
         // Try both labels to find the best pairing
         let (lhs_label, rhs_label) = model.labels();
-        let lhs_sampler = model.sampler(lhs_label);
-        let rhs_sampler = model.sampler(rhs_label);
+        let lhs_sampler = model.sampler(lhs_label)
+            .expect("labels are from model.labels()");
+        let rhs_sampler = model.sampler(rhs_label)
+            .expect("labels are from model.labels()");
 
         let j_from_lhs = Self::find_best_pair(model, error_i, &lhs_sampler);
         let j_from_rhs = Self::find_best_pair(model, error_i, &rhs_sampler);
@@ -214,13 +218,15 @@ where
             (Some(j), None) | (None, Some(j)) => j,
             (None, None) => {
                 // Fallback: just pick a random example from opposite class
-                let label_i = model.label(&i);
+                let label_i = model.label(&i)
+                    .expect("identifier is from model.sample()");
                 let opposite_label = if *label_i == *lhs_label {
                     rhs_label
                 } else {
                     lhs_label
                 };
-                let opposite_sampler = model.sampler(opposite_label);
+                let opposite_sampler = model.sampler(opposite_label)
+                    .expect("labels are from model.labels()");
                 opposite_sampler.one()
             }
         };

@@ -97,6 +97,7 @@ mod nonlinear {
         println!("");
         for (identifier, expected) in result
             .identifiers(&Label::Positive)
+            .unwrap()
             .zip(expected_positive_alphas)
         {
             let alpha = result.alpha(&identifier);
@@ -111,6 +112,7 @@ mod nonlinear {
         }
         for (identifier, expected) in result
             .identifiers(&Label::Negative)
+            .unwrap()
             .zip(expected_negative_alphas)
         {
             let alpha = result.alpha(&identifier);

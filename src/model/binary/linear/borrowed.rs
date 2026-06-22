@@ -80,19 +80,19 @@ where
     type Identifiers = P::Identifiers;
     type Sampler = P::Sampler;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         self.problem.identifiers(label)
     }
 
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.problem.label(identifier)
     }
 
-    fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&Self::Example> {
         self.problem.example(identifier)
     }
 
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
         self.problem.sampler(label)
     }
 }

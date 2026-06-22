@@ -73,7 +73,12 @@ where
             alphas,
             margins,
         } = sample_set;
-        let examples = (model.example(&identifiers.0), model.example(&identifiers.1));
+        let examples = (
+            model.example(&identifiers.0)
+                .expect("identifier is from the heuristic's sample set"),
+            model.example(&identifiers.1)
+                .expect("identifier is from the heuristic's sample set"),
+        );
 
         let c = parameters.c;
         let bias = model.bias();
@@ -224,15 +229,19 @@ mod test {
                 let mut step = Step::new(cache);
                 let lhs_identifier = identifiers.0;
                 let lhs_sample = Sample {
-                    sign: model.sign(model.label(&identifiers.0)),
+                    sign: model.sign(model.label(&identifiers.0)
+                        .expect("identifier is from a valid problem")),
                     alpha: 0.0,
-                    margin: model.margin(model.example(&identifiers.0)),
+                    margin: model.margin(model.example(&identifiers.0)
+                        .expect("identifier is from a valid problem")),
                 };
                 let rhs_identifier = identifiers.1;
                 let rhs_sample = Sample {
-                    sign: model.sign(model.label(&identifiers.1)),
+                    sign: model.sign(model.label(&identifiers.1)
+                        .expect("identifier is from a valid problem")),
                     alpha: 0.0,
-                    margin: model.margin(model.example(&identifiers.1)),
+                    margin: model.margin(model.example(&identifiers.1)
+                        .expect("identifier is from a valid problem")),
                 };
                 let identifiers = (lhs_identifier, rhs_identifier);
                 let samples = (lhs_sample, rhs_sample);

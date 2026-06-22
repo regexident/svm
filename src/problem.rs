@@ -17,10 +17,10 @@ pub trait Problem: Topic {
     type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
     type Sampler: Sampler<Identifier = Self::Identifier>;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
-    fn example(&self, identifier: &Self::Identifier) -> &Self::Example;
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler;
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers>;
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label>;
+    fn example(&self, identifier: &Self::Identifier) -> Option<&Self::Example>;
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler>;
 }
 
 pub mod meta {

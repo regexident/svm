@@ -37,8 +37,10 @@ pub mod optimizable {
         fn update(&mut self, gradient: Gradient<Self::Example>);
 
         fn sample(&self, identifier: &Self::Identifier) -> Sample {
-            let label = self.label(identifier);
-            let example = self.example(identifier);
+            let label = self.label(identifier)
+                .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
+            let example = self.example(identifier)
+                .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
             Sample {
                 sign: self.sign(label),
                 margin: self.margin(example),

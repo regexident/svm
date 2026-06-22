@@ -64,9 +64,12 @@ impl<O> Optimizer<O> {
                 let mut examples_j = Vec::new();
 
                 for label in &labels {
-                    let identifiers = problem.identifiers(label);
+                    let identifiers = problem.identifiers(label)
+                        .expect("label is from problem.labels()");
                     for identifier in identifiers {
-                        let example = problem.example(&identifier).clone();
+                        let example = problem.example(&identifier)
+                            .expect("identifier is from problem.identifiers()")
+                            .clone();
                         if label == label_i {
                             examples_i.push(example);
                         } else if label == label_j {

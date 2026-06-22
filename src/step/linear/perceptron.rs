@@ -35,7 +35,8 @@ where
                 let expected = sample.sign;
                 if (expected * sample.margin) <= parameters.c {
                     let error = expected - sample.margin;
-                    Some((error, model.example(&identifier)))
+                    Some((error, model.example(&identifier)
+                        .expect("identifier is from the heuristic's sample set")))
                 } else {
                     None
                 }

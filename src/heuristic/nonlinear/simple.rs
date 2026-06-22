@@ -35,12 +35,14 @@ where
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
         let lhs_label = labels[self.i & 0b1];
-        let lhs_sampler = model.sampler(lhs_label);
+        let lhs_sampler = model.sampler(lhs_label)
+            .expect("labels are from model.labels()");
         let lhs_identifier = lhs_sampler.one();
         let lhs_sample = model.sample(&lhs_identifier);
         if lhs_sample.violates_kkt(parameters) {
             let rhs_label = labels[self.j & 0b1];
-            let rhs_sampler = model.sampler(rhs_label);
+            let rhs_sampler = model.sampler(rhs_label)
+                .expect("labels are from model.labels()");
             let rhs_identifier = rhs_sampler.one();
             let rhs_sample = model.sample(&rhs_identifier);
             self.j += 1;

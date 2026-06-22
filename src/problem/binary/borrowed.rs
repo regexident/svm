@@ -66,21 +66,19 @@ where
     type Identifiers = P::Identifiers;
     type Sampler = P::Sampler;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
-        // FIXME!!!
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         self.problem.identifiers(label)
     }
 
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
-        // FIXME!!!
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.problem.label(identifier)
     }
 
-    fn example(&self, identifier: &Self::Identifier) -> &P::Example {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&P::Example> {
         self.problem.example(identifier)
     }
 
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
         self.problem.sampler(label)
     }
 }
@@ -99,9 +97,15 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
-        let lhs_count = self.identifiers(&self.labels.0).into_iter().count();
+        let lhs_count = self.identifiers(&self.labels.0)
+            .expect("labels are known to exist in the problem")
+            .into_iter()
+            .count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count);
-        let rhs_count = self.identifiers(&self.labels.1).into_iter().count();
+        let rhs_count = self.identifiers(&self.labels.1)
+            .expect("labels are known to exist in the problem")
+            .into_iter()
+            .count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count);
         let _ = write!(f, " }}");
         Ok(())

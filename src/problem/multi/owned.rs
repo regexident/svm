@@ -90,34 +90,29 @@ where
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
-        self.label_ranges[label].clone()
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
+        self.label_ranges.get(label).cloned()
     }
 
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.label_ranges
             .iter()
             .find(|&(_, ref range)| {
                 range.contains(identifier)
             })
             .map(|(label, _)| label)
-            .expect("Unrecognized identifier")
     }
 
-    fn example(&self, identifier: &Self::Identifier) -> &E {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&E> {
         if *identifier < self.examples.len() {
-            &self.examples[*identifier]
+            Some(&self.examples[*identifier])
         } else {
-            panic!("Unrecognized identifier");
+            None
         }
     }
 
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
-        if let Some(range) = self.label_ranges.get(label) {
-            Sampler::new(range.clone())
-        } else {
-            panic!("Unrecognized label");
-        }
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
+        self.label_ranges.get(label).map(|range| Sampler::new(range.clone()))
     }
 }
 
@@ -160,7 +155,10 @@ where
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
         for label in self.labels() {
-            let count = self.identifiers(&label).into_iter().count();
+            let count = self.identifiers(&label)
+                .expect("label is from self.labels() so it is guaranteed valid")
+                .into_iter()
+                .count();
             let _ = write!(f, "{:?}: {:?}, ", label, count);
         }
         let _ = write!(f, " }}");
@@ -228,8 +226,8 @@ mod tests {
         ]);
 
         // Verify ranges are correct
-        let range_a = problem.identifiers(&TestLabel::A);
-        let range_b = problem.identifiers(&TestLabel::B);
+        let range_a = problem.identifiers(&TestLabel::A).unwrap();
+        let range_b = problem.identifiers(&TestLabel::B).unwrap();
 
         assert_eq!(range_a.len(), 2, "Class A should have 2 examples");
         assert_eq!(range_b.len(), 3, "Class B should have 3 examples");
@@ -246,18 +244,18 @@ mod tests {
         );
 
         // Verify label lookup for all examples
-        assert_eq!(problem.label(&0), &TestLabel::A);
-        assert_eq!(problem.label(&1), &TestLabel::A);
-        assert_eq!(problem.label(&2), &TestLabel::B);
-        assert_eq!(problem.label(&3), &TestLabel::B);
-        assert_eq!(problem.label(&4), &TestLabel::B);
+        assert_eq!(problem.label(&0), Some(&TestLabel::A));
+        assert_eq!(problem.label(&1), Some(&TestLabel::A));
+        assert_eq!(problem.label(&2), Some(&TestLabel::B));
+        assert_eq!(problem.label(&3), Some(&TestLabel::B));
+        assert_eq!(problem.label(&4), Some(&TestLabel::B));
 
         // Verify example access for all identifiers (especially the last one)
-        let _ = problem.example(&0);
-        let _ = problem.example(&1);
-        let _ = problem.example(&2);
-        let _ = problem.example(&3);
-        let _ = problem.example(&4);
+        assert!(problem.example(&0).is_some());
+        assert!(problem.example(&1).is_some());
+        assert!(problem.example(&2).is_some());
+        assert!(problem.example(&3).is_some());
+        assert!(problem.example(&4).is_some());
     }
 
     #[test]
@@ -284,14 +282,14 @@ mod tests {
         assert!(labels.contains(&TestLabel::C));
 
         // Verify ranges
-        assert_eq!(problem.identifiers(&TestLabel::A).len(), 1);
-        assert_eq!(problem.identifiers(&TestLabel::B).len(), 2);
-        assert_eq!(problem.identifiers(&TestLabel::C).len(), 3);
+        assert_eq!(problem.identifiers(&TestLabel::A).unwrap().len(), 1);
+        assert_eq!(problem.identifiers(&TestLabel::B).unwrap().len(), 2);
+        assert_eq!(problem.identifiers(&TestLabel::C).unwrap().len(), 3);
 
         // Verify boundary access
         let last_id = 5;
-        assert_eq!(problem.label(&last_id), &TestLabel::C);
-        let _ = problem.example(&last_id);
+        assert_eq!(problem.label(&last_id), Some(&TestLabel::C));
+        assert!(problem.example(&last_id).is_some());
     }
 
     #[test]
@@ -304,33 +302,31 @@ mod tests {
             (TestLabel::B, class_b),
         ]);
 
-        assert_eq!(problem.identifiers(&TestLabel::A).len(), 1);
-        assert_eq!(problem.identifiers(&TestLabel::B).len(), 1);
+        assert_eq!(problem.identifiers(&TestLabel::A).unwrap().len(), 1);
+        assert_eq!(problem.identifiers(&TestLabel::B).unwrap().len(), 1);
 
-        assert_eq!(problem.label(&0), &TestLabel::A);
-        assert_eq!(problem.label(&1), &TestLabel::B);
+        assert_eq!(problem.label(&0), Some(&TestLabel::A));
+        assert_eq!(problem.label(&1), Some(&TestLabel::B));
 
-        let _ = problem.example(&0);
-        let _ = problem.example(&1);
+        assert!(problem.example(&0).is_some());
+        assert!(problem.example(&1).is_some());
     }
 
     #[test]
-    #[should_panic(expected = "Unrecognized identifier")]
     fn multi_problem_out_of_bounds_label() {
         let class_a = vec![TestExample { value: 1.0 }];
         let problem = Problem::new(vec![(TestLabel::A, class_a)]);
 
-        // This should panic because identifier 1 is out of bounds
-        let _ = problem.label(&1);
+        // This should return None because identifier 1 is out of bounds
+        assert!(problem.label(&1).is_none());
     }
 
     #[test]
-    #[should_panic(expected = "Unrecognized identifier")]
     fn multi_problem_out_of_bounds_example() {
         let class_a = vec![TestExample { value: 1.0 }];
         let problem = Problem::new(vec![(TestLabel::A, class_a)]);
 
-        // This should panic because identifier 1 is out of bounds
-        let _ = problem.example(&1);
+        // This should return None because identifier 1 is out of bounds
+        assert!(problem.example(&1).is_none());
     }
 }

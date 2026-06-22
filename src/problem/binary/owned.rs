@@ -80,41 +80,41 @@ where
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
+    fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         if self.labels.0 == *label {
-            self.ranges.0.clone()
+            Some(self.ranges.0.clone())
         } else if self.labels.1 == *label {
-            self.ranges.1.clone()
+            Some(self.ranges.1.clone())
         } else {
-            panic!("Unrecognized label");
+            None
         }
     }
 
-    fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
+    fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
-            &self.labels.0
+            Some(&self.labels.0)
         } else if (self.ranges.1.start <= *identifier) && (self.ranges.1.end > *identifier) {
-            &self.labels.1
+            Some(&self.labels.1)
         } else {
-            panic!("Unrecognized identifier");
+            None
         }
     }
 
-    fn example(&self, identifier: &Self::Identifier) -> &E {
+    fn example(&self, identifier: &Self::Identifier) -> Option<&E> {
         if *identifier < self.examples.len() {
-            &self.examples[*identifier]
+            Some(&self.examples[*identifier])
         } else {
-            panic!("Unrecognized identifier");
+            None
         }
     }
 
-    fn sampler(&self, label: &Self::Label) -> Self::Sampler {
+    fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
         if *label == self.labels.0 {
-            Sampler::new(self.ranges.0.clone())
+            Some(Sampler::new(self.ranges.0.clone()))
         } else if *label == self.labels.1 {
-            Sampler::new(self.ranges.1.clone())
+            Some(Sampler::new(self.ranges.1.clone()))
         } else {
-            panic!("Unrecognized label");
+            None
         }
     }
 }
@@ -133,9 +133,15 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
-        let lhs_count = self.identifiers(&self.labels.0).into_iter().count();
+        let lhs_count = self.identifiers(&self.labels.0)
+            .expect("labels are known to exist in the problem")
+            .into_iter()
+            .count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count);
-        let rhs_count = self.identifiers(&self.labels.1).into_iter().count();
+        let rhs_count = self.identifiers(&self.labels.1)
+            .expect("labels are known to exist in the problem")
+            .into_iter()
+            .count();
         let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count);
         let _ = write!(f, " }}");
         Ok(())
