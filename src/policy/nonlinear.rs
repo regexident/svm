@@ -6,11 +6,11 @@
 
 pub mod simple;
 
-use example::nonlinear::Trait as ExampleTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
-use gradient::nonlinear::Gradient;
-use policy::Action;
+use crate::gradient::nonlinear::Gradient;
+use crate::policy::Action;
 
 /// A trait for non-linear optimization policies.
 pub trait Trait<M>

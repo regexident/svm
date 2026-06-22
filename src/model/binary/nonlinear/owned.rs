@@ -4,25 +4,25 @@
 
 //! Non-linear binary model used for persistence.
 
+use std::hash::Hash;
 use std::fmt;
 use std::iter::FromIterator;
 use std::ops::Range;
 use std::slice::Iter as VecIter;
 use std::vec::IntoIter as VecIntoIter;
 
-use example::nonlinear::Trait as ExampleTrait;
-use identifier::Trait as IdentifierTrait;
-use kernel::Trait as KernelTrait;
-use label::binary::Trait as LabelTrait;
-use model::binary::nonlinear::Trait as NonlinearModelTrait;
-use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use problem::Trait as ProblemTrait;
-use topic::binary::Trait as BinaryTopicTrait;
-use topic::Trait as TopicTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
+use crate::label::binary::Trait as LabelTrait;
+use crate::model::binary::nonlinear::Trait as NonlinearModelTrait;
+use crate::model::binary::Trait as ModelTrait;
+use crate::problem::binary::Trait as BinaryProblemTrait;
+use crate::problem::Trait as ProblemTrait;
+use crate::topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::Trait as TopicTrait;
 
-use model::binary::nonlinear::borrowed::Model as BorrowedModel;
-use sampler::range::Sampler;
+use crate::model::binary::nonlinear::borrowed::Model as BorrowedModel;
+use crate::sampler::range::Sampler;
 
 /// Non-linear binary model used for persistence.
 pub struct Model<L, E, K>
@@ -44,21 +44,19 @@ where
     E: ExampleTrait,
     K: KernelTrait<E>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new<S>(labels: (L, L), kernel: K, bias: f64, supports: S) -> Self
     where
         S: Iterator<Item = (E, f64)>,
     {
         Model {
             labels: labels,
-            ranges: (0..0, 0..0), // FIXME!!
+            ranges: (0..0, 0..0),
             kernel: kernel,
             bias: bias,
             supports: Vec::from_iter(supports),
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn default(labels: (L, L), kernel: K) -> Self {
         Model {
             labels: labels,
@@ -75,7 +73,7 @@ where
     P: 'a + BinaryProblemTrait,
     P::Label: LabelTrait,
     P::Example: ExampleTrait,
-    P::Identifier: IdentifierTrait,
+    P::Identifier: Eq + Ord + Hash + Copy,
     K: KernelTrait<P::Example>,
 {
     fn from(borrowed: BorrowedModel<'a, P, K>) -> Self {
@@ -106,7 +104,6 @@ where
     E: ExampleTrait,
     K: KernelTrait<E>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
@@ -122,7 +119,6 @@ where
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
             self.ranges.0.clone()
@@ -133,7 +129,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
             &self.labels.0
@@ -144,7 +139,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.supports.len() {
             &self.supports[*identifier].0
@@ -153,7 +147,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         if *label == self.labels.0 {
             Sampler::new(self.ranges.0.clone())
@@ -179,7 +172,6 @@ where
     E: ExampleTrait,
     K: KernelTrait<E>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn margin(&self, example: &E) -> f64 {
         let &Model {
             ref kernel,
@@ -203,17 +195,14 @@ where
 {
     type Kernel = K;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn kernel(&self) -> &Self::Kernel {
         &self.kernel
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn alpha(&self, identifier: &Self::Identifier) -> f64 {
         self.supports.get(*identifier).map_or(0.0, |&(_, ref a)| *a)
     }
@@ -228,7 +217,6 @@ where
     type Item = (E, f64);
     type IntoIter = IntoIter<E>;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn into_iter(self) -> Self::IntoIter {
         IntoIter {
             inner: self.supports.into_iter(),
@@ -245,7 +233,6 @@ where
     type Item = (&'a E, f64);
     type IntoIter = Iter<'a, E>;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn into_iter(self) -> Self::IntoIter {
         Iter {
             inner: self.supports.iter(),
@@ -282,7 +269,6 @@ where
 {
     type Item = (&'a E, f64);
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         if let Some(&(ref example, ref alpha)) = self.inner.next() {
             Some((example, *alpha))
@@ -305,7 +291,6 @@ where
 {
     type Item = (E, f64);
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn next(&mut self) -> Option<Self::Item> {
         self.inner.next()
     }

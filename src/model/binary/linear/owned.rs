@@ -6,16 +6,16 @@
 
 use std::fmt;
 
-use example::linear::Trait as ExampleTrait;
-use label::binary::Trait as LabelTrait;
-use model::binary::linear::Trait as LinearModelTrait;
-use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as ProblemTrait;
-use topic::binary::Trait as BinaryTopicTrait;
-use topic::Trait as TopicTrait;
-use weights::Trait as WeightsTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::label::binary::Trait as LabelTrait;
+use crate::model::binary::linear::Trait as LinearModelTrait;
+use crate::model::binary::Trait as ModelTrait;
+use crate::problem::binary::Trait as ProblemTrait;
+use crate::topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::Trait as TopicTrait;
+use crate::weights::Trait as WeightsTrait;
 
-use model::binary::linear::borrowed::Model as BorrowedModel;
+use crate::model::binary::linear::borrowed::Model as BorrowedModel;
 
 /// Linear binary model used for persistence.
 pub struct Model<L, E>
@@ -33,7 +33,6 @@ where
     L: LabelTrait,
     E: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(labels: (L, L), bias: f64, weights: E::Weights) -> Self {
         Model {
             labels: labels,
@@ -42,7 +41,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn default(labels: (L, L)) -> Self {
         Model {
             labels: labels,
@@ -58,7 +56,6 @@ where
     P::Label: LabelTrait,
     P::Example: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn from(borrowed: BorrowedModel<'a, P>) -> Self {
         let labels = {
             let (lhs_label, rhs_label) = borrowed.labels();
@@ -94,7 +91,6 @@ where
     L: LabelTrait,
     E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn margin(&self, example: &Self::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }
@@ -105,12 +101,10 @@ where
     L: LabelTrait,
     E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn weights(&self) -> &E::Weights {
         &self.weights
     }

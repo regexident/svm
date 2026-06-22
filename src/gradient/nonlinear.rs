@@ -7,19 +7,19 @@
 //! In case of a non-linear model its gradient describes basically a change of the
 //! [model](../../model/binary/nonlinear/index.html)'s `bias` constant and `alphas` values.
 
+use std::hash::Hash;
 use std::fmt;
 use std::ops::{Mul, MulAssign};
 
-use identifier::Trait as IdentifierTrait;
 
-use lagrange::Multiplier as LagrangeMultiplier;
+use crate::lagrange::Multiplier as LagrangeMultiplier;
 
 /// Gradient used to specify the direction and amount of change performed
 /// by an optimization step in non-linear classification training.
 #[derive(Default, PartialEq)]
 pub struct Gradient<I>
 where
-    I: IdentifierTrait,
+    I: Eq + Ord + Hash + Copy,
 {
     pub bias: f64,
     pub alphas: Vec<LagrangeMultiplier<I>>,
@@ -27,10 +27,9 @@ where
 
 impl<I> Gradient<I>
 where
-    I: IdentifierTrait,
+    I: Eq + Ord + Hash + Copy,
 {
     /// Creates a new Gradient with given `bias` and `alphas` delta values.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(bias: f64, alphas: Vec<LagrangeMultiplier<I>>) -> Self {
         Gradient {
             bias: bias,
@@ -41,7 +40,7 @@ where
 
 impl<I> Mul<f64> for Gradient<I>
 where
-    I: IdentifierTrait,
+    I: Eq + Ord + Hash + Copy,
 {
     type Output = Self;
 
@@ -53,7 +52,7 @@ where
 
 impl<I> MulAssign<f64> for Gradient<I>
 where
-    I: IdentifierTrait,
+    I: Eq + Ord + Hash + Copy,
 {
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
@@ -65,7 +64,7 @@ where
 
 impl<I> fmt::Debug for Gradient<I>
 where
-    I: IdentifierTrait + fmt::Debug,
+    I: Eq + Ord + Hash + Copy + fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");

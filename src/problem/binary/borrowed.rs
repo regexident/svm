@@ -6,12 +6,12 @@
 
 use std::fmt;
 
-use label::multi::Trait as MultiLabelTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use problem::multi::Trait as MultiProblemTrait;
-use problem::Trait as ProblemTrait;
-use topic::binary::Trait as BinaryTopicTrait;
-use topic::Trait as TopicTrait;
+use crate::label::multi::Trait as MultiLabelTrait;
+use crate::problem::binary::Trait as BinaryProblemTrait;
+use crate::problem::multi::Trait as MultiProblemTrait;
+use crate::problem::Trait as ProblemTrait;
+use crate::topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::Trait as TopicTrait;
 
 /// Binary problem that borrows its examples.
 pub struct Problem<'a, P>
@@ -28,7 +28,6 @@ where
     P: 'a + MultiProblemTrait,
     P::Label: MultiLabelTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
         Problem {
@@ -52,7 +51,6 @@ where
     P: 'a + MultiProblemTrait,
     P::Label: MultiLabelTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
@@ -67,24 +65,20 @@ where
     type Identifiers = P::Identifiers;
     type Sampler = P::Sampler;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         // FIXME!!!
         self.problem.identifiers(label)
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         // FIXME!!!
         self.problem.label(identifier)
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &P::Example {
         self.problem.example(identifier)
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         self.problem.sampler(label)
     }

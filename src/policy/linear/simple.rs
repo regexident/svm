@@ -6,12 +6,12 @@
 
 use std::ops::MulAssign;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::Trait as ModelTrait;
-use policy::linear::Trait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::Trait as ModelTrait;
+use crate::policy::linear::Trait;
 
-use gradient::linear::Gradient;
-use policy::Action;
+use crate::gradient::linear::Gradient;
+use crate::policy::Action;
 
 /// Simple policy used to influence linear optimization updates.
 ///
@@ -27,7 +27,6 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
         Policy {
             max_eta: max_eta,
@@ -49,7 +48,6 @@ where
     M::Example: ExampleTrait,
     <M::Example as ExampleTrait>::Weights: MulAssign<f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(
         &mut self,
         _model: &M,

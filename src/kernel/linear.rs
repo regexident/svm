@@ -4,8 +4,8 @@
 
 //! Linear kernel.
 
-use example::Trait as ExampleTrait;
-use kernel::Trait as KernelTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
 
 /// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
@@ -15,7 +15,6 @@ impl<E> KernelTrait<E> for Kernel
 where
     E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         lhs.dot_product(rhs)
     }
@@ -25,8 +24,8 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use example::Trait as ExampleTrait;
-    use kernel::Trait as KernelTrait;
+    use crate::example::Trait as ExampleTrait;
+    use crate::kernel::Trait as KernelTrait;
 
     use super::*;
 

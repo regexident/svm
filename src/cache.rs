@@ -12,14 +12,15 @@
 //! on the training set. In order to not re-calculate kernels over and over for example-pairs
 //! that had already been visited, the use of a cache is recommended.
 
+use std::hash::Hash;
+
 pub mod hashmap;
 
-use identifier::Trait as IdentifierTrait;
 
 /// A trait for caching of kernel computations during non-linear optimization.
 pub trait Trait {
     /// The examples' identifier
-    type Identifier: IdentifierTrait;
+    type Identifier: Eq + Ord + Hash + Copy;
 
     /// Retreive the cached kernel computation between the pair of examples associated by
     /// `identifiers`, or if not found calculate it on-the-fly and cache it for later retreival.

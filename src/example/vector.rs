@@ -5,17 +5,19 @@
 // pub mod dense;
 // pub mod sparse;
 
-use vectors::{Dot, Vector, VectorAssignOps};
+use std::ops::AddAssign;
+use num_traits::MulAddAssign;
+use vectors::{Dot, Vector};
 
-use example::linear::Trait as LinearExampleTrait;
-use example::nonlinear::Trait as NonlinearExampleTrait;
-use example::Trait as ExampleTrait;
-use weights::Trait as WeightsTrait;
+use crate::example::linear::Trait as LinearExampleTrait;
+use crate::example::nonlinear::Trait as NonlinearExampleTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::weights::Trait as WeightsTrait;
 
 impl<T, V> ExampleTrait for V
 where
     T: Clone,
-    V: Clone + Vector<Scalar = T> + for<'a> VectorAssignOps<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
 {
     type Scalar = T;
 
@@ -29,7 +31,7 @@ impl<V> NonlinearExampleTrait for V where V: ExampleTrait {}
 impl<T, V> LinearExampleTrait for V
 where
     T: Clone,
-    V: Clone + Default + Vector<Scalar = T> + for<'a> VectorAssignOps<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
 {
     type Weights = V;
 }
@@ -37,19 +39,16 @@ where
 impl<T, V> WeightsTrait<V> for V
 where
     T: Clone,
-    V: Clone + Default + Vector<Scalar = T> + for<'a> VectorAssignOps<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn apply_example(&mut self, example: &Self, factor: T) {
         self.mul_add_assign(factor, example)
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn apply_gradient(&mut self, gradient: &Self) {
         self.add_assign(gradient)
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn dot_product(&self, rhs: &Self) -> T {
         self.dot(rhs)
     }

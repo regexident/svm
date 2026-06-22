@@ -114,7 +114,6 @@ impl<K> SVC<K> {
     /// - C = 1.0 (regularization parameter)
     /// - tolerance = 0.001 (convergence tolerance)
     /// - max_passes = 100 (maximum optimization iterations)
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(kernel: K) -> Self {
         SVC {
             kernel,
@@ -129,7 +128,6 @@ impl<K> SVC<K> {
     ///
     /// Higher values of C give less regularization (fit training data more closely).
     /// Lower values give more regularization (more generalization).
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn c(mut self, c: f64) -> Self {
         self.c = c;
         self
@@ -138,7 +136,6 @@ impl<K> SVC<K> {
     /// Sets the convergence tolerance.
     ///
     /// Smaller values mean more precise solutions but longer training time.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn tolerance(mut self, tolerance: f64) -> Self {
         self.tolerance = tolerance;
         self
@@ -147,7 +144,6 @@ impl<K> SVC<K> {
     /// Sets the maximum number of optimization passes.
     ///
     /// Training will stop after this many iterations even if not converged.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn max_passes(mut self, max_passes: usize) -> Self {
         self.max_passes = max_passes;
         self
@@ -359,7 +355,6 @@ impl SVC<crate::kernel::linear::Kernel> {
     /// Creates a new SVC with a linear kernel.
     ///
     /// This is equivalent to `SVC::new(kernel::linear::Kernel::default())`.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn linear() -> Self {
         SVC::new(crate::kernel::linear::Kernel::default())
     }
@@ -373,7 +368,6 @@ impl SVC<crate::kernel::rbf::Kernel> {
     /// * `sigma` - The bandwidth parameter for the RBF kernel
     ///
     /// This is equivalent to `SVC::new(kernel::rbf::Kernel::new(sigma))`.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn rbf(sigma: f64) -> Self {
         SVC::new(crate::kernel::rbf::Kernel::new(sigma))
     }

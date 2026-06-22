@@ -6,12 +6,12 @@
 
 pub mod perceptron;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::optimizable::Trait as ModelTrait;
 
-use gradient::linear::Gradient;
-use heuristic::linear::SampleSet;
-use parameters::linear::Parameters;
+use crate::gradient::linear::Gradient;
+use crate::heuristic::linear::SampleSet;
+use crate::parameters::linear::Parameters;
 
 /// A trait for linear optimization steps.
 pub trait Trait<M>

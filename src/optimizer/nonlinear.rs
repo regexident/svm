@@ -13,10 +13,10 @@
 
 pub mod smo;
 
-use example::nonlinear::Trait as ExampleTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
 
-use parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::Parameters;
 
 impl Default for Parameters {
     fn default() -> Self {

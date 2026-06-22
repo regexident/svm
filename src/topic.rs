@@ -4,8 +4,8 @@
 
 //! Topics used to define problems and/or models for.
 
-use example::Trait as ExampleTrait;
-use label::binary::Trait as LabelTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::label::binary::Trait as LabelTrait;
 
 /// A trait for topics.
 pub trait Trait: Sized {

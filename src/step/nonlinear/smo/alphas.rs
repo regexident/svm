@@ -18,7 +18,6 @@ pub struct Output {
 pub struct Alphas;
 
 impl Alphas {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
         let Input {
             eta,

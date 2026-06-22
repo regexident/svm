@@ -2,15 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use example::nonlinear::Trait as ExampleTrait;
-use heuristic::nonlinear::Trait as HeuristicTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use optimizer::nonlinear::Trait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::heuristic::nonlinear::Trait as HeuristicTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::optimizer::nonlinear::Trait;
 
-use parameters::nonlinear::Parameters;
-use policy::nonlinear::Trait as PolicyTrait;
-use policy::Action;
-use step::nonlinear::Trait as StepTrait;
+use crate::parameters::nonlinear::Parameters;
+use crate::policy::nonlinear::Trait as PolicyTrait;
+use crate::policy::Action;
+use crate::step::nonlinear::Trait as StepTrait;
 
 pub struct Optimizer<H, S, P> {
     heuristic: H,
@@ -19,7 +19,6 @@ pub struct Optimizer<H, S, P> {
 }
 
 impl<H, S, P> Optimizer<H, S, P> {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
@@ -58,18 +57,18 @@ mod test {
 
     use super::*;
 
-    use model::binary::Trait as ModelTrait;
-    use optimizer::nonlinear::Trait;
+    use crate::model::binary::Trait as ModelTrait;
+    use crate::optimizer::nonlinear::Trait;
 
-    use cache::hashmap::Cache;
-    use heuristic::nonlinear::simple::Heuristic;
-    use kernel::rbf::Kernel;
-    use label::binary::Label;
-    use model::binary::nonlinear::borrowed::Model;
-    use parameters::nonlinear::Parameters;
-    use policy::nonlinear::simple::Policy;
-    use problem::binary::owned::Problem;
-    use step::nonlinear::smo::Step;
+    use crate::cache::hashmap::Cache;
+    use crate::heuristic::nonlinear::simple::Heuristic;
+    use crate::kernel::rbf::Kernel;
+    use crate::label::binary::Label;
+    use crate::model::binary::nonlinear::borrowed::Model;
+    use crate::parameters::nonlinear::Parameters;
+    use crate::policy::nonlinear::simple::Policy;
+    use crate::problem::binary::owned::Problem;
+    use crate::step::nonlinear::smo::Step;
 
     #[test]
     fn optimize() {

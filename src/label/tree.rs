@@ -7,8 +7,8 @@
 use std::hash::Hash;
 use std::ops::Not;
 
-use label::binary::Trait as BinaryLabelTrait;
-use label::multi::Trait as MultiLabelTrait;
+use crate::label::binary::Trait as BinaryLabelTrait;
+use crate::label::multi::Trait as MultiLabelTrait;
 
 /// A trait for hierarchical multi-class training labels.
 pub trait Trait: BinaryLabelTrait {
@@ -36,24 +36,20 @@ impl<T> Label<T>
 where
     T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn path(&self) -> &Vec<T> {
         match *self {
             Label::Inclusive(ref path) | Label::Exclusive(ref path) => path,
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn len(&self) -> usize {
         self.path().len()
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn common(&self, rhs: &Self) -> Option<Self> {
         let some = match (self, rhs) {
             (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) => Some((true, l, r)),
@@ -82,7 +78,6 @@ impl<T> BinaryLabelTrait for Label<T>
 where
     T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         if self.len() < rhs.len() {
             return false;
@@ -107,7 +102,6 @@ impl<T> Trait for Label<T>
 where
     T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn parent(&self) -> Option<Self> {
         match *self {
             Label::Inclusive(ref path) => path[..]
@@ -119,7 +113,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn common_parent(&self, rhs: &Self) -> Option<Self> {
         if let Some(common) = self.common(rhs) {
             common.parent()
@@ -128,7 +121,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn is_parent_of(&self, rhs: &Self) -> bool {
         if let Some(common) = self.common(rhs) {
             (*self == common) && (self != rhs)
@@ -137,7 +129,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn is_child_of(&self, rhs: &Self) -> bool {
         rhs.is_parent_of(self)
     }
@@ -148,7 +139,6 @@ where
     T: Clone + Eq + Hash,
 {
     type Output = Label<T>;
-    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Label<T> {
         match self {
             Label::Inclusive(path) => Label::Exclusive(path),
@@ -163,7 +153,7 @@ mod test {
 
     use super::*;
 
-    use label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::Trait as BinaryLabelTrait;
 
     #[test]
     fn path() {

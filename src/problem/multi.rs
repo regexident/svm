@@ -6,8 +6,8 @@
 
 pub mod owned;
 
-use label::multi::Trait as MultiLabelTrait;
-use problem::Trait as ProblemTrait;
+use crate::label::multi::Trait as MultiLabelTrait;
+use crate::problem::Trait as ProblemTrait;
 
 /// A trait for multi-class problems.
 // pub trait Trait: ProblemTrait where Self::Label: MultiLabelTrait {}

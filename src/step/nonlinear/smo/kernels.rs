@@ -2,14 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use cache::Trait as CacheTrait;
-use example::nonlinear::Trait as ExampleTrait;
-use identifier::Trait as IdentifierTrait;
-use kernel::Trait as KernelTrait;
+use std::hash::Hash;
+use crate::cache::Trait as CacheTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
 
 pub struct Input<'a, I, E, K, C>
 where
-    I: 'a + IdentifierTrait,
+    I: 'a + Eq + Ord + Hash + Copy,
     E: 'a + ExampleTrait,
     K: 'a + KernelTrait<E>,
     C: 'a + CacheTrait<Identifier = I>,
@@ -30,10 +30,9 @@ pub struct Output {
 pub struct Kernels;
 
 impl Kernels {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn calculate<'a, I, E, K, C>(input: Input<'a, I, E, K, C>) -> Option<Output>
     where
-        I: IdentifierTrait,
+        I: Eq + Ord + Hash + Copy,
         E: 'a + ExampleTrait,
         K: 'a + KernelTrait<E>,
         C: 'a + CacheTrait<Identifier = I>,

@@ -4,12 +4,12 @@
 
 //! Simple policy used to influence non-linear optimization updates.
 
-use example::nonlinear::Trait as ExampleTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use policy::nonlinear::Trait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::policy::nonlinear::Trait;
 
-use gradient::nonlinear::Gradient;
-use policy::Action;
+use crate::gradient::nonlinear::Gradient;
+use crate::policy::Action;
 
 /// Simple policy used to influence non-linear optimization updates.
 ///
@@ -20,7 +20,6 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(max_passes: usize) -> Self {
         Policy {
             passes: 0,
@@ -40,7 +39,6 @@ where
     M: ModelTrait,
     M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(
         &mut self,
         _model: &M,

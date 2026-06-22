@@ -7,13 +7,12 @@
 pub mod linear;
 pub mod nonlinear;
 
-use topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::binary::Trait as BinaryTopicTrait;
 
 /// A trait for binary models.
 pub trait Trait: BinaryTopicTrait {
     fn margin(&self, example: &Self::Example) -> f64;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn sign(&self, label: &Self::Label) -> f64 {
         if self.labels().0 == label {
             1.0
@@ -22,7 +21,6 @@ pub trait Trait: BinaryTopicTrait {
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn predict(&self, example: &Self::Example) -> (&Self::Label, f64) {
         let (lhs_label, rhs_label) = self.labels();
         let margin = self.margin(example);

@@ -4,14 +4,14 @@
 
 //! Linear optimization step based on Perceptron.
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
-use step::linear::Trait;
-use weights::Trait as WeightsTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
+use crate::step::linear::Trait;
+use crate::weights::Trait as WeightsTrait;
 
-use gradient::linear::Gradient;
-use heuristic::linear::SampleSet;
-use parameters::linear::Parameters;
+use crate::gradient::linear::Gradient;
+use crate::heuristic::linear::SampleSet;
+use crate::parameters::linear::Parameters;
 
 /// Linear optimization step based on Perceptron.
 #[derive(Default)]
@@ -58,14 +58,14 @@ mod test {
 
     use super::*;
 
-    use step::linear::Trait;
+    use crate::step::linear::Trait;
 
-    use gradient::linear::Gradient;
-    use heuristic::linear::Sample;
-    use label::binary::Label;
-    use model::binary::linear::borrowed::Model as BorrowedModel;
-    use parameters::linear::Parameters;
-    use problem::binary::owned::Problem;
+    use crate::gradient::linear::Gradient;
+    use crate::heuristic::linear::Sample;
+    use crate::label::binary::Label;
+    use crate::model::binary::linear::borrowed::Model as BorrowedModel;
+    use crate::parameters::linear::Parameters;
+    use crate::problem::binary::owned::Problem;
 
     #[test]
     #[ignore = "pre-existing: empty weights dimension mismatch with non-empty examples"]

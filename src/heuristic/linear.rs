@@ -6,10 +6,10 @@
 
 pub mod random;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::optimizable::Trait as ModelTrait;
 
-use parameters::linear::Parameters;
+use crate::parameters::linear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]

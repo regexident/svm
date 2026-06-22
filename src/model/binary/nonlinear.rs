@@ -7,10 +7,10 @@
 pub mod borrowed;
 pub mod owned;
 
-use example::nonlinear::Trait as ExampleTrait;
-use kernel::Trait as KernelTrait;
-use model::binary::Trait as ModelTrait;
-use problem::binary::Trait as ProblemTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
+use crate::model::binary::Trait as ModelTrait;
+use crate::problem::binary::Trait as ProblemTrait;
 
 /// A trait for non-linear binary models.
 pub trait Trait: ModelTrait + ProblemTrait
@@ -28,11 +28,11 @@ where
 pub mod optimizable {
     //! Models used to optimize non-linear binary problem solutions.
 
-    use example::nonlinear::Trait as ExampleTrait;
-    use model::binary::nonlinear::Trait as NonlinearModelTrait;
+    use crate::example::nonlinear::Trait as ExampleTrait;
+    use crate::model::binary::nonlinear::Trait as NonlinearModelTrait;
 
-    use gradient::nonlinear::Gradient;
-    use heuristic::nonlinear::Sample;
+    use crate::gradient::nonlinear::Gradient;
+    use crate::heuristic::nonlinear::Sample;
 
     /// A trait for optimizable non-linear binary models.
     pub trait Trait: NonlinearModelTrait

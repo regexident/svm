@@ -8,7 +8,7 @@ use std::ops::Range;
 
 use rand::{self, Rng};
 
-use sampler::Trait;
+use crate::sampler::Trait;
 
 /// Sampler for models with range-based identifier-sets.
 pub struct Sampler {

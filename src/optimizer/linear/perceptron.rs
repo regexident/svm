@@ -4,15 +4,15 @@
 
 //! Optimizer for linear model optimization based on Perceptron algorithm.
 
-use example::linear::Trait as ExampleTrait;
-use heuristic::linear::Trait as HeuristicTrait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
-use optimizer::linear::Trait;
-use parameters::linear::Parameters;
-use policy::linear::Trait as PolicyTrait;
-use step::linear::Trait as StepTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::heuristic::linear::Trait as HeuristicTrait;
+use crate::model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::optimizer::linear::Trait;
+use crate::parameters::linear::Parameters;
+use crate::policy::linear::Trait as PolicyTrait;
+use crate::step::linear::Trait as StepTrait;
 
-use policy::Action;
+use crate::policy::Action;
 
 pub struct Optimizer<H, S, P> {
     heuristic: H,
@@ -21,7 +21,6 @@ pub struct Optimizer<H, S, P> {
 }
 
 impl<H, S, P> Optimizer<H, S, P> {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
@@ -60,19 +59,19 @@ mod test {
 
     use super::*;
 
-    use example::linear::Trait as ExampleTrait;
-    use model::binary::linear::optimizable::Trait as ModelTrait;
-    use optimizer::linear::Trait;
-    use step::linear::Trait as StepTrait;
+    use crate::example::linear::Trait as ExampleTrait;
+    use crate::model::binary::linear::optimizable::Trait as ModelTrait;
+    use crate::optimizer::linear::Trait;
+    use crate::step::linear::Trait as StepTrait;
 
-    use gradient::linear::Gradient;
-    use heuristic::linear::random::Heuristic;
-    use heuristic::linear::SampleSet;
-    use label::binary::Label;
-    use model::binary::linear::borrowed::Model;
-    use parameters::linear::Parameters;
-    use policy::linear::simple::Policy;
-    use problem::binary::owned::Problem;
+    use crate::gradient::linear::Gradient;
+    use crate::heuristic::linear::random::Heuristic;
+    use crate::heuristic::linear::SampleSet;
+    use crate::label::binary::Label;
+    use crate::model::binary::linear::borrowed::Model;
+    use crate::parameters::linear::Parameters;
+    use crate::policy::linear::simple::Policy;
+    use crate::problem::binary::owned::Problem;
 
     struct DummyStep;
 

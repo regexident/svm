@@ -6,12 +6,12 @@
 
 use std::cmp;
 
-use example::linear::Trait as ExampleTrait;
-use heuristic::linear::Trait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
-use sampler::Trait as SamplerTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::heuristic::linear::Trait;
+use crate::model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::sampler::Trait as SamplerTrait;
 
-use heuristic::linear::{Parameters, SampleSet};
+use crate::heuristic::linear::{Parameters, SampleSet};
 
 /// A Heuristic based on random sampling.
 ///
@@ -21,14 +21,12 @@ use heuristic::linear::{Parameters, SampleSet};
 pub struct Heuristic;
 
 impl Default for Heuristic {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn default() -> Self {
         Heuristic
     }
 }
 
 impl Trait for Heuristic {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
     where
         M: ModelTrait,
@@ -64,12 +62,12 @@ mod test {
 
     use super::*;
 
-    use heuristic::linear::Trait;
+    use crate::heuristic::linear::Trait;
 
-    use label::binary::Label;
-    use model::binary::linear::borrowed::Model;
-    use parameters::linear::Parameters;
-    use problem::binary::owned::Problem as OwnedProblem;
+    use crate::label::binary::Label;
+    use crate::model::binary::linear::borrowed::Model;
+    use crate::parameters::linear::Parameters;
+    use crate::problem::binary::owned::Problem as OwnedProblem;
     use vectors::dense::heap::DenseVector;
 
     type Example = DenseVector<f64>;

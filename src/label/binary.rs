@@ -29,7 +29,6 @@ macro_rules! impl_label {
     };
     ($type:ty) => {
         impl Trait for $type {
-            #[cfg_attr(feature="inline_it", inline)]
             fn is_member_of(&self, rhs: &Self) -> bool {
                 self == rhs
             }
@@ -44,7 +43,6 @@ impl_label!(Label);
 
 impl Not for Label {
     type Output = Self;
-    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Self::Output {
         match self {
             Label::Positive => Label::Negative,
@@ -59,7 +57,7 @@ mod test {
 
     use super::*;
 
-    use label::binary::Trait;
+    use crate::label::binary::Trait;
 
     #[test]
     fn debug() {

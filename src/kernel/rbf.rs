@@ -4,8 +4,8 @@
 
 //! Radial Basis Function kernel.
 
-use example::Trait as ExampleTrait;
-use kernel::Trait as KernelTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
 
 /// Implementation of Radial Basis Function (RBF) kernel.
 ///
@@ -17,7 +17,6 @@ pub struct Kernel {
 
 impl Kernel {
     /// Creates new kernel with given parameters.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(sigma: f64) -> Self {
         Kernel {
             gamma: 1.0 / (2.0 * sigma * sigma),
@@ -25,13 +24,11 @@ impl Kernel {
     }
 
     /// Returns kernel's `gamma` parameter
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
     /// Returns kernel's `sigma` parameter
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_sigma(&self) -> f64 {
         (1.0 / (2.0 * self.gamma)).sqrt()
     }
@@ -41,7 +38,6 @@ impl<E> KernelTrait<E> for Kernel
 where
     E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         let lhs_norm = lhs.dot_product(lhs);
         let rhs_norm = rhs.dot_product(rhs);
@@ -54,8 +50,8 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use example::Trait as ExampleTrait;
-    use kernel::Trait as KernelTrait;
+    use crate::example::Trait as ExampleTrait;
+    use crate::kernel::Trait as KernelTrait;
 
     use super::*;
 

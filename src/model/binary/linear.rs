@@ -7,8 +7,8 @@
 pub mod borrowed;
 pub mod owned;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::Trait as ModelTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::Trait as ModelTrait;
 
 /// A trait for linear binary models.
 pub trait Trait: ModelTrait
@@ -22,12 +22,12 @@ where
 pub mod optimizable {
     //! Models used to optimize linear binary problem solutions.
 
-    use example::linear::Trait as ExampleTrait;
-    use model::binary::linear::Trait as LinearModelTrait;
-    use problem::binary::Trait as ProblemTrait;
+    use crate::example::linear::Trait as ExampleTrait;
+    use crate::model::binary::linear::Trait as LinearModelTrait;
+    use crate::problem::binary::Trait as ProblemTrait;
 
-    use gradient::linear::Gradient;
-    use heuristic::linear::Sample;
+    use crate::gradient::linear::Gradient;
+    use crate::heuristic::linear::Sample;
 
     /// A trait for optimizable linear binary models.
     pub trait Trait: LinearModelTrait + ProblemTrait

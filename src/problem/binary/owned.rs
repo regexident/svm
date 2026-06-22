@@ -7,14 +7,14 @@
 use std::fmt;
 use std::ops::Range;
 
-use example::Trait as ExampleTrait;
-use label::binary::Trait as LabelTrait;
-use problem::binary::Trait as BinaryProblemTrait;
-use problem::Trait as ProblemTrait;
-use topic::binary::Trait as BinaryTopicTrait;
-use topic::Trait as TopicTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::label::binary::Trait as LabelTrait;
+use crate::problem::binary::Trait as BinaryProblemTrait;
+use crate::problem::Trait as ProblemTrait;
+use crate::topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::Trait as TopicTrait;
 
-use sampler::range::Sampler;
+use crate::sampler::range::Sampler;
 
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
@@ -32,7 +32,6 @@ where
     L: LabelTrait,
     E: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
     where
         I: IntoIterator<Item = E>,
@@ -67,7 +66,6 @@ where
     L: LabelTrait,
     E: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
@@ -82,7 +80,6 @@ where
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
             self.ranges.0.clone()
@@ -93,7 +90,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
             &self.labels.0
@@ -104,7 +100,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.examples.len() {
             &self.examples[*identifier]
@@ -113,7 +108,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         if *label == self.labels.0 {
             Sampler::new(self.ranges.0.clone())

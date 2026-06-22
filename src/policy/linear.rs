@@ -6,11 +6,11 @@
 
 pub mod simple;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::Trait as ModelTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::Trait as ModelTrait;
 
-use gradient::linear::Gradient;
-use policy::Action;
+use crate::gradient::linear::Gradient;
+use crate::policy::Action;
 
 /// A trait for linear optimization policies.
 pub trait Trait<M>

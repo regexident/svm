@@ -4,22 +4,21 @@
 
 //! Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 
+use std::hash::Hash;
 use std::collections::HashMap;
 
-use cache::Trait as CacheTrait;
-use identifier::Trait as IdentifierTrait;
+use crate::cache::Trait as CacheTrait;
 
 /// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 #[derive(Default)]
-pub struct Cache<I: IdentifierTrait>(HashMap<(I, I), f64>);
+pub struct Cache<I: Eq + Ord + Hash + Copy>(HashMap<(I, I), f64>);
 
 impl<I> CacheTrait for Cache<I>
 where
-    I: IdentifierTrait,
+    I: Eq + Ord + Hash + Copy,
 {
     type Identifier = I;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn get_or_insert<F>(&mut self, identifiers: (Self::Identifier, Self::Identifier), f: F) -> f64
     where
         F: FnOnce() -> f64,
@@ -39,7 +38,7 @@ mod test {
 
     use super::*;
 
-    use cache::Trait as CacheTrait;
+    use crate::cache::Trait as CacheTrait;
 
     #[test]
     fn get_or_insert() {

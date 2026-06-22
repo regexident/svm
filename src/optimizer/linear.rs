@@ -14,10 +14,10 @@
 
 pub mod perceptron;
 
-use example::linear::Trait as ExampleTrait;
-use model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::example::linear::Trait as ExampleTrait;
+use crate::model::binary::linear::optimizable::Trait as ModelTrait;
 
-use parameters::linear::Parameters;
+use crate::parameters::linear::Parameters;
 
 impl Default for Parameters {
     fn default() -> Self {

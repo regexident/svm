@@ -2,12 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use example::nonlinear::Trait as ExampleTrait;
-use heuristic::nonlinear::Trait;
-use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
-use sampler::Trait as SamplerTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::heuristic::nonlinear::Trait;
+use crate::model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+use crate::sampler::Trait as SamplerTrait;
 
-use heuristic::nonlinear::{Parameters, SampleSet};
+use crate::heuristic::nonlinear::{Parameters, SampleSet};
 
 /// Production-quality SMO heuristic implementing working set selection.
 ///
@@ -30,7 +30,6 @@ pub struct Heuristic {
 }
 
 impl Default for Heuristic {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn default() -> Self {
         Heuristic {
             label_index: 0,
@@ -41,7 +40,6 @@ impl Default for Heuristic {
 
 impl Heuristic {
     /// Computes the error E_i = f(x_i) - y_i for a given identifier
-    #[cfg_attr(feature = "inline_it", inline)]
     fn compute_error<M>(model: &M, identifier: &M::Identifier) -> f64
     where
         M: NonlinearModelTrait,
@@ -52,7 +50,6 @@ impl Heuristic {
     }
 
     /// Checks if an identifier violates KKT conditions
-    #[cfg_attr(feature = "inline_it", inline)]
     fn violates_kkt<M>(model: &M, identifier: &M::Identifier, parameters: &Parameters) -> bool
     where
         M: NonlinearModelTrait,
@@ -70,7 +67,6 @@ impl Heuristic {
     }
 
     /// Finds an identifier that violates KKT conditions by sampling
-    #[cfg_attr(feature = "inline_it", inline)]
     fn find_kkt_violator<M>(
         &mut self,
         model: &M,
@@ -103,7 +99,6 @@ impl Heuristic {
     }
 
     /// Finds an identifier that violates KKT and is non-bound (0 < alpha < C)
-    #[cfg_attr(feature = "inline_it", inline)]
     fn find_nonbound_kkt_violator<M>(
         &mut self,
         model: &M,
@@ -141,7 +136,6 @@ impl Heuristic {
 
     /// Finds the identifier from a sampler that best pairs with i
     /// by maximizing |E_i - E_j|
-    #[cfg_attr(feature = "inline_it", inline)]
     fn find_best_pair<M>(
         model: &M,
         error_i: f64,
@@ -177,7 +171,6 @@ where
     M: NonlinearModelTrait,
     M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         // Alternate between examining all examples and non-bound examples
         // every 10 attempts

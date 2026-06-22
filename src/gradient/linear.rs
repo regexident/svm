@@ -10,7 +10,7 @@
 use std::fmt;
 use std::ops::{Mul, MulAssign};
 
-use example::linear::Trait as ExampleTrait;
+use crate::example::linear::Trait as ExampleTrait;
 
 /// Gradient used to specify the direction and amount of change performed
 /// by an optimization step in linear classification training.
@@ -30,7 +30,6 @@ where
     E: ExampleTrait,
 {
     /// Creates a new Gradient with given `bias` and `weights` delta values.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(bias: f64, weights: E::Weights) -> Self {
         Gradient {
             bias: bias,
@@ -68,7 +67,6 @@ where
     E: ExampleTrait,
     E::Weights: PartialEq,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn eq(&self, other: &Gradient<E>) -> bool {
         self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
     }

@@ -9,7 +9,7 @@ pub mod polynomial;
 pub mod rbf;
 pub mod sigmoid;
 
-use example::Trait as ExampleTrait;
+use crate::example::Trait as ExampleTrait;
 
 /// A trait for kernels.
 /// FIXME: Add description of rules for kernels.

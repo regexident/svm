@@ -9,16 +9,16 @@ use std::fmt;
 use std::hash::Hash;
 use std::ops::Range;
 
-use example::Trait as ExampleTrait;
-use label::multi::Trait as LabelTrait;
-use problem::meta::Trait as MetaProblemTrait;
-use problem::multi::Trait as MultiProblemTrait;
-use problem::Trait as ProblemTrait;
-use topic::multi::Trait as MultiTopicTrait;
-use topic::Trait as TopicTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::label::multi::Trait as LabelTrait;
+use crate::problem::meta::Trait as MetaProblemTrait;
+use crate::problem::multi::Trait as MultiProblemTrait;
+use crate::problem::Trait as ProblemTrait;
+use crate::topic::multi::Trait as MultiTopicTrait;
+use crate::topic::Trait as TopicTrait;
 
-use problem::binary::borrowed::Problem as BinaryProblem;
-use sampler::range::Sampler;
+use crate::problem::binary::borrowed::Problem as BinaryProblem;
+use crate::sampler::range::Sampler;
 
 /// Problem that owns its examples.
 pub struct Problem<L, E>
@@ -34,7 +34,6 @@ where
     L: LabelTrait,
     E: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new<I, J>(classes: I) -> Self
     where
         I: IntoIterator<Item = (L, J)>,
@@ -75,7 +74,6 @@ where
 {
     type Labels = Vec<L>;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> Self::Labels {
         self.label_ranges.keys().cloned().collect()
     }
@@ -90,26 +88,20 @@ where
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         self.label_ranges[label].clone()
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.label_ranges
             .iter()
             .find(|&(_, ref range)| {
-                // FIXME: Migrate to `Range*::contains` once
-                // https://github.com/rust-lang/rust/issues/32311 has been accepted:
-                // range.contains(identifier)
-                (range.start <= *identifier) && (range.end > *identifier)
+                range.contains(identifier)
             })
             .map(|(label, _)| label)
             .expect("Unrecognized identifier")
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.examples.len() {
             &self.examples[*identifier]
@@ -118,7 +110,6 @@ where
         }
     }
 
-    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         if let Some(range) = self.label_ranges.get(label) {
             Sampler::new(range.clone())
@@ -178,7 +169,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::Trait as BinaryLabelTrait;
     use std::ops::Not;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

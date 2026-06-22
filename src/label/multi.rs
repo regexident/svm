@@ -7,7 +7,7 @@
 use std::hash::Hash;
 use std::ops::Not;
 
-use label::binary::Trait as BinaryLabelTrait;
+use crate::label::binary::Trait as BinaryLabelTrait;
 
 /// A trait for multi-class training labels.
 pub trait Trait: BinaryLabelTrait {}
@@ -25,7 +25,6 @@ impl<T> BinaryLabelTrait for Label<T>
 where
     T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         match (self, rhs) {
             (&Label::Inclusive(ref l), &Label::Inclusive(ref r))
@@ -43,7 +42,6 @@ where
     T: Clone + Eq + Hash,
 {
     type Output = Label<T>;
-    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Label<T> {
         match self {
             Label::Inclusive(value) => Label::Exclusive(value),
@@ -58,7 +56,7 @@ mod test {
 
     use super::*;
 
-    use label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::Trait as BinaryLabelTrait;
 
     #[test]
     fn debug() {

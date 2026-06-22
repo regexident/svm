@@ -34,8 +34,8 @@ pub trait Trait: Clone {
 
 /// Examples for linear classification training.
 pub mod linear {
-    use example::Trait as ExampleTrait;
-    use weights::Trait as WeightsTrait;
+    use crate::example::Trait as ExampleTrait;
+    use crate::weights::Trait as WeightsTrait;
 
     /// A trait for training examples used in linear classification training.
     pub trait Trait: ExampleTrait + Default {
@@ -46,7 +46,7 @@ pub mod linear {
 
 /// Examples for non-linear classification training.
 pub mod nonlinear {
-    use example::Trait as ExampleTrait;
+    use crate::example::Trait as ExampleTrait;
 
     /// A trait for training examples used in non-linear classification training.
     pub trait Trait: ExampleTrait {}

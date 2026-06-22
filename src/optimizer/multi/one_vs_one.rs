@@ -6,17 +6,17 @@
 
 use std::collections::HashMap;
 
-use example::nonlinear::Trait as ExampleTrait;
-use kernel::Trait as KernelTrait;
-use label::multi::Trait as LabelTrait;
-use model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
-use model::binary::nonlinear::owned::Model as OwnedBinaryModel;
-use model::multi::one_vs_one::Model as OneVsOneModel;
-use optimizer::nonlinear::Trait as BinaryOptimizerTrait;
-use parameters::nonlinear::Parameters;
-use problem::binary::owned::Problem as OwnedBinaryProblem;
-use problem::Trait as ProblemTrait;
-use topic::multi::Trait as MultiTopicTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
+use crate::label::multi::Trait as LabelTrait;
+use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
+use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
+use crate::model::multi::one_vs_one::Model as OneVsOneModel;
+use crate::optimizer::nonlinear::Trait as BinaryOptimizerTrait;
+use crate::parameters::nonlinear::Parameters;
+use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
+use crate::problem::Trait as ProblemTrait;
+use crate::topic::multi::Trait as MultiTopicTrait;
 
 /// One-vs-one multi-class optimizer.
 ///
@@ -28,7 +28,6 @@ pub struct Optimizer<O> {
 
 impl<O> Optimizer<O> {
     /// Creates a new one-vs-one optimizer with a binary optimizer.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(binary_optimizer: O) -> Self {
         Optimizer { binary_optimizer }
     }
@@ -104,10 +103,10 @@ mod tests {
 
     #[test]
     fn test_optimizer_creation() {
-        use cache::hashmap::Cache;
-        use heuristic::nonlinear::simple::Heuristic;
-        use policy::nonlinear::simple::Policy;
-        use step::nonlinear::smo::Step;
+        use crate::cache::hashmap::Cache;
+        use crate::heuristic::nonlinear::simple::Heuristic;
+        use crate::policy::nonlinear::simple::Policy;
+        use crate::step::nonlinear::smo::Step;
         use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
 
         let heuristic = Heuristic::default();

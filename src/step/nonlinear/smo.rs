@@ -9,21 +9,21 @@ mod bias;
 mod bounds;
 mod kernels;
 
-use cache::Trait as CacheTrait;
-use example::nonlinear::Trait as ExampleTrait;
-use identifier::Trait as IdentifierTrait;
-use model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use step::nonlinear::Trait;
+use std::hash::Hash;
+use crate::cache::Trait as CacheTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::step::nonlinear::Trait;
 
-use gradient::nonlinear::Gradient;
-use heuristic::nonlinear::SampleSet;
-use lagrange::Multiplier as LagrangeMultiplier;
-use parameters::nonlinear::Parameters;
+use crate::gradient::nonlinear::Gradient;
+use crate::heuristic::nonlinear::SampleSet;
+use crate::lagrange::Multiplier as LagrangeMultiplier;
+use crate::parameters::nonlinear::Parameters;
 
-use step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
-use step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
-use step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
-use step::nonlinear::smo::kernels::{Input as KernelsInput, Kernels, Output as KernelsOutput};
+use crate::step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
+use crate::step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
+use crate::step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
+use crate::step::nonlinear::smo::kernels::{Input as KernelsInput, Kernels, Output as KernelsOutput};
 
 /// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
@@ -41,7 +41,7 @@ where
     pub fn new<I>(cache: C) -> Self
     where
         C: CacheTrait<Identifier = I>,
-        I: IdentifierTrait,
+        I: Eq + Ord + Hash + Copy,
     {
         Step { cache: cache }
     }
@@ -143,19 +143,19 @@ mod test {
 
     use super::*;
 
-    use model::binary::Trait as ModelTrait;
-    use problem::Trait as ProblemTrait;
-    use step::nonlinear::Trait;
+    use crate::model::binary::Trait as ModelTrait;
+    use crate::problem::Trait as ProblemTrait;
+    use crate::step::nonlinear::Trait;
 
-    use cache::hashmap::Cache;
-    use gradient::nonlinear::Gradient;
-    use heuristic::nonlinear::{Sample, SampleSet};
-    use kernel::rbf::Kernel;
-    use label::binary::Label;
-    use lagrange::Multiplier;
-    use model::binary::nonlinear::borrowed::Model;
-    use parameters::nonlinear::Parameters;
-    use problem::binary::owned::Problem;
+    use crate::cache::hashmap::Cache;
+    use crate::gradient::nonlinear::Gradient;
+    use crate::heuristic::nonlinear::{Sample, SampleSet};
+    use crate::kernel::rbf::Kernel;
+    use crate::label::binary::Label;
+    use crate::lagrange::Multiplier;
+    use crate::model::binary::nonlinear::borrowed::Model;
+    use crate::parameters::nonlinear::Parameters;
+    use crate::problem::binary::owned::Problem;
     use vectors::dense::heap::DenseVector;
 
     #[test]

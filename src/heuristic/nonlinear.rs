@@ -4,17 +4,16 @@
 
 //! Heuristics used to speed up/stear non-linear optimization.
 
-// FIXME: Add link to simplified SMO paper
 /// A Heuristic based on simplified SMO paper.
 pub mod simple;
 
 /// Production-quality working set selection heuristic following Platt's algorithm.
 pub mod working_set;
 
-use example::nonlinear::Trait as ExampleTrait;
-use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 
-use parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]

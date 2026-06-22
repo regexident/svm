@@ -4,13 +4,14 @@
 
 //! Topics used to define problems and/or models for.
 
+use std::hash::Hash;
+
 pub mod range;
 
-use identifier::Trait as IdentifierTrait;
 
 /// A trait for problem sampling.
 pub trait Trait: Sized {
-    type Identifier: IdentifierTrait;
+    type Identifier: Eq + Ord + Hash + Copy;
 
     fn len(&self) -> usize;
 

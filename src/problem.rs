@@ -7,13 +7,13 @@
 pub mod binary;
 pub mod multi;
 
-use identifier::Trait as IdentifierTrait;
-use sampler::Trait as SamplerTrait;
-use topic::Trait as TopicTrait;
+use std::hash::Hash;
+use crate::sampler::Trait as SamplerTrait;
+use crate::topic::Trait as TopicTrait;
 
 /// A trait for problems.
 pub trait Trait: TopicTrait {
-    type Identifier: IdentifierTrait;
+    type Identifier: Eq + Ord + Hash + Copy;
     type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
     type Sampler: SamplerTrait<Identifier = Self::Identifier>;
 

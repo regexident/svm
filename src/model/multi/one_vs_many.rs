@@ -7,11 +7,11 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use example::Trait as ExampleTrait;
-use kernel::Trait as KernelTrait;
-use label::binary::Label as BinaryLabel;
-use label::multi::Trait as LabelTrait;
-use model::binary::Trait as BinaryModelTrait;
+use crate::example::Trait as ExampleTrait;
+use crate::kernel::Trait as KernelTrait;
+use crate::label::binary::Label as BinaryLabel;
+use crate::label::multi::Trait as LabelTrait;
+use crate::model::binary::Trait as BinaryModelTrait;
 
 /// Multi-class model using one-vs-many (one-vs-rest) decomposition.
 ///
@@ -38,7 +38,6 @@ where
     M: BinaryModelTrait<Label = BinaryLabel, Example = E>,
 {
     /// Creates a new one-vs-many multi-class model.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(labels: Vec<L>, classifiers: HashMap<L, M>) -> Self {
         Model {
             labels,
@@ -48,13 +47,11 @@ where
     }
 
     /// Returns all class labels.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn labels(&self) -> &[L] {
         &self.labels
     }
 
     /// Returns the number of binary classifiers.
-    #[cfg_attr(feature = "inline_it", inline)]
     pub fn num_classifiers(&self) -> usize {
         self.classifiers.len()
     }
@@ -132,9 +129,9 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use label::binary::Trait as BinaryLabelTrait;
-    use topic::Trait as TopicTrait;
-    use topic::binary::Trait as BinaryTopicTrait;
+    use crate::label::binary::Trait as BinaryLabelTrait;
+    use crate::topic::Trait as TopicTrait;
+    use crate::topic::binary::Trait as BinaryTopicTrait;
     use std::ops::Not;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

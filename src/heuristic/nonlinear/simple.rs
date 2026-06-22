@@ -2,12 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use example::nonlinear::Trait as ExampleTrait;
-use heuristic::nonlinear::Trait;
-use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
-use sampler::Trait as SamplerTrait;
+use crate::example::nonlinear::Trait as ExampleTrait;
+use crate::heuristic::nonlinear::Trait;
+use crate::model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+use crate::sampler::Trait as SamplerTrait;
 
-use heuristic::nonlinear::{Parameters, SampleSet};
+use crate::heuristic::nonlinear::{Parameters, SampleSet};
 
 /// A Heuristic based on simplified SMO paper.
 ///
@@ -22,7 +22,6 @@ pub struct Heuristic {
 }
 
 impl Default for Heuristic {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn default() -> Self {
         Heuristic { i: 0, j: 0 }
     }
@@ -33,7 +32,6 @@ where
     M: NonlinearModelTrait,
     M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature = "inline_it", inline)]
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
