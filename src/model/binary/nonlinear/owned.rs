@@ -112,17 +112,13 @@ where
     K: Kernel<E>,
 {
     fn margin(&self, example: &E) -> f64 {
-        let &Model {
-            ref kernel,
-            bias,
-            ref supports,
-            ..
-        } = self;
-        supports
-            .iter()
-            .fold(bias, |sum, &(ref support, ref alpha)| {
-                sum + alpha * kernel.eval(example, support)
-            })
+        let supports = self.supports.iter().map(|(e, a)| (e, *a));
+        crate::model::binary::nonlinear::margin_from_supports(
+            &self.kernel,
+            self.bias,
+            example,
+            supports,
+        )
     }
 }
 

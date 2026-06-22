@@ -142,14 +142,18 @@ where
     K: Kernel<P::Example>,
 {
     fn margin(&self, example: &P::Example) -> f64 {
-        self.alphas
-            .iter()
-            .fold(self.bias, |sum, (identifier, alpha)| {
-                let support = self.problem.example(identifier);
-                let label = self.problem.label(identifier);
-                let sign = self.sign(label);
-                sum + alpha * sign * self.kernel.eval(example, support)
-            })
+        let supports = self.alphas.iter().map(|(identifier, alpha)| {
+            let support = self.problem.example(identifier);
+            let label = self.problem.label(identifier);
+            let sign = self.sign(label);
+            (support, alpha * sign)
+        });
+        crate::model::binary::nonlinear::margin_from_supports(
+            &self.kernel,
+            self.bias,
+            example,
+            supports,
+        )
     }
 }
 

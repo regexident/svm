@@ -25,6 +25,22 @@ where
     fn alpha(&self, identifier: &Self::Identifier) -> f64;
 }
 
+pub(crate) fn margin_from_supports<'a, E, K, I>(
+    kernel: &K,
+    bias: f64,
+    example: &E,
+    supports: I,
+) -> f64
+where
+    E: NonlinearExample + 'a,
+    K: Kernel<E>,
+    I: IntoIterator<Item = (&'a E, f64)>,
+{
+    supports
+        .into_iter()
+        .fold(bias, |sum, (support, alpha)| sum + alpha * kernel.eval(example, support))
+}
+
 pub mod optimizable {
     //! Models used to optimize non-linear binary problem solutions.
 
