@@ -9,7 +9,6 @@ use std::fmt;
 
 use crate::example::Example;
 use crate::kernel::Kernel;
-use crate::label::binary::BinaryLabel;
 use crate::label::binary::Label;
 use crate::label::multi::MultiLabel;
 use crate::model::binary::BinaryModel;

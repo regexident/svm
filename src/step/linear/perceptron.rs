@@ -69,7 +69,6 @@ mod test {
     use crate::problem::binary::owned::Problem;
 
     #[test]
-    #[ignore = "pre-existing: empty weights dimension mismatch with non-empty examples"]
     fn optimize() {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
@@ -96,6 +95,8 @@ mod test {
             ],
         };
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
+        println!("actual bias: {:?}", gradient.bias);
+        println!("actual weights: {:?}", gradient.weights);
         expect!(gradient).to(be_equal_to(Gradient {
             bias: 0.0,
             weights: dense_vec![0.0, 0.2, 0.4],

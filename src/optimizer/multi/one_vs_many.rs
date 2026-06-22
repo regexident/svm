@@ -9,7 +9,6 @@ use std::collections::HashMap;
 use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
 use crate::label::binary::Label;
-use crate::label::binary::BinaryLabel as _;
 use crate::label::multi::MultiLabel;
 use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
 use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;

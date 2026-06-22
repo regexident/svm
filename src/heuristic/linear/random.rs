@@ -76,7 +76,6 @@ mod test {
     type Problem = OwnedProblem<Label, Example>;
 
     #[test]
-    #[ignore = "pre-existing: empty weights dimension mismatch with non-empty examples"]
     fn default() {
         let positive = vec![dense_vec![0.0, 0.1, 0.2]];
         let negative = vec![dense_vec![0.1, 0.2, 0.3]];
@@ -84,7 +83,7 @@ mod test {
         let model = Model::default(&problem);
         let mut subject = Heuristic::default();
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
-        let _result = subject.apply(&model, &parameters);
-        // FIXME: Add actual testing code!
+        let result = subject.apply(&model, &parameters);
+        assert_eq!(result.samples.len(), 2);
     }
 }

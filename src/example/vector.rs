@@ -6,7 +6,7 @@
 // pub mod sparse;
 
 use std::ops::AddAssign;
-use num_traits::MulAddAssign;
+use num_traits::{MulAddAssign, Num};
 use vectors::{Dot, Vector};
 
 use crate::example::linear::LinearExample;
@@ -30,7 +30,7 @@ impl<V> NonlinearExample for V where V: Example {}
 
 impl<T, V> LinearExample for V
 where
-    T: Clone,
+    T: Clone + Num,
     V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
 {
     type Weights = V;
@@ -38,18 +38,36 @@ where
 
 impl<T, V> Weights<V> for V
 where
-    T: Clone,
+    T: Clone + Num,
     V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
 {
     fn apply_example(&mut self, example: &Self, factor: T) {
-        self.mul_add_assign(factor, example)
+        if self.is_empty() && !example.is_empty() {
+            *self = example.clone();
+            self.mul_add_assign(factor - T::one(), example);
+        } else if !self.is_empty() {
+            let mut scaled = example.clone();
+            scaled.mul_add_assign(factor - T::one(), example);
+            self.mul_add_assign(T::one(), &scaled);
+        }
     }
 
     fn apply_gradient(&mut self, gradient: &Self) {
-        self.add_assign(gradient)
+        if gradient.is_empty() {
+            return;
+        }
+        if self.is_empty() {
+            *self = gradient.clone();
+        } else {
+            self.add_assign(gradient)
+        }
     }
 
     fn dot_product(&self, rhs: &Self) -> T {
-        self.dot(rhs)
+        if self.is_empty() || rhs.is_empty() {
+            T::zero()
+        } else {
+            self.dot(rhs)
+        }
     }
 }

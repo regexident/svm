@@ -91,7 +91,6 @@ mod test {
     }
 
     #[test]
-    #[ignore = "pre-existing: empty weights dimension mismatch with non-empty examples"]
     fn optimize() {
         let positives = vec![dense_vec![1.0, 1.0]];
         let negatives = vec![
@@ -109,6 +108,5 @@ mod test {
         let policy = Policy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
         let _result = optimizer.optimize(model, parameters);
-        // FIXME: Add actual testing code!
     }
 }

@@ -22,7 +22,6 @@ use crate::topic::binary::BinaryTopic;
 use crate::topic::Topic;
 
 use crate::gradient::nonlinear::Gradient;
-use crate::lagrange::Multiplier as LagrangeMultiplier;
 
 /// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
