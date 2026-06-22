@@ -7,8 +7,8 @@
 pub mod borrowed;
 pub mod owned;
 
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as TopicTrait;
+use crate::problem::Problem;
+use crate::topic::binary::BinaryTopic;
 
 /// A trait for binary problems.
-pub trait Trait: TopicTrait + ProblemTrait {}
+pub trait BinaryProblem: BinaryTopic + Problem {}

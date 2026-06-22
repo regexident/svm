@@ -13,8 +13,8 @@
 
 pub mod smo;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::parameters::nonlinear::Parameters;
 
@@ -28,10 +28,10 @@ impl Default for Parameters {
     }
 }
 
-pub trait Trait<M>
+pub trait Optimizer<M>
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn optimize(&mut self, model: M, parameters: Parameters) -> M;
 }

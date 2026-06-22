@@ -6,7 +6,6 @@ extern crate vectors;
 #[macro_use(dense_vec)]
 extern crate suvema;
 
-use suvema::optimizer::nonlinear::Trait;
 
 use suvema::cache::hashmap::Cache;
 use suvema::heuristic::nonlinear::simple::Heuristic;
@@ -14,6 +13,7 @@ use suvema::kernel::rbf::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::smo::Optimizer;
+use suvema::optimizer::nonlinear::Optimizer as _;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;

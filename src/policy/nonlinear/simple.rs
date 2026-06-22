@@ -4,9 +4,8 @@
 
 //! Simple policy used to influence non-linear optimization updates.
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use crate::policy::nonlinear::Trait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::policy::Action;
@@ -34,10 +33,10 @@ impl Default for Policy {
     }
 }
 
-impl<M> Trait<M> for Policy
+impl<M> super::Policy<M> for Policy
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn eval(
         &mut self,

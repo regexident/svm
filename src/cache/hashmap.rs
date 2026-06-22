@@ -7,13 +7,12 @@
 use std::hash::Hash;
 use std::collections::HashMap;
 
-use crate::cache::Trait as CacheTrait;
 
 /// Simple implementation of a non-evicting cache based on stdlib's `HashMap`.
 #[derive(Default)]
 pub struct Cache<I: Eq + Ord + Hash + Copy>(HashMap<(I, I), f64>);
 
-impl<I> CacheTrait for Cache<I>
+impl<I> super::Cache for Cache<I>
 where
     I: Eq + Ord + Hash + Copy,
 {
@@ -37,8 +36,8 @@ mod test {
     use expectest::prelude::*;
 
     use super::*;
+    use crate::cache::Cache as _;
 
-    use crate::cache::Trait as CacheTrait;
 
     #[test]
     fn get_or_insert() {

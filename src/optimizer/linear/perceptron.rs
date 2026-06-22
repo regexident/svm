@@ -4,13 +4,13 @@
 
 //! Optimizer for linear model optimization based on Perceptron algorithm.
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::heuristic::linear::Trait as HeuristicTrait;
-use crate::model::binary::linear::optimizable::Trait as ModelTrait;
-use crate::optimizer::linear::Trait;
+use crate::example::linear::LinearExample;
+use crate::heuristic::linear::LinearHeuristic;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
+use crate::optimizer::linear::LinearOptimizer;
 use crate::parameters::linear::Parameters;
-use crate::policy::linear::Trait as PolicyTrait;
-use crate::step::linear::Trait as StepTrait;
+use crate::policy::linear::LinearPolicy;
+use crate::step::linear::LinearStep;
 
 use crate::policy::Action;
 
@@ -30,13 +30,13 @@ impl<H, S, P> Optimizer<H, S, P> {
     }
 }
 
-impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
+impl<H, S, P, M> LinearOptimizer<M> for Optimizer<H, S, P>
 where
-    H: HeuristicTrait,
-    S: StepTrait<M>,
-    P: PolicyTrait<M>,
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    H: LinearHeuristic,
+    S: LinearStep<M>,
+    P: LinearPolicy<M>,
+    M: OptimizableLinearModel,
+    M::Example: LinearExample,
 {
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         assert!(parameters.batch_size >= 2);
@@ -59,10 +59,10 @@ mod test {
 
     use super::*;
 
-    use crate::example::linear::Trait as ExampleTrait;
-    use crate::model::binary::linear::optimizable::Trait as ModelTrait;
-    use crate::optimizer::linear::Trait;
-    use crate::step::linear::Trait as StepTrait;
+    use crate::example::linear::LinearExample;
+    use crate::model::binary::linear::optimizable::OptimizableLinearModel;
+    use crate::optimizer::linear::LinearOptimizer;
+    use crate::step::linear::LinearStep;
 
     use crate::gradient::linear::Gradient;
     use crate::heuristic::linear::random::Heuristic;
@@ -75,10 +75,10 @@ mod test {
 
     struct DummyStep;
 
-    impl<M> StepTrait<M> for DummyStep
+    impl<M> LinearStep<M> for DummyStep
     where
-        M: ModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableLinearModel,
+        M::Example: LinearExample,
     {
         fn eval(
             &mut self,

@@ -6,9 +6,9 @@
 
 use std::ops::MulAssign;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::linear::Trait as ModelTrait;
-use crate::policy::linear::Trait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::linear::LinearBinaryModel;
+use crate::policy::linear::LinearPolicy;
 
 use crate::gradient::linear::Gradient;
 use crate::policy::Action;
@@ -42,11 +42,11 @@ impl Default for Policy {
     }
 }
 
-impl<M> Trait<M> for Policy
+impl<M> LinearPolicy<M> for Policy
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
-    <M::Example as ExampleTrait>::Weights: MulAssign<f64>,
+    M: LinearBinaryModel,
+    M::Example: LinearExample,
+    <M::Example as LinearExample>::Weights: MulAssign<f64>,
 {
     fn eval(
         &mut self,

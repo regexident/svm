@@ -14,8 +14,8 @@
 
 pub mod perceptron;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
 use crate::parameters::linear::Parameters;
 
@@ -30,10 +30,10 @@ impl Default for Parameters {
     }
 }
 
-pub trait Trait<M>
+pub trait LinearOptimizer<M>
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableLinearModel,
+    M::Example: LinearExample,
 {
     fn optimize(&mut self, model: M, parameters: Parameters) -> M;
 }

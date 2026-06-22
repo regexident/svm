@@ -9,15 +9,17 @@ use std::fmt;
 use std::hash::Hash;
 use std::ops::Range;
 
-use crate::example::Trait as ExampleTrait;
-use crate::label::multi::Trait as LabelTrait;
-use crate::problem::meta::Trait as MetaProblemTrait;
-use crate::problem::multi::Trait as MultiProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::multi::Trait as MultiTopicTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::example::Example;
+use crate::label::multi::MultiLabel;
+use crate::problem::meta::MetaProblem;
+use crate::problem::Problem as _;
+use crate::problem::multi::MultiProblem;
+use crate::problem::Problem as _;
+use crate::topic::multi::MultiTopic;
+use crate::topic::Topic;
 
 use crate::problem::binary::borrowed::Problem as BinaryProblem;
+use crate::problem::Problem as _;
 use crate::sampler::range::Sampler;
 
 /// Problem that owns its examples.
@@ -31,8 +33,8 @@ where
 
 impl<L, E> Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
     pub fn new<I, J>(classes: I) -> Self
     where
@@ -58,19 +60,19 @@ where
     }
 }
 
-impl<L, E> TopicTrait for Problem<L, E>
+impl<L, E> Topic for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
     type Label = L;
     type Example = E;
 }
 
-impl<L, E> MultiTopicTrait for Problem<L, E>
+impl<L, E> MultiTopic for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
     type Labels = Vec<L>;
 
@@ -79,10 +81,10 @@ where
     }
 }
 
-impl<L, E> ProblemTrait for Problem<L, E>
+impl<L, E> crate::problem::Problem for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
@@ -119,18 +121,18 @@ where
     }
 }
 
-impl<L, E> MultiProblemTrait for Problem<L, E>
+impl<L, E> MultiProblem for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
 }
 
-impl<'a, L, E> MetaProblemTrait<'a> for Problem<L, E>
+impl<'a, L, E> MetaProblem<'a> for Problem<L, E>
 where
     Self: 'a,
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: MultiLabel,
+    E: Example,
 {
     type SubProblem = BinaryProblem<'a, Self>;
     type SubProblems = Vec<Self::SubProblem>;
@@ -152,8 +154,8 @@ where
 
 impl<L, E> fmt::Debug for Problem<L, E>
 where
-    L: LabelTrait + fmt::Debug,
-    E: ExampleTrait + fmt::Debug,
+    L: MultiLabel + fmt::Debug,
+    E: Example + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
@@ -169,7 +171,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::BinaryLabel;
     use std::ops::Not;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -186,20 +188,20 @@ mod tests {
         }
     }
 
-    impl BinaryLabelTrait for TestLabel {
+    impl BinaryLabel for TestLabel {
         fn is_member_of(&self, rhs: &Self) -> bool {
             self == rhs
         }
     }
 
-    impl LabelTrait for TestLabel {}
+    impl MultiLabel for TestLabel {}
 
     #[derive(Debug, Clone)]
     struct TestExample {
         value: f64,
     }
 
-    impl ExampleTrait for TestExample {
+    impl Example for TestExample {
         type Scalar = f64;
 
         fn dot_product(&self, other: &Self) -> f64 {

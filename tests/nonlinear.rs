@@ -19,13 +19,14 @@ mod nonlinear {
 
     use vectors::dense::heap::DenseVector;
 
-    use suvema::model::binary::nonlinear::Trait as NonlinearModelTrait;
-    use suvema::model::binary::Trait as ModelTrait;
-    use suvema::optimizer::nonlinear::Trait;
-    use suvema::problem::Trait as ProblemTrait;
+
+    use suvema::model::binary::BinaryModel;
+    use suvema::model::binary::nonlinear::NonlinearBinaryModel;
 
     use suvema::cache::hashmap::Cache;
     use suvema::heuristic::nonlinear::simple::Heuristic;
+    use suvema::optimizer::nonlinear::Optimizer as _;
+    
     use suvema::kernel::rbf::Kernel;
     use suvema::label::binary::Label;
     use suvema::model::binary::nonlinear::borrowed::Model;
@@ -33,6 +34,8 @@ mod nonlinear {
     use suvema::parameters::nonlinear::Parameters;
     use suvema::policy::nonlinear::simple::Policy;
     use suvema::problem::binary::owned::Problem;
+    use suvema::problem::Problem as _;
+
     use suvema::step::nonlinear::smo::Step;
 
     #[test]

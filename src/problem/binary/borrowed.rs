@@ -6,18 +6,19 @@
 
 use std::fmt;
 
-use crate::label::multi::Trait as MultiLabelTrait;
-use crate::problem::binary::Trait as BinaryProblemTrait;
-use crate::problem::multi::Trait as MultiProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::label::multi::MultiLabel;
+use crate::problem::binary::BinaryProblem;
+use crate::problem::Problem as _;
+use crate::problem::multi::MultiProblem;
+use crate::problem::Problem as _;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
 
 /// Binary problem that borrows its examples.
 pub struct Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
     problem: &'a P,
     labels: (P::Label, P::Label),
@@ -25,8 +26,8 @@ where
 
 impl<'a, P> Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
     pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
@@ -37,29 +38,29 @@ where
     }
 }
 
-impl<'a, P> TopicTrait for Problem<'a, P>
+impl<'a, P> Topic for Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
     type Label = P::Label;
     type Example = P::Example;
 }
 
-impl<'a, P> BinaryTopicTrait for Problem<'a, P>
+impl<'a, P> BinaryTopic for Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
 }
 
-impl<'a, P> ProblemTrait for Problem<'a, P>
+impl<'a, P> crate::problem::Problem for Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
@@ -84,17 +85,17 @@ where
     }
 }
 
-impl<'a, P> BinaryProblemTrait for Problem<'a, P>
+impl<'a, P> BinaryProblem for Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait,
-    P::Label: MultiLabelTrait,
+    P: 'a + MultiProblem,
+    P::Label: MultiLabel,
 {
 }
 
 impl<'a, P> fmt::Debug for Problem<'a, P>
 where
-    P: 'a + MultiProblemTrait + fmt::Debug,
-    P::Label: MultiLabelTrait + fmt::Debug,
+    P: 'a + MultiProblem + fmt::Debug,
+    P::Label: MultiLabel + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");

@@ -18,7 +18,7 @@ pub mod hashmap;
 
 
 /// A trait for caching of kernel computations during non-linear optimization.
-pub trait Trait {
+pub trait Cache {
     /// The examples' identifier
     type Identifier: Eq + Ord + Hash + Copy;
 

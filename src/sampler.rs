@@ -10,7 +10,7 @@ pub mod range;
 
 
 /// A trait for problem sampling.
-pub trait Trait: Sized {
+pub trait Sampler: Sized {
     type Identifier: Eq + Ord + Hash + Copy;
 
     fn len(&self) -> usize;

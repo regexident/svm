@@ -9,12 +9,12 @@ use std::ops::AddAssign;
 use num_traits::MulAddAssign;
 use vectors::{Dot, Vector};
 
-use crate::example::linear::Trait as LinearExampleTrait;
-use crate::example::nonlinear::Trait as NonlinearExampleTrait;
-use crate::example::Trait as ExampleTrait;
-use crate::weights::Trait as WeightsTrait;
+use crate::example::linear::LinearExample;
+use crate::example::nonlinear::NonlinearExample;
+use crate::example::Example;
+use crate::weights::Weights;
 
-impl<T, V> ExampleTrait for V
+impl<T, V> Example for V
 where
     T: Clone,
     V: Clone + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
@@ -26,9 +26,9 @@ where
     }
 }
 
-impl<V> NonlinearExampleTrait for V where V: ExampleTrait {}
+impl<V> NonlinearExample for V where V: Example {}
 
-impl<T, V> LinearExampleTrait for V
+impl<T, V> LinearExample for V
 where
     T: Clone,
     V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
@@ -36,7 +36,7 @@ where
     type Weights = V;
 }
 
-impl<T, V> WeightsTrait<V> for V
+impl<T, V> Weights<V> for V
 where
     T: Clone,
     V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,

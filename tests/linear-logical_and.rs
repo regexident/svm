@@ -21,13 +21,14 @@ mod linear {
 
     use vectors::dense::heap::DenseVector;
 
-    use suvema::model::binary::Trait as ModelTrait;
-    use suvema::optimizer::linear::Trait;
+
+    use suvema::model::binary::BinaryModel;
 
     use suvema::heuristic::linear::random::Heuristic;
     use suvema::label::binary::Label;
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::optimizer::linear::perceptron::Optimizer;
+    use suvema::optimizer::linear::LinearOptimizer as _;
     use suvema::parameters::linear::Parameters;
     use suvema::policy::linear::simple::Policy;
     use suvema::problem::binary::owned::Problem;

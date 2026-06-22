@@ -6,17 +6,17 @@
 
 pub mod simple;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::policy::Action;
 
 /// A trait for non-linear optimization policies.
-pub trait Trait<M>
+pub trait Policy<M>
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn eval(
         &mut self,
@@ -26,11 +26,11 @@ where
 }
 
 /// Due to a [bug in the type inference](https://github.com/rust-lang/rust/issues/24735) one may
-/// need to explicitly specify all input parameter types when passing a closure as policy to Trait:
-impl<M, F> Trait<M> for F
+/// need to explicitly specify all input parameter types when passing a closure as policy to Policy:
+impl<M, F> Policy<M> for F
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
     F: FnMut(&M, Option<Gradient<M::Identifier>>) -> Action<Option<Gradient<M::Identifier>>>,
 {
     fn eval(

@@ -6,18 +6,18 @@
 
 pub mod smo;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::heuristic::nonlinear::SampleSet;
 use crate::parameters::nonlinear::Parameters;
 
 /// A trait for non-linear optimization steps.
-pub trait Trait<M>
+pub trait Step<M>
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn eval(
         &mut self,

@@ -9,13 +9,13 @@ pub mod polynomial;
 pub mod rbf;
 pub mod sigmoid;
 
-use crate::example::Trait as ExampleTrait;
+use crate::example::Example;
 
 /// A trait for kernels.
 /// FIXME: Add description of rules for kernels.
-pub trait Trait<E>: Clone
+pub trait Kernel<E>: Clone
 where
-    E: ExampleTrait,
+    E: Example,
 {
     fn eval(&self, lhs: &E, rhs: &E) -> f64;
 }

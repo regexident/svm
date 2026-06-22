@@ -7,10 +7,10 @@
 use std::hash::Hash;
 use std::ops::Not;
 
-use crate::label::binary::Trait as BinaryLabelTrait;
+use crate::label::binary::BinaryLabel;
 
 /// A trait for multi-class training labels.
-pub trait Trait: BinaryLabelTrait {}
+pub trait MultiLabel: BinaryLabel {}
 
 /// Label for multi-class classification.
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
@@ -21,7 +21,7 @@ pub enum Label<T: Clone + Eq> {
     Exclusive(T),
 }
 
-impl<T> BinaryLabelTrait for Label<T>
+impl<T> BinaryLabel for Label<T>
 where
     T: Clone + Eq + Hash,
 {
@@ -35,7 +35,7 @@ where
     }
 }
 
-impl<T> Trait for Label<T> where T: BinaryLabelTrait {}
+impl<T> MultiLabel for Label<T> where T: BinaryLabel {}
 
 impl<T> Not for Label<T>
 where
@@ -56,7 +56,7 @@ mod test {
 
     use super::*;
 
-    use crate::label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::BinaryLabel;
 
     #[test]
     fn debug() {

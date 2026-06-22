@@ -7,32 +7,32 @@
 pub mod borrowed;
 pub mod owned;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::Trait as ModelTrait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::BinaryModel;
 
 /// A trait for linear binary models.
-pub trait Trait: ModelTrait
+pub trait LinearBinaryModel: BinaryModel
 where
-    Self::Example: ExampleTrait,
+    Self::Example: LinearExample,
 {
     fn bias(&self) -> f64;
-    fn weights(&self) -> &<Self::Example as ExampleTrait>::Weights;
+    fn weights(&self) -> &<Self::Example as LinearExample>::Weights;
 }
 
 pub mod optimizable {
     //! Models used to optimize linear binary problem solutions.
 
-    use crate::example::linear::Trait as ExampleTrait;
-    use crate::model::binary::linear::Trait as LinearModelTrait;
-    use crate::problem::binary::Trait as ProblemTrait;
+    use crate::example::linear::LinearExample;
+    use crate::model::binary::linear::LinearBinaryModel;
+    use crate::problem::binary::BinaryProblem;
 
     use crate::gradient::linear::Gradient;
     use crate::heuristic::linear::Sample;
 
     /// A trait for optimizable linear binary models.
-    pub trait Trait: LinearModelTrait + ProblemTrait
+    pub trait OptimizableLinearModel: LinearBinaryModel + BinaryProblem
     where
-        Self::Example: ExampleTrait,
+        Self::Example: LinearExample,
     {
         fn update(&mut self, gradient: Gradient<Self::Example>);
 

@@ -10,10 +10,9 @@ mod bounds;
 mod kernels;
 
 use std::hash::Hash;
-use crate::cache::Trait as CacheTrait;
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use crate::step::nonlinear::Trait;
+use crate::cache::Cache;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::heuristic::nonlinear::SampleSet;
@@ -29,30 +28,30 @@ use crate::step::nonlinear::smo::kernels::{Input as KernelsInput, Kernels, Outpu
 #[derive(Default)]
 pub struct Step<C>
 where
-    C: CacheTrait,
+    C: Cache,
 {
     cache: C,
 }
 
 impl<C> Step<C>
 where
-    C: CacheTrait,
+    C: Cache,
 {
     pub fn new<I>(cache: C) -> Self
     where
-        C: CacheTrait<Identifier = I>,
+        C: Cache<Identifier = I>,
         I: Eq + Ord + Hash + Copy,
     {
         Step { cache: cache }
     }
 }
 
-impl<M, C> Trait<M> for Step<C>
+impl<M, C> super::Step<M> for Step<C>
 where
-    M: ModelTrait,
-    C: CacheTrait<Identifier = M::Identifier>,
-    M::Example: ExampleTrait,
-    C: CacheTrait,
+    M: OptimizableModel,
+    C: Cache<Identifier = M::Identifier>,
+    M::Example: NonlinearExample,
+    C: Cache,
 {
     fn eval(
         &mut self,
@@ -143,9 +142,8 @@ mod test {
 
     use super::*;
 
-    use crate::model::binary::Trait as ModelTrait;
-    use crate::problem::Trait as ProblemTrait;
-    use crate::step::nonlinear::Trait;
+    use crate::model::binary::BinaryModel;
+    use super::super::Step as _;
 
     use crate::cache::hashmap::Cache;
     use crate::gradient::nonlinear::Gradient;
@@ -156,6 +154,7 @@ mod test {
     use crate::model::binary::nonlinear::borrowed::Model;
     use crate::parameters::nonlinear::Parameters;
     use crate::problem::binary::owned::Problem;
+    use crate::problem::Problem as _;
     use vectors::dense::heap::DenseVector;
 
     #[test]

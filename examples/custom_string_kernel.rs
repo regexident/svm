@@ -12,13 +12,13 @@ extern crate suvema;
 use std::cmp;
 
 use suvema::cache::hashmap::Cache;
-use suvema::example::Trait as ExampleTrait;
+use suvema::example::Example;
 use suvema::heuristic::nonlinear::working_set::Heuristic;
-use suvema::kernel::Trait as KernelTrait;
+use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::smo::Optimizer;
-use suvema::optimizer::nonlinear::Trait;
+use suvema::optimizer::nonlinear::Optimizer as _;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -28,8 +28,8 @@ use suvema::step::nonlinear::smo::Step;
 #[derive(Clone, Debug)]
 struct StringExample(String);
 
-/// Implement the basic ExampleTrait for StringExample
-impl ExampleTrait for StringExample {
+/// Implement the basic Example for StringExample
+impl Example for StringExample {
     type Scalar = f64;
 
     fn dot_product(&self, rhs: &Self) -> Self::Scalar {
@@ -40,8 +40,8 @@ impl ExampleTrait for StringExample {
     }
 }
 
-// NonlinearExampleTrait is automatically implemented via blanket impl in suvema
-// for any type that implements ExampleTrait
+// NonlinearExample is automatically implemented via blanket impl in suvema
+// for any type that implements Example
 
 /// Custom kernel based on edit distance (Levenshtein distance)
 #[derive(Clone, Debug)]
@@ -95,7 +95,7 @@ impl EditDistanceKernel {
     }
 }
 
-impl KernelTrait<StringExample> for EditDistanceKernel {
+impl Kernel<StringExample> for EditDistanceKernel {
     fn eval(&self, lhs: &StringExample, rhs: &StringExample) -> f64 {
         // Convert edit distance to similarity using RBF-like kernel
         let distance = Self::edit_distance(&lhs.0, &rhs.0) as f64;

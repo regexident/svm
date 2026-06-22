@@ -2,10 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::heuristic::nonlinear::Trait;
-use crate::model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
-use crate::sampler::Trait as SamplerTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
+use crate::sampler::Sampler;
 
 use crate::heuristic::nonlinear::{Parameters, SampleSet};
 
@@ -42,8 +41,8 @@ impl Heuristic {
     /// Computes the error E_i = f(x_i) - y_i for a given identifier
     fn compute_error<M>(model: &M, identifier: &M::Identifier) -> f64
     where
-        M: NonlinearModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableModel,
+        M::Example: NonlinearExample,
     {
         let sample = model.sample(identifier);
         sample.margin - sample.sign
@@ -52,8 +51,8 @@ impl Heuristic {
     /// Checks if an identifier violates KKT conditions
     fn violates_kkt<M>(model: &M, identifier: &M::Identifier, parameters: &Parameters) -> bool
     where
-        M: NonlinearModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableModel,
+        M::Example: NonlinearExample,
     {
         let sample = model.sample(identifier);
         let error = Self::compute_error(model, identifier);
@@ -73,8 +72,8 @@ impl Heuristic {
         parameters: &Parameters,
     ) -> Option<M::Identifier>
     where
-        M: NonlinearModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableModel,
+        M::Example: NonlinearExample,
     {
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
@@ -105,8 +104,8 @@ impl Heuristic {
         parameters: &Parameters,
     ) -> Option<M::Identifier>
     where
-        M: NonlinearModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableModel,
+        M::Example: NonlinearExample,
     {
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
@@ -142,8 +141,8 @@ impl Heuristic {
         sampler: &M::Sampler,
     ) -> Option<M::Identifier>
     where
-        M: NonlinearModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableModel,
+        M::Example: NonlinearExample,
     {
         let mut best_id = None;
         let mut best_delta = 0.0;
@@ -166,10 +165,10 @@ impl Heuristic {
     }
 }
 
-impl<M> Trait<M> for Heuristic
+impl<M> super::Heuristic<M> for Heuristic
 where
-    M: NonlinearModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         // Alternate between examining all examples and non-bound examples

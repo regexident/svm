@@ -10,8 +10,8 @@ pub mod simple;
 /// Production-quality working set selection heuristic following Platt's algorithm.
 pub mod working_set;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::parameters::nonlinear::Parameters;
 
@@ -53,10 +53,10 @@ impl<I> SampleSet<I> {
 }
 
 /// A trait for Heuristics.
-pub trait Trait<M>
+pub trait Heuristic<M>
 where
-    M: NonlinearModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     /// Returns an optimal sample pair for a given model.
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>;

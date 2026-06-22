@@ -4,14 +4,14 @@
 
 //! Weights used by linear models.
 
-use crate::example::Trait as ExampleTrait;
+use crate::example::Example;
 
 /// A trait for linear model weights.
-pub trait Trait<E>: Clone + Default
+pub trait Weights<E>: Clone + Default
 where
-    E: ExampleTrait,
+    E: Example,
 {
     fn apply_example(&mut self, example: &E, factor: E::Scalar);
     fn apply_gradient(&mut self, gradient: &Self);
-    fn dot_product(&self, rhs: &E) -> <E as ExampleTrait>::Scalar;
+    fn dot_product(&self, rhs: &E) -> <E as Example>::Scalar;
 }

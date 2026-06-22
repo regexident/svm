@@ -4,10 +4,10 @@
 
 //! Linear optimization step based on Perceptron.
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
-use crate::step::linear::Trait;
-use crate::weights::Trait as WeightsTrait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
+use crate::step::linear::LinearStep;
+use crate::weights::Weights;
 
 use crate::gradient::linear::Gradient;
 use crate::heuristic::linear::SampleSet;
@@ -17,10 +17,10 @@ use crate::parameters::linear::Parameters;
 #[derive(Default)]
 pub struct Step {}
 
-impl<M> Trait<M> for Step
+impl<M> LinearStep<M> for Step
 where
-    M: OptimizableLinearModelTrait,
-    M::Example: ExampleTrait<Scalar = f64>,
+    M: OptimizableLinearModel,
+    M::Example: LinearExample<Scalar = f64>,
 {
     fn eval(
         &mut self,
@@ -58,7 +58,7 @@ mod test {
 
     use super::*;
 
-    use crate::step::linear::Trait;
+    use crate::step::linear::LinearStep;
 
     use crate::gradient::linear::Gradient;
     use crate::heuristic::linear::Sample;

@@ -4,24 +4,24 @@
 
 //! Topics used to define problems and/or models for.
 
-use crate::example::Trait as ExampleTrait;
-use crate::label::binary::Trait as LabelTrait;
+use crate::example::Example;
+use crate::label::binary::BinaryLabel;
 
 /// A trait for topics.
-pub trait Trait: Sized {
-    type Label: LabelTrait;
-    type Example: ExampleTrait;
+pub trait Topic: Sized {
+    type Label: BinaryLabel;
+    type Example: Example;
 }
 
 pub mod binary {
     /// A trait for binary topics.
-    pub trait Trait: super::Trait {
+    pub trait BinaryTopic: super::Topic {
         fn labels(&self) -> (&Self::Label, &Self::Label);
     }
 }
 
 pub mod multi {
-    pub trait Trait: super::Trait {
+    pub trait MultiTopic: super::Topic {
         type Labels: IntoIterator<Item = Self::Label>;
 
         fn labels(&self) -> Self::Labels;

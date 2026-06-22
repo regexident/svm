@@ -8,14 +8,14 @@ pub mod binary;
 pub mod multi;
 
 use std::hash::Hash;
-use crate::sampler::Trait as SamplerTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::sampler::Sampler;
+use crate::topic::Topic;
 
 /// A trait for problems.
-pub trait Trait: TopicTrait {
+pub trait Problem: Topic {
     type Identifier: Eq + Ord + Hash + Copy;
     type Identifiers: IntoIterator<Item = Self::Identifier> + Clone;
-    type Sampler: SamplerTrait<Identifier = Self::Identifier>;
+    type Sampler: Sampler<Identifier = Self::Identifier>;
 
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers;
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label;
@@ -24,11 +24,11 @@ pub trait Trait: TopicTrait {
 }
 
 pub mod meta {
-    pub trait Trait<'a>
+    pub trait MetaProblem<'a>
     where
         Self: 'a,
     {
-        type SubProblem: super::Trait;
+        type SubProblem: super::Problem;
         type SubProblems: IntoIterator<Item = Self::SubProblem>;
         fn sub_problems(&'a self) -> Self::SubProblems;
     }

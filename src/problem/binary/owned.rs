@@ -7,20 +7,20 @@
 use std::fmt;
 use std::ops::Range;
 
-use crate::example::Trait as ExampleTrait;
-use crate::label::binary::Trait as LabelTrait;
-use crate::problem::binary::Trait as BinaryProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::example::Example;
+use crate::label::binary::BinaryLabel;
+use crate::problem::binary::BinaryProblem;
+use crate::problem::Problem as _;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
 
 use crate::sampler::range::Sampler;
 
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
     labels: (L, L),
     ranges: (Range<usize>, Range<usize>),
@@ -29,8 +29,8 @@ where
 
 impl<L, E> Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
     pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
     where
@@ -52,29 +52,29 @@ where
     }
 }
 
-impl<L, E> TopicTrait for Problem<L, E>
+impl<L, E> Topic for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
     type Label = L;
     type Example = E;
 }
 
-impl<L, E> BinaryTopicTrait for Problem<L, E>
+impl<L, E> BinaryTopic for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
 }
 
-impl<L, E> ProblemTrait for Problem<L, E>
+impl<L, E> crate::problem::Problem for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
@@ -119,17 +119,17 @@ where
     }
 }
 
-impl<L, E> BinaryProblemTrait for Problem<L, E>
+impl<L, E> BinaryProblem for Problem<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: Example,
 {
 }
 
 impl<L, E> fmt::Debug for Problem<L, E>
 where
-    L: LabelTrait + fmt::Debug,
-    E: ExampleTrait + fmt::Debug,
+    L: BinaryLabel + fmt::Debug,
+    E: Example + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");

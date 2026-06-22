@@ -7,11 +7,12 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use crate::example::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
-use crate::label::binary::Label as BinaryLabel;
-use crate::label::multi::Trait as LabelTrait;
-use crate::model::binary::Trait as BinaryModelTrait;
+use crate::example::Example;
+use crate::kernel::Kernel;
+use crate::label::binary::BinaryLabel;
+use crate::label::binary::Label;
+use crate::label::multi::MultiLabel;
+use crate::model::binary::BinaryModel;
 
 /// Multi-class model using one-vs-many (one-vs-rest) decomposition.
 ///
@@ -20,10 +21,10 @@ use crate::model::binary::Trait as BinaryModelTrait;
 /// Prediction selects the class with the highest confidence (margin).
 pub struct Model<L, E, K, M>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
-    M: BinaryModelTrait<Label = BinaryLabel, Example = E>,
+    L: MultiLabel,
+    E: Example,
+    K: Kernel<E>,
+    M: BinaryModel<Label = Label, Example = E>,
 {
     labels: Vec<L>,
     classifiers: HashMap<L, M>,
@@ -32,10 +33,10 @@ where
 
 impl<L, E, K, M> Model<L, E, K, M>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
-    M: BinaryModelTrait<Label = BinaryLabel, Example = E>,
+    L: MultiLabel,
+    E: Example,
+    K: Kernel<E>,
+    M: BinaryModel<Label = Label, Example = E>,
 {
     /// Creates a new one-vs-many multi-class model.
     pub fn new(labels: Vec<L>, classifiers: HashMap<L, M>) -> Self {
@@ -99,7 +100,7 @@ where
     /// Returns the predicted label by the classifier for a specific class.
     ///
     /// This is useful for debugging or analyzing individual binary classifiers.
-    pub fn predict_for_class(&self, example: &E, label: &L) -> Option<(BinaryLabel, f64)> {
+    pub fn predict_for_class(&self, example: &E, label: &L) -> Option<(Label, f64)> {
         self.classifiers
             .get(label)
             .map(|classifier| {
@@ -111,10 +112,10 @@ where
 
 impl<L, E, K, M> fmt::Debug for Model<L, E, K, M>
 where
-    L: LabelTrait + fmt::Debug,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
-    M: BinaryModelTrait<Label = BinaryLabel, Example = E> + fmt::Debug,
+    L: MultiLabel + fmt::Debug,
+    E: Example,
+    K: Kernel<E>,
+    M: BinaryModel<Label = Label, Example = E> + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(
@@ -129,9 +130,10 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::label::binary::Trait as BinaryLabelTrait;
-    use crate::topic::Trait as TopicTrait;
-    use crate::topic::binary::Trait as BinaryTopicTrait;
+    use crate::label::binary::BinaryLabel;
+    use crate::label::binary::Label;
+    use crate::topic::Topic;
+    use crate::topic::binary::BinaryTopic;
     use std::ops::Not;
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -148,20 +150,20 @@ mod tests {
         }
     }
 
-    impl BinaryLabelTrait for TestLabel {
+    impl BinaryLabel for TestLabel {
         fn is_member_of(&self, rhs: &Self) -> bool {
             self == rhs
         }
     }
 
-    impl LabelTrait for TestLabel {}
+    impl MultiLabel for TestLabel {}
 
     #[derive(Debug, Clone)]
     struct TestExample {
         value: f64,
     }
 
-    impl ExampleTrait for TestExample {
+    impl Example for TestExample {
         type Scalar = f64;
 
         fn dot_product(&self, other: &Self) -> f64 {
@@ -177,24 +179,24 @@ mod tests {
     #[derive(Debug, Clone)]
     struct MockKernel;
 
-    impl KernelTrait<TestExample> for MockKernel {
+    impl Kernel<TestExample> for MockKernel {
         fn eval(&self, lhs: &TestExample, rhs: &TestExample) -> f64 {
             lhs.dot_product(rhs)
         }
     }
 
-    impl TopicTrait for MockBinaryModel {
-        type Label = BinaryLabel;
+    impl Topic for MockBinaryModel {
+        type Label = Label;
         type Example = TestExample;
     }
 
-    impl BinaryTopicTrait for MockBinaryModel {
+    impl BinaryTopic for MockBinaryModel {
         fn labels(&self) -> (&Self::Label, &Self::Label) {
-            (&BinaryLabel::Positive, &BinaryLabel::Negative)
+            (&Label::Positive, &Label::Negative)
         }
     }
 
-    impl BinaryModelTrait for MockBinaryModel {
+    impl BinaryModel for MockBinaryModel {
         fn margin(&self, _example: &Self::Example) -> f64 {
             self.margin
         }

@@ -6,10 +6,10 @@
 
 use std::cmp;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::heuristic::linear::Trait;
-use crate::model::binary::linear::optimizable::Trait as ModelTrait;
-use crate::sampler::Trait as SamplerTrait;
+use crate::example::linear::LinearExample;
+use crate::heuristic::linear::LinearHeuristic;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
+use crate::sampler::Sampler;
 
 use crate::heuristic::linear::{Parameters, SampleSet};
 
@@ -26,11 +26,11 @@ impl Default for Heuristic {
     }
 }
 
-impl Trait for Heuristic {
+impl LinearHeuristic for Heuristic {
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
     where
-        M: ModelTrait,
-        M::Example: ExampleTrait,
+        M: OptimizableLinearModel,
+        M::Example: LinearExample,
     {
         let sub_batch_size = parameters.batch_size / 2;
         let (lhs_label, rhs_label) = model.labels();
@@ -62,7 +62,7 @@ mod test {
 
     use super::*;
 
-    use crate::heuristic::linear::Trait;
+    use crate::heuristic::linear::LinearHeuristic;
 
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;

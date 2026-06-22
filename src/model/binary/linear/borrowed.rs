@@ -7,35 +7,35 @@
 use std::hash::Hash;
 use std::fmt;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
-use crate::model::binary::linear::Trait as LinearModelTrait;
-use crate::model::binary::Trait as ModelTrait;
-use crate::problem::binary::Trait as BinaryProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
-use crate::weights::Trait as WeightsTrait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
+use crate::model::binary::linear::LinearBinaryModel;
+use crate::model::binary::BinaryModel;
+use crate::problem::binary::BinaryProblem;
+use crate::problem::Problem;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
+use crate::weights::Weights;
 
 use crate::gradient::linear::Gradient;
 
 /// Linear binary model used for optimization.
 pub struct Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
     problem: &'a P,
     bias: f64,
-    weights: <P::Example as ExampleTrait>::Weights,
+    weights: <P::Example as LinearExample>::Weights,
 }
 
 impl<'a, P> Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
-    pub fn new(problem: &'a P, bias: f64, weights: <P::Example as ExampleTrait>::Weights) -> Self {
+    pub fn new(problem: &'a P, bias: f64, weights: <P::Example as LinearExample>::Weights) -> Self {
         Model {
             problem: problem,
             bias: bias,
@@ -47,34 +47,34 @@ where
         Model {
             problem: problem,
             bias: 0.0,
-            weights: <P::Example as ExampleTrait>::Weights::default(),
+            weights: <P::Example as LinearExample>::Weights::default(),
         }
     }
 }
 
-impl<'a, P> TopicTrait for Model<'a, P>
+impl<'a, P> Topic for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
     type Label = P::Label;
     type Example = P::Example;
 }
 
-impl<'a, P> BinaryTopicTrait for Model<'a, P>
+impl<'a, P> BinaryTopic for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         self.problem.labels()
     }
 }
 
-impl<'a, P> ProblemTrait for Model<'a, P>
+impl<'a, P> Problem for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
@@ -97,41 +97,41 @@ where
     }
 }
 
-impl<'a, P> BinaryProblemTrait for Model<'a, P>
+impl<'a, P> BinaryProblem for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
 {
 }
 
-impl<'a, P> ModelTrait for Model<'a, P>
+impl<'a, P> BinaryModel for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait<Scalar = f64>,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample<Scalar = f64>,
 {
     fn margin(&self, example: &P::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }
 }
 
-impl<'a, P> LinearModelTrait for Model<'a, P>
+impl<'a, P> LinearBinaryModel for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait<Scalar = f64>,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample<Scalar = f64>,
 {
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    fn weights(&self) -> &<P::Example as ExampleTrait>::Weights {
+    fn weights(&self) -> &<P::Example as LinearExample>::Weights {
         &self.weights
     }
 }
 
-impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
+impl<'a, P> OptimizableLinearModel for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait<Scalar = f64>,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample<Scalar = f64>,
     P::Identifier: Eq + Ord + Hash + Copy,
     P::Identifiers: Clone,
 {
@@ -144,9 +144,9 @@ where
 
 impl<'a, P> fmt::Debug for Model<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
-    <P::Example as ExampleTrait>::Weights: fmt::Debug,
+    P: 'a + BinaryProblem,
+    P::Example: LinearExample,
+    <P::Example as LinearExample>::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
@@ -161,7 +161,7 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use crate::model::binary::linear::Trait as LinearModelTrait;
+    use crate::model::binary::linear::LinearBinaryModel;
 
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model as BorrowedModel;

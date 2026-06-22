@@ -6,22 +6,22 @@
 
 use std::fmt;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::label::binary::Trait as LabelTrait;
-use crate::model::binary::linear::Trait as LinearModelTrait;
-use crate::model::binary::Trait as ModelTrait;
-use crate::problem::binary::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
-use crate::weights::Trait as WeightsTrait;
+use crate::example::linear::LinearExample;
+use crate::label::binary::BinaryLabel;
+use crate::model::binary::linear::LinearBinaryModel;
+use crate::model::binary::BinaryModel;
+use crate::problem::binary::BinaryProblem;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
+use crate::weights::Weights;
 
 use crate::model::binary::linear::borrowed::Model as BorrowedModel;
 
 /// Linear binary model used for persistence.
 pub struct Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: LinearExample,
 {
     labels: (L, L),
     bias: f64,
@@ -30,8 +30,8 @@ where
 
 impl<L, E> Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: LinearExample,
 {
     pub fn new(labels: (L, L), bias: f64, weights: E::Weights) -> Self {
         Model {
@@ -52,9 +52,9 @@ where
 
 impl<'a, P> From<BorrowedModel<'a, P>> for Model<P::Label, P::Example>
 where
-    P: 'a + ProblemTrait,
-    P::Label: LabelTrait,
-    P::Example: ExampleTrait<Scalar = f64>,
+    P: 'a + BinaryProblem,
+    P::Label: BinaryLabel,
+    P::Example: LinearExample<Scalar = f64>,
 {
     fn from(borrowed: BorrowedModel<'a, P>) -> Self {
         let labels = {
@@ -67,39 +67,39 @@ where
     }
 }
 
-impl<L, E> TopicTrait for Model<L, E>
+impl<L, E> Topic for Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: LinearExample,
 {
     type Label = L;
     type Example = E;
 }
 
-impl<L, E> BinaryTopicTrait for Model<L, E>
+impl<L, E> BinaryTopic for Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
+    L: BinaryLabel,
+    E: LinearExample,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
 }
 
-impl<L, E> ModelTrait for Model<L, E>
+impl<L, E> BinaryModel for Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait<Scalar = f64>,
+    L: BinaryLabel,
+    E: LinearExample<Scalar = f64>,
 {
     fn margin(&self, example: &Self::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }
 }
 
-impl<L, E> LinearModelTrait for Model<L, E>
+impl<L, E> LinearBinaryModel for Model<L, E>
 where
-    L: LabelTrait,
-    E: ExampleTrait<Scalar = f64>,
+    L: BinaryLabel,
+    E: LinearExample<Scalar = f64>,
 {
     fn bias(&self) -> f64 {
         self.bias
@@ -112,8 +112,8 @@ where
 
 impl<L, E> fmt::Debug for Model<L, E>
 where
-    L: LabelTrait + fmt::Debug,
-    E: ExampleTrait + fmt::Debug,
+    L: BinaryLabel + fmt::Debug,
+    E: LinearExample + fmt::Debug,
     E::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

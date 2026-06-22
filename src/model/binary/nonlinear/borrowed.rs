@@ -11,15 +11,15 @@ use std::fmt;
 use std::iter::FromIterator;
 use std::vec::IntoIter as VecIntoIter;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as OptimizableLinearModelTrait;
-use crate::model::binary::nonlinear::Trait as NonlinearModelTrait;
-use crate::model::binary::Trait as ModelTrait;
-use crate::problem::binary::Trait as BinaryProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::kernel::Kernel;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
+use crate::model::binary::nonlinear::NonlinearBinaryModel;
+use crate::model::binary::BinaryModel;
+use crate::problem::binary::BinaryProblem;
+use crate::problem::Problem;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::lagrange::Multiplier as LagrangeMultiplier;
@@ -27,10 +27,10 @@ use crate::lagrange::Multiplier as LagrangeMultiplier;
 /// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: 'a + KernelTrait<P::Example>,
+    K: 'a + Kernel<P::Example>,
 {
     problem: &'a P,
     kernel: K,
@@ -40,10 +40,10 @@ where
 
 impl<'a, P, K> Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     pub fn new<I>(problem: &'a P, kernel: K, bias: f64, alphas: I) -> Self
     where
@@ -74,35 +74,35 @@ where
     }
 }
 
-impl<'a, P, K> TopicTrait for Model<'a, P, K>
+impl<'a, P, K> Topic for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     type Label = P::Label;
     type Example = P::Example;
 }
 
-impl<'a, P, K> BinaryTopicTrait for Model<'a, P, K>
+impl<'a, P, K> BinaryTopic for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         self.problem.labels()
     }
 }
 
-impl<'a, P, K> ProblemTrait for Model<'a, P, K>
+impl<'a, P, K> Problem for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
@@ -125,21 +125,21 @@ where
     }
 }
 
-impl<'a, P, K> BinaryProblemTrait for Model<'a, P, K>
+impl<'a, P, K> BinaryProblem for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
 }
 
-impl<'a, P, K> ModelTrait for Model<'a, P, K>
+impl<'a, P, K> BinaryModel for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     fn margin(&self, example: &P::Example) -> f64 {
         self.alphas
@@ -153,12 +153,12 @@ where
     }
 }
 
-impl<'a, P, K> NonlinearModelTrait for Model<'a, P, K>
+impl<'a, P, K> NonlinearBinaryModel for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     type Kernel = K;
 
@@ -177,10 +177,10 @@ where
 
 impl<'a, P, K> IntoIterator for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     type Item = (P::Example, f64);
     type IntoIter = IntoIter<P::Example>;
@@ -200,13 +200,13 @@ where
     }
 }
 
-impl<'a, P, K> OptimizableLinearModelTrait for Model<'a, P, K>
+impl<'a, P, K> OptimizableModel for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
     P::Identifiers: Clone,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     fn update(&mut self, gradient: Gradient<Self::Identifier>) {
         let Gradient { bias, alphas } = gradient;
@@ -224,10 +224,10 @@ where
 
 impl<'a, P, K> fmt::Debug for Model<'a, P, K>
 where
-    P: 'a + BinaryProblemTrait + fmt::Debug,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem + fmt::Debug,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy + fmt::Debug,
-    K: KernelTrait<P::Example> + fmt::Debug,
+    K: Kernel<P::Example> + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let alphas: Vec<_> = self
@@ -247,8 +247,8 @@ where
 
 pub struct Iter<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
 {
     problem: &'a P,
@@ -257,8 +257,8 @@ where
 
 impl<'a, P> Iterator for Iter<'a, P>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
 {
     type Item = (&'a P::Example, f64);
@@ -275,14 +275,14 @@ where
 
 pub struct IntoIter<E>
 where
-    E: ExampleTrait,
+    E: NonlinearExample,
 {
     inner: VecIntoIter<(E, f64)>,
 }
 
 impl<E> Iterator for IntoIter<E>
 where
-    E: ExampleTrait,
+    E: NonlinearExample,
 {
     type Item = (E, f64);
 

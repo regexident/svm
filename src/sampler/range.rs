@@ -8,7 +8,6 @@ use std::ops::Range;
 
 use rand::{self, Rng, seq};
 
-use crate::sampler::Trait;
 
 /// Sampler for models with range-based identifier-sets.
 pub struct Sampler {
@@ -23,7 +22,7 @@ impl Sampler {
     }
 }
 
-impl Trait for Sampler {
+impl super::Sampler for Sampler {
     type Identifier = usize;
 
     fn len(&self) -> usize {

@@ -6,18 +6,18 @@
 
 pub mod perceptron;
 
-use crate::example::linear::Trait as ExampleTrait;
-use crate::model::binary::linear::optimizable::Trait as ModelTrait;
+use crate::example::linear::LinearExample;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
 use crate::gradient::linear::Gradient;
 use crate::heuristic::linear::SampleSet;
 use crate::parameters::linear::Parameters;
 
 /// A trait for linear optimization steps.
-pub trait Trait<M>
+pub trait LinearStep<M>
 where
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    M: OptimizableLinearModel,
+    M::Example: LinearExample,
 {
     fn eval(
         &mut self,

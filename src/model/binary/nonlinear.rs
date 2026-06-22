@@ -7,17 +7,17 @@
 pub mod borrowed;
 pub mod owned;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
-use crate::model::binary::Trait as ModelTrait;
-use crate::problem::binary::Trait as ProblemTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::kernel::Kernel;
+use crate::model::binary::BinaryModel;
+use crate::problem::binary::BinaryProblem;
 
 /// A trait for non-linear binary models.
-pub trait Trait: ModelTrait + ProblemTrait
+pub trait NonlinearBinaryModel: BinaryModel + BinaryProblem
 where
-    Self::Example: ExampleTrait,
+    Self::Example: NonlinearExample,
 {
-    type Kernel: KernelTrait<Self::Example>;
+    type Kernel: Kernel<Self::Example>;
 
     fn kernel(&self) -> &Self::Kernel;
     fn bias(&self) -> f64;
@@ -28,16 +28,16 @@ where
 pub mod optimizable {
     //! Models used to optimize non-linear binary problem solutions.
 
-    use crate::example::nonlinear::Trait as ExampleTrait;
-    use crate::model::binary::nonlinear::Trait as NonlinearModelTrait;
+    use crate::example::nonlinear::NonlinearExample;
+    use crate::model::binary::nonlinear::NonlinearBinaryModel;
 
     use crate::gradient::nonlinear::Gradient;
     use crate::heuristic::nonlinear::Sample;
 
     /// A trait for optimizable non-linear binary models.
-    pub trait Trait: NonlinearModelTrait
+    pub trait OptimizableModel: NonlinearBinaryModel
     where
-        Self::Example: ExampleTrait,
+        Self::Example: NonlinearExample,
     {
         fn update(&mut self, gradient: Gradient<Self::Identifier>);
 

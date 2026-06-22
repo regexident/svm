@@ -2,15 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::heuristic::nonlinear::Trait as HeuristicTrait;
-use crate::model::binary::nonlinear::optimizable::Trait as ModelTrait;
-use crate::optimizer::nonlinear::Trait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::heuristic::nonlinear::Heuristic;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::parameters::nonlinear::Parameters;
-use crate::policy::nonlinear::Trait as PolicyTrait;
+use crate::policy::nonlinear::Policy;
 use crate::policy::Action;
-use crate::step::nonlinear::Trait as StepTrait;
+use crate::step::nonlinear::Step;
 
 pub struct Optimizer<H, S, P> {
     heuristic: H,
@@ -28,13 +27,13 @@ impl<H, S, P> Optimizer<H, S, P> {
     }
 }
 
-impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
+impl<H, S, P, M> super::Optimizer<M> for Optimizer<H, S, P>
 where
-    H: HeuristicTrait<M>,
-    S: StepTrait<M>,
-    P: PolicyTrait<M>,
-    M: ModelTrait,
-    M::Example: ExampleTrait,
+    H: Heuristic<M>,
+    S: Step<M>,
+    P: Policy<M>,
+    M: OptimizableModel,
+    M::Example: NonlinearExample,
 {
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         loop {
@@ -57,8 +56,8 @@ mod test {
 
     use super::*;
 
-    use crate::model::binary::Trait as ModelTrait;
-    use crate::optimizer::nonlinear::Trait;
+    use crate::model::binary::BinaryModel;
+    use super::super::Optimizer as _;
 
     use crate::cache::hashmap::Cache;
     use crate::heuristic::nonlinear::simple::Heuristic;

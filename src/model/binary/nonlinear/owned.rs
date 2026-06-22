@@ -11,15 +11,15 @@ use std::ops::Range;
 use std::slice::Iter as VecIter;
 use std::vec::IntoIter as VecIntoIter;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
-use crate::label::binary::Trait as LabelTrait;
-use crate::model::binary::nonlinear::Trait as NonlinearModelTrait;
-use crate::model::binary::Trait as ModelTrait;
-use crate::problem::binary::Trait as BinaryProblemTrait;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::binary::Trait as BinaryTopicTrait;
-use crate::topic::Trait as TopicTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::kernel::Kernel;
+use crate::label::binary::BinaryLabel;
+use crate::model::binary::nonlinear::NonlinearBinaryModel;
+use crate::model::binary::BinaryModel;
+use crate::problem::binary::BinaryProblem;
+use crate::problem::Problem;
+use crate::topic::binary::BinaryTopic;
+use crate::topic::Topic;
 
 use crate::model::binary::nonlinear::borrowed::Model as BorrowedModel;
 use crate::sampler::range::Sampler;
@@ -27,9 +27,9 @@ use crate::sampler::range::Sampler;
 /// Non-linear binary model used for persistence.
 pub struct Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     labels: (L, L),
     ranges: (Range<usize>, Range<usize>),
@@ -40,9 +40,9 @@ where
 
 impl<L, E, K> Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     pub fn new<S>(labels: (L, L), kernel: K, bias: f64, supports: S) -> Self
     where
@@ -70,11 +70,11 @@ where
 
 impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Label, P::Example, K>
 where
-    P: 'a + BinaryProblemTrait,
-    P::Label: LabelTrait,
-    P::Example: ExampleTrait,
+    P: 'a + BinaryProblem,
+    P::Label: BinaryLabel,
+    P::Example: NonlinearExample,
     P::Identifier: Eq + Ord + Hash + Copy,
-    K: KernelTrait<P::Example>,
+    K: Kernel<P::Example>,
 {
     fn from(borrowed: BorrowedModel<'a, P, K>) -> Self {
         let labels = {
@@ -88,32 +88,32 @@ where
     }
 }
 
-impl<L, E, K> TopicTrait for Model<L, E, K>
+impl<L, E, K> Topic for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     type Label = L;
     type Example = E;
 }
 
-impl<L, E, K> BinaryTopicTrait for Model<L, E, K>
+impl<L, E, K> BinaryTopic for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
 }
 
-impl<L, E, K> ProblemTrait for Model<L, E, K>
+impl<L, E, K> Problem for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
@@ -158,19 +158,19 @@ where
     }
 }
 
-impl<L, E, K> BinaryProblemTrait for Model<L, E, K>
+impl<L, E, K> BinaryProblem for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
 }
 
-impl<L, E, K> ModelTrait for Model<L, E, K>
+impl<L, E, K> BinaryModel for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     fn margin(&self, example: &E) -> f64 {
         let &Model {
@@ -187,11 +187,11 @@ where
     }
 }
 
-impl<L, E, K> NonlinearModelTrait for Model<L, E, K>
+impl<L, E, K> NonlinearBinaryModel for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     type Kernel = K;
 
@@ -210,9 +210,9 @@ where
 
 impl<'a, L, E, K> IntoIterator for Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     type Item = (E, f64);
     type IntoIter = IntoIter<E>;
@@ -226,9 +226,9 @@ where
 
 impl<'a, L, E, K> IntoIterator for &'a Model<L, E, K>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
+    L: BinaryLabel,
+    E: NonlinearExample,
+    K: Kernel<E>,
 {
     type Item = (&'a E, f64);
     type IntoIter = Iter<'a, E>;
@@ -242,9 +242,9 @@ where
 
 impl<L, E, K> fmt::Debug for Model<L, E, K>
 where
-    L: LabelTrait + fmt::Debug,
-    E: ExampleTrait + fmt::Debug,
-    K: KernelTrait<E> + fmt::Debug,
+    L: BinaryLabel + fmt::Debug,
+    E: NonlinearExample + fmt::Debug,
+    K: Kernel<E> + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
@@ -258,14 +258,14 @@ where
 
 pub struct Iter<'a, E>
 where
-    E: 'a + ExampleTrait,
+    E: 'a + NonlinearExample,
 {
     inner: VecIter<'a, (E, f64)>,
 }
 
 impl<'a, E> Iterator for Iter<'a, E>
 where
-    E: 'a + ExampleTrait,
+    E: 'a + NonlinearExample,
 {
     type Item = (&'a E, f64);
 
@@ -280,14 +280,14 @@ where
 
 pub struct IntoIter<E>
 where
-    E: ExampleTrait,
+    E: NonlinearExample,
 {
     inner: VecIntoIter<(E, f64)>,
 }
 
 impl<E> Iterator for IntoIter<E>
 where
-    E: ExampleTrait,
+    E: NonlinearExample,
 {
     type Item = (E, f64);
 

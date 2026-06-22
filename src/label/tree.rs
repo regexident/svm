@@ -7,11 +7,11 @@
 use std::hash::Hash;
 use std::ops::Not;
 
-use crate::label::binary::Trait as BinaryLabelTrait;
-use crate::label::multi::Trait as MultiLabelTrait;
+use crate::label::binary::BinaryLabel;
+use crate::label::multi::MultiLabel;
 
 /// A trait for hierarchical multi-class training labels.
-pub trait Trait: BinaryLabelTrait {
+pub trait TreeLabel: BinaryLabel {
     /// Returns `true` iff `self` is the parent of `rhs`, otherwise `false`.
     fn is_parent_of(&self, rhs: &Self) -> bool;
     /// Returns `true` iff `self` is a child of `rhs`, otherwise `false`.
@@ -74,7 +74,7 @@ where
     }
 }
 
-impl<T> BinaryLabelTrait for Label<T>
+impl<T> BinaryLabel for Label<T>
 where
     T: Clone + Eq + Hash,
 {
@@ -96,9 +96,9 @@ where
     }
 }
 
-impl<T> MultiLabelTrait for Label<T> where T: Clone + Eq + Hash {}
+impl<T> MultiLabel for Label<T> where T: Clone + Eq + Hash {}
 
-impl<T> Trait for Label<T>
+impl<T> TreeLabel for Label<T>
 where
     T: Clone + Eq + Hash,
 {
@@ -153,7 +153,7 @@ mod test {
 
     use super::*;
 
-    use crate::label::binary::Trait as BinaryLabelTrait;
+    use crate::label::binary::BinaryLabel;
 
     #[test]
     fn path() {

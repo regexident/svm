@@ -12,13 +12,13 @@ extern crate suvema;
 use std::collections::HashSet;
 
 use suvema::cache::hashmap::Cache;
-use suvema::example::Trait as ExampleTrait;
+use suvema::example::Example;
 use suvema::heuristic::nonlinear::working_set::Heuristic;
-use suvema::kernel::Trait as KernelTrait;
+use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::smo::Optimizer;
-use suvema::optimizer::nonlinear::Trait;
+use suvema::optimizer::nonlinear::Optimizer as _;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -58,8 +58,8 @@ impl MolecularGraph {
     }
 }
 
-/// Implement ExampleTrait for MolecularGraph
-impl ExampleTrait for MolecularGraph {
+/// Implement Example for MolecularGraph
+impl Example for MolecularGraph {
     type Scalar = f64;
 
     fn dot_product(&self, rhs: &Self) -> Self::Scalar {
@@ -70,8 +70,8 @@ impl ExampleTrait for MolecularGraph {
     }
 }
 
-// NonlinearExampleTrait is automatically implemented via blanket impl in suvema
-// for any type that implements ExampleTrait
+// NonlinearExample is automatically implemented via blanket impl in suvema
+// for any type that implements Example
 
 /// Graph kernel based on subgraph similarity
 #[derive(Clone, Debug)]
@@ -153,7 +153,7 @@ impl SubgraphKernel {
     }
 }
 
-impl KernelTrait<MolecularGraph> for SubgraphKernel {
+impl Kernel<MolecularGraph> for SubgraphKernel {
     fn eval(&self, lhs: &MolecularGraph, rhs: &MolecularGraph) -> f64 {
         let atom_sim = Self::atom_similarity(lhs, rhs);
         let struct_sim = Self::structure_similarity(lhs, rhs);

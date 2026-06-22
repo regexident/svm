@@ -4,8 +4,7 @@
 
 //! Sigmoid kernel.
 
-use crate::example::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
+use crate::example::Example;
 
 /// Sigmoid kernel.
 #[derive(Clone, PartialEq, Debug)]
@@ -34,9 +33,9 @@ impl Kernel {
     }
 }
 
-impl<E> KernelTrait<E> for Kernel
+impl<E> super::Kernel<E> for Kernel
 where
-    E: ExampleTrait<Scalar = f64>,
+    E: Example<Scalar = f64>,
 {
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         (self.gamma * lhs.dot_product(rhs) + self.coeff).tanh()
@@ -47,15 +46,15 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use crate::example::Trait as ExampleTrait;
-    use crate::kernel::Trait as KernelTrait;
+    use crate::example::Example;
 
     use super::*;
+    use crate::kernel::Kernel as _;
 
     #[derive(Clone, Default)]
     struct TestExample;
 
-    impl ExampleTrait for TestExample {
+    impl Example for TestExample {
         type Scalar = f64;
 
         fn dot_product(&self, _: &TestExample) -> f64 {

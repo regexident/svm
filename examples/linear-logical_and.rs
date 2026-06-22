@@ -6,12 +6,12 @@ extern crate vectors;
 #[macro_use(dense_vec)]
 extern crate suvema;
 
-use suvema::optimizer::linear::Trait;
 
 use suvema::heuristic::linear::random::Heuristic;
 use suvema::label::binary::Label;
 use suvema::model::binary::linear::borrowed::Model;
 use suvema::optimizer::linear::perceptron::Optimizer;
+use suvema::optimizer::linear::LinearOptimizer as _;
 use suvema::parameters::linear::Parameters;
 use suvema::policy::linear::simple::Policy;
 use suvema::problem::binary::owned::Problem;

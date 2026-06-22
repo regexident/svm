@@ -37,11 +37,11 @@ use std::collections::HashMap;
 use std::fmt;
 
 use crate::cache::hashmap::Cache;
-use crate::example::Trait as ExampleTrait;
+use crate::example::Example;
 use crate::heuristic::nonlinear::working_set::Heuristic as WorkingSetHeuristic;
-use crate::kernel::Trait as KernelTrait;
-use crate::label::multi::Trait as LabelTrait;
-use crate::model::binary::Trait as BinaryModelTrait;
+use crate::kernel::Kernel;
+use crate::label::multi::MultiLabel;
+use crate::model::binary::BinaryModel;
 use crate::model::multi::one_vs_one::Model as MultiModel;
 use crate::optimizer::multi::one_vs_one::Optimizer as MultiOptimizer;
 use crate::optimizer::nonlinear::smo::Optimizer as BinaryOptimizer;
@@ -71,10 +71,10 @@ trait SVCModel: Send + Sync {
 /// Concrete model wrapper.
 struct ConcreteModel<L, E, K, M>
 where
-    L: LabelTrait,
-    E: ExampleTrait,
-    K: KernelTrait<E>,
-    M: BinaryModelTrait<Label = L, Example = E>,
+    L: MultiLabel,
+    E: Example,
+    K: Kernel<E>,
+    M: BinaryModel<Label = L, Example = E>,
 {
     model: MultiModel<L, E, K, M>,
     _phantom: std::marker::PhantomData<(L, E)>,
@@ -82,10 +82,10 @@ where
 
 impl<L, E, K, M> SVCModel for ConcreteModel<L, E, K, M>
 where
-    L: LabelTrait + Send + Sync + 'static,
-    E: ExampleTrait + Send + Sync + 'static,
-    K: KernelTrait<E> + Send + Sync + 'static,
-    M: BinaryModelTrait<Label = L, Example = E> + Send + Sync + 'static,
+    L: MultiLabel + Send + Sync + 'static,
+    E: Example + Send + Sync + 'static,
+    K: Kernel<E> + Send + Sync + 'static,
+    M: BinaryModel<Label = L, Example = E> + Send + Sync + 'static,
 {
     fn predict_erased(&self, example: &dyn std::any::Any) -> Result<(Box<dyn std::any::Any>, f64), Error> {
         let example = example
@@ -166,9 +166,9 @@ impl<K> SVC<K> {
         labels: Vec<L>,
     ) -> Result<&mut Self, Error>
     where
-        E: ExampleTrait + Clone + Send + Sync + 'static,
-        L: LabelTrait + Clone + Send + Sync + 'static,
-        K: KernelTrait<E> + Clone + Send + Sync + 'static,
+        E: Example + Clone + Send + Sync + 'static,
+        L: MultiLabel + Clone + Send + Sync + 'static,
+        K: Kernel<E> + Clone + Send + Sync + 'static,
     {
         if examples.len() != labels.len() {
             return Err(Error::MismatchedLengths {
@@ -217,8 +217,8 @@ impl<K> SVC<K> {
     /// Returns `Err(Error::ModelNotTrained)` if `fit` has not been called yet.
     pub fn predict_one<E, L>(&self, example: &E) -> Result<(L, f64), Error>
     where
-        E: ExampleTrait + 'static,
-        L: LabelTrait + 'static,
+        E: Example + 'static,
+        L: MultiLabel + 'static,
     {
         let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
         let (label_any, confidence) = model.predict_erased(example as &dyn std::any::Any)?;
@@ -237,8 +237,8 @@ impl<K> SVC<K> {
     /// Returns `Err(Error::ModelNotTrained)` if `fit` has not been called yet.
     pub fn predict<E, L>(&self, examples: &[E]) -> Result<Vec<(L, f64)>, Error>
     where
-        E: ExampleTrait + 'static,
-        L: LabelTrait + Clone + 'static,
+        E: Example + 'static,
+        L: MultiLabel + Clone + 'static,
     {
         let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
         let examples_vec: Vec<E> = examples.iter().cloned().collect();
@@ -264,8 +264,8 @@ impl<K> SVC<K> {
     /// Returns an error if prediction fails or if examples and labels have different lengths.
     pub fn score<E, L>(&self, examples: &[E], labels: &[L]) -> Result<f64, Error>
     where
-        E: ExampleTrait + Clone + 'static,
-        L: LabelTrait + PartialEq + Clone + 'static,
+        E: Example + Clone + 'static,
+        L: MultiLabel + PartialEq + Clone + 'static,
     {
         if examples.len() != labels.len() {
             return Err(Error::MismatchedLengths {
@@ -290,8 +290,8 @@ impl<K> SVC<K> {
         labels: Vec<L>,
     ) -> Result<Problem<L, E>, Error>
     where
-        E: ExampleTrait,
-        L: LabelTrait,
+        E: Example,
+        L: MultiLabel,
     {
         // Group examples by label
         let mut label_to_examples: HashMap<L, Vec<E>> = HashMap::new();

@@ -6,17 +6,16 @@
 
 use std::collections::HashMap;
 
-use crate::example::nonlinear::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
-use crate::label::multi::Trait as LabelTrait;
+use crate::example::nonlinear::NonlinearExample;
+use crate::kernel::Kernel;
+use crate::label::multi::MultiLabel;
 use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
 use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
 use crate::model::multi::one_vs_one::Model as OneVsOneModel;
-use crate::optimizer::nonlinear::Trait as BinaryOptimizerTrait;
 use crate::parameters::nonlinear::Parameters;
 use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
-use crate::problem::Trait as ProblemTrait;
-use crate::topic::multi::Trait as MultiTopicTrait;
+use crate::problem::Problem;
+use crate::topic::multi::MultiTopic;
 
 /// One-vs-one multi-class optimizer.
 ///
@@ -45,11 +44,11 @@ impl<O> Optimizer<O> {
         parameters: Parameters,
     ) -> OneVsOneModel<P::Label, P::Example, K, OwnedBinaryModel<P::Label, P::Example, K>>
     where
-        P: ProblemTrait + MultiTopicTrait,
-        P::Label: LabelTrait,
-        P::Example: ExampleTrait + Clone + 'static,
-        K: KernelTrait<P::Example> + Clone + 'static,
-        O: for<'a> BinaryOptimizerTrait<BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>>,
+        P: Problem + MultiTopic,
+        P::Label: MultiLabel,
+        P::Example: NonlinearExample + Clone + 'static,
+        K: Kernel<P::Example> + Clone + 'static,
+        O: for<'a> crate::optimizer::nonlinear::Optimizer<BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>>,
     {
         let labels: Vec<P::Label> = problem.labels().into_iter().collect();
         let mut classifiers = HashMap::new();

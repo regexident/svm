@@ -4,8 +4,7 @@
 
 //! Radial Basis Function kernel.
 
-use crate::example::Trait as ExampleTrait;
-use crate::kernel::Trait as KernelTrait;
+use crate::example::Example;
 
 /// Implementation of Radial Basis Function (RBF) kernel.
 ///
@@ -34,9 +33,9 @@ impl Kernel {
     }
 }
 
-impl<E> KernelTrait<E> for Kernel
+impl<E> super::Kernel<E> for Kernel
 where
-    E: ExampleTrait<Scalar = f64>,
+    E: Example<Scalar = f64>,
 {
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
         let lhs_norm = lhs.dot_product(lhs);
@@ -50,15 +49,15 @@ where
 mod test {
     use expectest::prelude::*;
 
-    use crate::example::Trait as ExampleTrait;
-    use crate::kernel::Trait as KernelTrait;
+    use crate::example::Example;
 
     use super::*;
+    use crate::kernel::Kernel as _;
 
     #[derive(Clone, Default)]
     struct TestExample;
 
-    impl ExampleTrait for TestExample {
+    impl Example for TestExample {
         type Scalar = f64;
 
         fn dot_product(&self, _: &TestExample) -> f64 {

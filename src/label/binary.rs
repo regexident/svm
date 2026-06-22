@@ -8,7 +8,7 @@ use std::hash::Hash;
 use std::ops::Not;
 
 /// A trait for binary training labels.
-pub trait Trait: Clone + Eq + Hash + Not {
+pub trait BinaryLabel: Clone + Eq + Hash + Not {
     /// Returns `true` iff `self` is a member of `rhs`, otherwise `false`.
     fn is_member_of(&self, rhs: &Self) -> bool;
 }
@@ -28,7 +28,7 @@ macro_rules! impl_label {
         impl_label!($($tail),+);
     };
     ($type:ty) => {
-        impl Trait for $type {
+        impl BinaryLabel for $type {
             fn is_member_of(&self, rhs: &Self) -> bool {
                 self == rhs
             }
@@ -57,7 +57,7 @@ mod test {
 
     use super::*;
 
-    use crate::label::binary::Trait;
+    use crate::label::binary::BinaryLabel;
 
     #[test]
     fn debug() {

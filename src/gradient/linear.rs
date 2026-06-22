@@ -10,14 +10,14 @@
 use std::fmt;
 use std::ops::{Mul, MulAssign};
 
-use crate::example::linear::Trait as ExampleTrait;
+use crate::example::linear::LinearExample;
 
 /// Gradient used to specify the direction and amount of change performed
 /// by an optimization step in linear classification training.
 #[derive(Default)]
 pub struct Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
 {
     /// Bias delta.
     pub bias: f64,
@@ -27,7 +27,7 @@ where
 
 impl<E> Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
 {
     /// Creates a new Gradient with given `bias` and `weights` delta values.
     pub fn new(bias: f64, weights: E::Weights) -> Self {
@@ -40,7 +40,7 @@ where
 
 impl<E> Mul<f64> for Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
     E::Weights: MulAssign<f64>,
 {
     type Output = Self;
@@ -53,7 +53,7 @@ where
 
 impl<E> MulAssign<f64> for Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
     E::Weights: MulAssign<f64>,
 {
     fn mul_assign(&mut self, rhs: f64) {
@@ -64,7 +64,7 @@ where
 
 impl<E> PartialEq<Gradient<E>> for Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
     E::Weights: PartialEq,
 {
     fn eq(&self, other: &Gradient<E>) -> bool {
@@ -74,7 +74,7 @@ where
 
 impl<E> fmt::Debug for Gradient<E>
 where
-    E: ExampleTrait,
+    E: LinearExample,
     E::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {

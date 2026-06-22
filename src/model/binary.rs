@@ -7,10 +7,10 @@
 pub mod linear;
 pub mod nonlinear;
 
-use crate::topic::binary::Trait as BinaryTopicTrait;
+use crate::topic::binary::BinaryTopic;
 
 /// A trait for binary models.
-pub trait Trait: BinaryTopicTrait {
+pub trait BinaryModel: BinaryTopic {
     fn margin(&self, example: &Self::Example) -> f64;
 
     fn sign(&self, label: &Self::Label) -> f64 {
