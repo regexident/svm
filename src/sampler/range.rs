@@ -6,7 +6,7 @@
 
 use std::ops::Range;
 
-use rand::{self, Rng};
+use rand::{self, Rng, seq};
 
 use crate::sampler::Trait;
 
@@ -30,13 +30,18 @@ impl Trait for Sampler {
         self.identifiers.len()
     }
 
+    /// # Panics
+    ///
+    /// Panics if the range is empty (start == end).
     fn one(&self) -> Self::Identifier {
-        let Range { start, end } = self.identifiers.clone();
-        rand::thread_rng().gen_range::<Self::Identifier>(start, end)
+        rand::thread_rng().gen_range(self.identifiers.clone())
     }
 
     fn multi(&self, count: usize) -> Vec<Self::Identifier> {
         let mut rng = rand::thread_rng();
-        rand::sample(&mut rng, self.identifiers.clone(), count)
+        seq::index::sample(&mut rng, self.identifiers.len(), count)
+            .into_iter()
+            .map(|i| self.identifiers.start + i)
+            .collect()
     }
 }
