@@ -6,7 +6,9 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::nonlinear::{Parameters, SampleSet};
+use crate::heuristic::nonlinear::{Parameters, Sample, SampleSet};
+
+const MAX_KKT_SEARCH_PASSES: usize = 20;
 
 /// Production-quality SMO heuristic implementing working set selection.
 ///
@@ -38,13 +40,8 @@ impl Default for Heuristic {
 }
 
 impl Heuristic {
-    /// Computes the error E_i = f(x_i) - y_i for a given identifier
-    fn compute_error<M>(model: &M, identifier: &M::Identifier) -> f64
-    where
-        M: OptimizableModel,
-        M::Example: NonlinearExample,
-    {
-        let sample = model.sample(identifier);
+    /// Computes the error E_i = f(x_i) - y_i from a pre-computed sample
+    fn compute_error(sample: &Sample) -> f64 {
         sample.margin - sample.sign
     }
 
@@ -55,12 +52,9 @@ impl Heuristic {
         M::Example: NonlinearExample,
     {
         let sample = model.sample(identifier);
-        let error = Self::compute_error(model, identifier);
+        let error = Self::compute_error(&sample);
         let r = error * sample.sign;
 
-        // KKT violations:
-        // - If alpha < C and y*E < -tol: could increase alpha
-        // - If alpha > 0 and y*E > tol: could decrease alpha
         (sample.alpha < parameters.c && r < -parameters.tolerance)
             || (sample.alpha > 0.0 && r > parameters.tolerance)
     }
@@ -79,7 +73,7 @@ impl Heuristic {
         let labels = [lhs_label, rhs_label];
 
         // Try sampling from both classes
-        for _ in 0..20 {
+        for _ in 0..MAX_KKT_SEARCH_PASSES {
             // Sample from alternating labels for fairness
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
@@ -112,7 +106,7 @@ impl Heuristic {
         let labels = [lhs_label, rhs_label];
 
         // Try sampling from both classes
-        for _ in 0..20 {
+        for _ in 0..MAX_KKT_SEARCH_PASSES {
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
 
@@ -154,7 +148,8 @@ impl Heuristic {
         let candidates = sampler.multi(num_samples);
 
         for j in candidates {
-            let error_j = Self::compute_error(model, &j);
+            let sample_j = model.sample(&j);
+            let error_j = Self::compute_error(&sample_j);
             let delta = (error_i - error_j).abs();
 
             if delta > best_delta {
@@ -188,7 +183,7 @@ where
         };
 
         let sample_i = model.sample(&i);
-        let error_i = Self::compute_error(model, &i);
+        let error_i = Self::compute_error(&sample_i);
 
         // Second choice: find j that maximizes |E_i - E_j|
         // Try both labels to find the best pairing
@@ -204,8 +199,8 @@ where
         // Pick the j with larger error delta
         let j = match (j_from_lhs, j_from_rhs) {
             (Some(j_lhs), Some(j_rhs)) => {
-                let error_lhs = Self::compute_error(model, &j_lhs);
-                let error_rhs = Self::compute_error(model, &j_rhs);
+                let error_lhs = Self::compute_error(&model.sample(&j_lhs));
+                let error_rhs = Self::compute_error(&model.sample(&j_rhs));
                 let delta_lhs = (error_i - error_lhs).abs();
                 let delta_rhs = (error_i - error_rhs).abs();
 
