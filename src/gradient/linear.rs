@@ -32,8 +32,8 @@ where
     /// Creates a new Gradient with given `bias` and `weights` delta values.
     pub fn new(bias: f64, weights: E::Weights) -> Self {
         Gradient {
-            bias: bias,
-            weights: weights,
+            bias,
+            weights,
         }
     }
 }

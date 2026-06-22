@@ -20,9 +20,9 @@ pub struct Optimizer<H, S, P> {
 impl<H, S, P> Optimizer<H, S, P> {
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
-            heuristic: heuristic,
-            step: step,
-            policy: policy,
+            heuristic,
+            step,
+            policy,
         }
     }
 }

@@ -49,6 +49,6 @@ impl Bias {
         } else {
             0.5 * (bias_i() + bias_j())
         };
-        Some(Output { bias: bias })
+        Some(Output { bias })
     }
 }

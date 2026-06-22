@@ -8,7 +8,7 @@
 //!
 //! - Linear optimizers are implemented based on the Gradient Descent (GD) Perceptron algorithm.
 //! - Non-linear optimizers are implemented based on the Sequential Minimal Optimization (SMO)
-//! algorithm.
+//!   algorithm.
 
 pub mod linear;
 pub mod multi;

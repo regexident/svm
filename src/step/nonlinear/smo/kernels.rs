@@ -57,10 +57,10 @@ impl Kernels {
             return None;
         }
         Some(Output {
-            eta: eta,
-            ii: ii,
-            ij: ij,
-            jj: jj,
+            eta,
+            ii,
+            ij,
+            jj,
         })
     }
 }

@@ -52,8 +52,8 @@ where
 
     fn common(&self, rhs: &Self) -> Option<Self> {
         let some = match (self, rhs) {
-            (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) => Some((true, l, r)),
-            (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => Some((false, l, r)),
+            (Label::Inclusive(l), Label::Inclusive(r)) => Some((true, l, r)),
+            (Label::Exclusive(l), Label::Exclusive(r)) => Some((false, l, r)),
             _ => None,
         };
         if let Some((inclusive, l, r)) = some {
@@ -83,10 +83,10 @@ where
             return false;
         }
         let (l_inclusive, r_inclusive, l_path, r_path) = match (self, rhs) {
-            (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) => (true, true, l, r),
-            (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => (false, false, l, r),
-            (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) => (true, false, l, r),
-            (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => (false, true, l, r),
+            (Label::Inclusive(l), Label::Inclusive(r)) => (true, true, l, r),
+            (Label::Exclusive(l), Label::Exclusive(r)) => (false, false, l, r),
+            (Label::Inclusive(l), Label::Exclusive(r)) => (true, false, l, r),
+            (Label::Exclusive(l), Label::Inclusive(r)) => (false, true, l, r),
         };
         let equal_path = l_path
             .iter()

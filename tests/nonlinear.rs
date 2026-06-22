@@ -83,7 +83,6 @@ mod nonlinear {
         let expected_positive_alphas = vec![0.8938, 1.1659, 0.5828, 0.4817, 0.9200];
         let expected_negative_alphas = vec![0.3969, 1.1706, 0.6032, 1.0096, 0.8638];
 
-        println!("");
         for (identifier, expected) in result
             .identifiers(&Label::Positive)
             .unwrap()

@@ -39,6 +39,7 @@ impl<O> Optimizer<O> {
     /// For each class, trains a binary classifier that distinguishes
     /// that class from all other classes combined.
     /// Returns a one-vs-many multi-class model.
+    #[allow(clippy::type_complexity)]
     pub fn optimize<P, K>(
         &mut self,
         problem: &P,

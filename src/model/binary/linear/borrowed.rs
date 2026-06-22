@@ -37,15 +37,15 @@ where
 {
     pub fn new(problem: &'a P, bias: f64, weights: <P::Example as LinearExample>::Weights) -> Self {
         Model {
-            problem: problem,
-            bias: bias,
-            weights: weights,
+            problem,
+            bias,
+            weights,
         }
     }
 
     pub fn default(problem: &'a P) -> Self {
         Model {
-            problem: problem,
+            problem,
             bias: 0.0,
             weights: <P::Example as LinearExample>::Weights::default(),
         }

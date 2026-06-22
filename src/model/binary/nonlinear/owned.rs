@@ -45,17 +45,17 @@ where
         S: Iterator<Item = (E, f64)>,
     {
         Model {
-            labels: labels,
-            kernel: kernel,
-            bias: bias,
+            labels,
+            kernel,
+            bias,
             supports: Vec::from_iter(supports),
         }
     }
 
     pub fn default(labels: (L, L), kernel: K) -> Self {
         Model {
-            labels: labels,
-            kernel: kernel,
+            labels,
+            kernel,
             bias: 0.0,
             supports: Vec::new(),
         }
@@ -122,7 +122,7 @@ where
     }
 }
 
-impl<'a, L, E, K> IntoIterator for Model<L, E, K>
+impl<L, E, K> IntoIterator for Model<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -183,7 +183,7 @@ where
     type Item = (&'a E, f64);
 
     fn next(&mut self) -> Option<Self::Item> {
-        if let Some(&(ref example, ref alpha)) = self.inner.next() {
+        if let Some((example, alpha)) = self.inner.next() {
             Some((example, *alpha))
         } else {
             None

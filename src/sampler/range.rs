@@ -17,7 +17,7 @@ pub struct Sampler {
 impl Sampler {
     pub fn new(identifiers: Range<usize>) -> Self {
         Sampler {
-            identifiers: identifiers,
+            identifiers,
         }
     }
 }

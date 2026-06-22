@@ -54,7 +54,7 @@ impl LinearHeuristic for Heuristic {
             samples.push(lhs);
             samples.push(rhs);
         }
-        SampleSet { samples: samples }
+        SampleSet { samples }
     }
 }
 
@@ -81,7 +81,7 @@ mod test {
         let negative = vec![dense_vec![0.1, 0.2, 0.3]];
         let problem = Problem::new((Label::Positive, positive), (Label::Negative, negative));
         let model = Model::default(&problem);
-        let mut subject = Heuristic::default();
+        let mut subject = Heuristic;
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let result = subject.apply(&model, &parameters);
         assert_eq!(result.samples.len(), 2);

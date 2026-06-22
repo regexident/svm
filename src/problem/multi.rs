@@ -10,8 +10,6 @@ use crate::label::multi::MultiLabel;
 use crate::problem::Problem;
 
 /// A trait for multi-class problems.
-// pub trait MultiProblem: Problem where Self::Label: MultiLabel {}
-
 pub trait MultiProblem: Problem
 where
     Self::Label: MultiLabel,

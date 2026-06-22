@@ -62,7 +62,7 @@ mod linear {
         );
         let model = Model::default(&problem);
 
-        let heuristic = Heuristic::default();
+        let heuristic = Heuristic;
         let step = Step::default();
         let max_eta = 0.1;
         let max_epochs = 1000;

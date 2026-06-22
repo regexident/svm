@@ -35,15 +35,15 @@ where
 {
     pub fn new(labels: (L, L), bias: f64, weights: E::Weights) -> Self {
         Model {
-            labels: labels,
-            bias: bias,
-            weights: weights,
+            labels,
+            bias,
+            weights,
         }
     }
 
     pub fn default(labels: (L, L)) -> Self {
         Model {
-            labels: labels,
+            labels,
             bias: 0.0,
             weights: E::Weights::default(),
         }

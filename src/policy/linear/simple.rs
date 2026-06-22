@@ -29,9 +29,9 @@ pub struct Policy {
 impl Policy {
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
         Policy {
-            max_eta: max_eta,
+            max_eta,
             epoch: 0,
-            max_epochs: max_epochs,
+            max_epochs,
         }
     }
 }

@@ -8,7 +8,6 @@ use std::fmt;
 
 use crate::label::multi::MultiLabel;
 use crate::problem::binary::BinaryProblem;
-use crate::problem::Problem as _;
 use crate::problem::multi::MultiProblem;
 use crate::problem::Problem as _;
 use crate::topic::binary::BinaryTopic;
@@ -32,8 +31,8 @@ where
     pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
         Problem {
-            problem: problem,
-            labels: labels,
+            problem,
+            labels,
         }
     }
 }

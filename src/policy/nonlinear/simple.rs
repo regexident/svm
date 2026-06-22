@@ -22,7 +22,7 @@ impl Policy {
     pub fn new(max_passes: usize) -> Self {
         Policy {
             passes: 0,
-            max_passes: max_passes,
+            max_passes,
         }
     }
 }

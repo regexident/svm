@@ -12,14 +12,12 @@ use std::ops::Range;
 use crate::example::Example;
 use crate::label::multi::MultiLabel;
 use crate::problem::meta::MetaProblem;
-use crate::problem::Problem as _;
 use crate::problem::multi::MultiProblem;
 use crate::problem::Problem as _;
 use crate::topic::multi::MultiTopic;
 use crate::topic::Topic;
 
 use crate::problem::binary::borrowed::Problem as BinaryProblem;
-use crate::problem::Problem as _;
 use crate::sampler::range::Sampler;
 
 /// Problem that owns its examples.
@@ -54,8 +52,8 @@ where
             label_ranges.insert(label, start..end);
         }
         Problem {
-            label_ranges: label_ranges,
-            examples: examples,
+            label_ranges,
+            examples,
         }
     }
 }
@@ -99,7 +97,7 @@ where
     fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.label_ranges
             .iter()
-            .find(|&(_, ref range)| {
+            .find(|&(_, range)| {
                 range.contains(identifier)
             })
             .map(|(label, _)| label)
@@ -159,7 +157,6 @@ where
         for label in self.labels() {
             let count = self.identifiers(&label)
                 .expect("label is from self.labels() so it is guaranteed valid")
-                .into_iter()
                 .count();
             write!(f, "{:?}: {:?}, ", label, count)?;
         }

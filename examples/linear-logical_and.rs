@@ -15,7 +15,7 @@ use suvema::problem::binary::owned::Problem;
 use suvema::step::linear::perceptron::Step;
 
 fn main() {
-    let mut optimizer = Optimizer::new(Heuristic::default(), Step::default(), Policy::default());
+    let mut optimizer = Optimizer::new(Heuristic, Step::default(), Policy::default());
 
     let problem = Problem::new(
         (Label::Positive, vec![dense_vec![1.0, 1.0]]),

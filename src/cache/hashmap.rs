@@ -55,11 +55,10 @@ where
         };
 
         // Evict one entry if at capacity and key is not already cached
-        if self.capacity > 0 && self.map.len() >= self.capacity && !self.map.contains_key(&key) {
-            if let Some(k) = self.map.keys().next().cloned() {
+        if self.capacity > 0 && self.map.len() >= self.capacity && !self.map.contains_key(&key)
+            && let Some(k) = self.map.keys().next().cloned() {
                 self.map.remove(&k);
             }
-        }
 
         *self.map.entry(key).or_insert_with(f)
     }
@@ -83,8 +82,7 @@ mod test {
                 .get_or_insert((12, 34), || {
                     did_compute = true;
                     12.34
-                })
-                .clone())
+                }))
             .to(be_equal_to(12.34));
             expect!(did_compute).to(be_true());
         }
@@ -95,8 +93,7 @@ mod test {
                 .get_or_insert((12, 34), || {
                     did_compute = true;
                     12.34
-                })
-                .clone())
+                }))
             .to(be_equal_to(12.34));
             expect!(did_compute).to(be_false());
         }

@@ -33,8 +33,7 @@ impl Example for StringExample {
     fn dot_product(&self, rhs: &Self) -> Self::Scalar {
         // For string examples, dot product doesn't make much sense
         // We'll use it to return string length similarity
-        let len_similarity = 1.0 / (1.0 + (self.0.len() as f64 - rhs.0.len() as f64).abs());
-        len_similarity
+        1.0 / (1.0 + (self.0.len() as f64 - rhs.0.len() as f64).abs())
     }
 }
 
@@ -68,11 +67,11 @@ impl EditDistanceKernel {
         let mut matrix = vec![vec![0; len2 + 1]; len1 + 1];
 
         // Initialize first column and row
-        for i in 0..=len1 {
-            matrix[i][0] = i;
+        for (i, row) in matrix.iter_mut().enumerate() {
+            row[0] = i;
         }
-        for j in 0..=len2 {
-            matrix[0][j] = j;
+        for (j, val) in matrix[0].iter_mut().enumerate() {
+            *val = j;
         }
 
         // Fill the matrix

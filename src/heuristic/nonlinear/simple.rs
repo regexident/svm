@@ -15,16 +15,12 @@ use crate::heuristic::nonlinear::{Parameters, SampleSet};
 /// - The lhs langrange modifier returned by the problem's sampler
 ///   which violates the Karush–Kuhn–Tucker (KKT) condition.
 /// - A randomly selected langrange modifier.
+#[derive(Default)]
 pub struct Heuristic {
     i: usize,
     j: usize,
 }
 
-impl Default for Heuristic {
-    fn default() -> Self {
-        Heuristic { i: 0, j: 0 }
-    }
-}
 
 impl<M> super::Heuristic<M> for Heuristic
 where

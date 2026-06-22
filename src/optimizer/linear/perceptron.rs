@@ -23,9 +23,9 @@ pub struct Optimizer<H, S, P> {
 impl<H, S, P> Optimizer<H, S, P> {
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
-            heuristic: heuristic,
-            step: step,
-            policy: policy,
+            heuristic,
+            step,
+            policy,
         }
     }
 }
@@ -102,7 +102,7 @@ mod test {
         let max_epochs = 10;
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = Model::default(&problem);
-        let heuristic = Heuristic::default();
+        let heuristic = Heuristic;
         let step = DummyStep {};
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let policy = Policy::new(max_eta, max_epochs);

@@ -15,6 +15,10 @@ pub trait Sampler: Sized {
 
     fn len(&self) -> usize;
 
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
     fn one(&self) -> Self::Identifier;
     fn multi(&self, count: usize) -> Vec<Self::Identifier>;
 }

@@ -23,6 +23,7 @@ const MAX_KKT_SEARCH_PASSES: usize = 20;
 ///
 /// This implementation samples examples to find good pairs rather than
 /// examining all examples, providing better performance on large datasets.
+#[derive(Default)]
 pub struct Heuristic {
     /// Counter for round-robin sampling across labels
     label_index: usize,
@@ -30,14 +31,6 @@ pub struct Heuristic {
     attempt_counter: usize,
 }
 
-impl Default for Heuristic {
-    fn default() -> Self {
-        Heuristic {
-            label_index: 0,
-            attempt_counter: 0,
-        }
-    }
-}
 
 impl Heuristic {
     /// Computes the error E_i = f(x_i) - y_i from a pre-computed sample
@@ -118,11 +111,10 @@ impl Heuristic {
                 let sample = model.sample(&identifier);
 
                 // Only examine non-bound examples
-                if sample.alpha > 0.0 && sample.alpha < parameters.c {
-                    if Self::violates_kkt(model, &identifier, parameters) {
+                if sample.alpha > 0.0 && sample.alpha < parameters.c
+                    && Self::violates_kkt(model, &identifier, parameters) {
                         return Some(identifier);
                     }
-                }
             }
         }
 
@@ -170,7 +162,7 @@ where
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         // Alternate between examining all examples and non-bound examples
         // every 10 attempts
-        let examine_all = (self.attempt_counter / 10) % 2 == 0;
+        let examine_all = (self.attempt_counter / 10).is_multiple_of(2);
         self.attempt_counter += 1;
 
         // First choice: find i that violates KKT conditions

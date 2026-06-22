@@ -45,9 +45,9 @@ where
         let ranges = (0..lhs_len, lhs_len..(lhs_len + rhs_len));
         let examples = lhs_iter.chain(rhs_iter).collect();
         Problem {
-            labels: labels,
-            ranges: ranges,
-            examples: examples,
+            labels,
+            ranges,
+            examples,
         }
     }
 }
@@ -135,12 +135,10 @@ where
         write!(f, "{{ ")?;
         let lhs_count = self.identifiers(&self.labels.0)
             .expect("labels are known to exist in the problem")
-            .into_iter()
             .count();
         write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count)?;
         let rhs_count = self.identifiers(&self.labels.1)
             .expect("labels are known to exist in the problem")
-            .into_iter()
             .count();
         write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count)?;
         write!(f, " }}")

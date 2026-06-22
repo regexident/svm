@@ -18,9 +18,9 @@ impl Kernel {
     /// Creates new kernel with given parameters.
     pub fn new(gamma: f64, degree: f64, coeff: f64) -> Self {
         Kernel {
-            gamma: gamma,
-            degree: degree,
-            coeff: coeff,
+            gamma,
+            degree,
+            coeff,
         }
     }
 

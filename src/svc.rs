@@ -63,6 +63,7 @@ pub struct SVC<K> {
 /// Type-erased model trait for internal use.
 trait SVCModel: Send + Sync {
     fn predict_erased(&self, example: &dyn std::any::Any) -> Result<(Box<dyn std::any::Any>, f64), Error>;
+    #[allow(clippy::type_complexity)]
     fn predict_batch_erased(&self, examples: &dyn std::any::Any) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error>;
 }
 
@@ -234,7 +235,7 @@ impl<K> SVC<K> {
         L: MultiLabel + Clone + 'static,
     {
         let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
-        let examples_vec: Vec<E> = examples.iter().cloned().collect();
+        let examples_vec: Vec<E> = examples.to_vec();
         let predictions = model.predict_batch_erased(&examples_vec as &dyn std::any::Any)?;
 
         predictions
@@ -288,10 +289,10 @@ impl<K> SVC<K> {
     {
         // Group examples by label
         let mut label_to_examples: HashMap<L, Vec<E>> = HashMap::new();
-        for (example, label) in examples.into_iter().zip(labels.into_iter()) {
+        for (example, label) in examples.into_iter().zip(labels) {
             label_to_examples
                 .entry(label)
-                .or_insert_with(Vec::new)
+                .or_default()
                 .push(example);
         }
 

@@ -42,7 +42,7 @@ where
         C: Cache<Identifier = I>,
         I: Eq + Ord + Hash + Copy,
     {
-        Step { cache: cache }
+        Step { cache }
     }
 }
 
@@ -86,10 +86,10 @@ where
         let equal_signs = signs.0.is_sign_positive() == signs.1.is_sign_positive();
 
         let bounds_input = BoundsInput {
-            c: c,
-            tolerance: tolerance,
-            equal_signs: equal_signs,
-            alphas: alphas,
+            c,
+            tolerance,
+            equal_signs,
+            alphas,
         };
         let BoundsOutput { low, high } = get!(Bounds::calculate(bounds_input));
 
@@ -97,32 +97,32 @@ where
 
         let kernels_input = KernelsInput {
             identifiers: &identifiers,
-            examples: examples,
+            examples,
             kernel: model.kernel(),
             cache: &mut self.cache,
         };
         let KernelsOutput { eta, ii, ij, jj } = get!(Kernels::calculate(kernels_input));
 
         let alphas_input = AlphasInput {
-            eta: eta,
-            tolerance: tolerance,
-            signs: signs,
-            alphas: alphas,
-            margins: margins,
-            bounds: bounds,
+            eta,
+            tolerance,
+            signs,
+            alphas,
+            margins,
+            bounds,
         };
         let AlphasOutput { alphas: new_alphas } = get!(Alphas::calculate(alphas_input));
 
         let kernels = (ii, ij, jj);
 
         let bias_input = BiasInput {
-            c: c,
-            bias: bias,
-            signs: signs,
-            margins: margins,
+            c,
+            bias,
+            signs,
+            margins,
             alphas_old: alphas,
             alphas_new: new_alphas,
-            kernels: kernels,
+            kernels,
         };
         let BiasOutput { bias: new_bias } = get!(Bias::calculate(bias_input));
 
@@ -237,16 +237,16 @@ mod test {
                 let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
                 let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {
-                    (&Some(ref result), &Some(ref expected)) => {
+                    (Some(result), Some(expected)) => {
                         expect!(result.bias()).to(be_close_to(expected.bias()));
                         let zip = result.alphas().iter().zip(expected.alphas().iter());
                         for (result, expected) in zip {
                             expect!(result.alpha()).to(be_equal_to(expected.alpha()));
                         }
                     }
-                    (&Some(ref result), &None) => panic!("Expected None, found {:?}.", result),
-                    (&None, &Some(ref expected)) => panic!("Expected {:?}, found None.", expected),
-                    (&None, &None) => {}
+                    (Some(result), None) => panic!("Expected None, found {:?}.", result),
+                    (None, Some(expected)) => panic!("Expected {:?}, found None.", expected),
+                    (None, None) => {}
                 }
             }
         }

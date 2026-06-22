@@ -51,7 +51,7 @@ mod multi_class {
 
         svc.fit(examples, labels).unwrap();
 
-        let test_examples = vec![
+        let test_examples = [
             dense_vec![-2.0, -2.0],
             dense_vec![0.0, 2.0],
             dense_vec![2.0, -2.0],

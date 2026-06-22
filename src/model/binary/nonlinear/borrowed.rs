@@ -49,17 +49,17 @@ where
         I: Iterator<Item = (P::Identifier, (P::Example, f64))>,
     {
         Model {
-            problem: problem,
-            kernel: kernel,
-            bias: bias,
+            problem,
+            kernel,
+            bias,
             alphas: HashMap::from_iter(alphas.map(|(i, (_, a))| (i, a))),
         }
     }
 
     pub fn default(problem: &'a P, kernel: K) -> Self {
         Model {
-            problem: problem,
-            kernel: kernel,
+            problem,
+            kernel,
             bias: 0.0,
             alphas: HashMap::new(),
         }
