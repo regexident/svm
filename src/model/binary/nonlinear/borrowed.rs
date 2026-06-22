@@ -219,14 +219,13 @@ where
     K: Kernel<P::Example>,
 {
     fn update(&mut self, gradient: Gradient<Self::Identifier>) {
-        let Gradient { bias, alphas } = gradient;
-        self.bias += bias;
-        for LagrangeMultiplier { identifier, alpha } in alphas {
-            let new_alpha = self.alpha(&identifier) + alpha;
+        self.bias += gradient.bias();
+        for multiplier in gradient.alphas() {
+            let new_alpha = self.alpha(multiplier.identifier()) + multiplier.alpha();
             if new_alpha == 0.0 {
-                self.alphas.remove(&identifier);
+                self.alphas.remove(multiplier.identifier());
             } else {
-                self.alphas.insert(identifier, new_alpha);
+                self.alphas.insert(*multiplier.identifier(), new_alpha);
             }
         }
     }
@@ -245,13 +244,12 @@ where
             .iter()
             .map(|(identifier, alpha)| format!("{:?}: {:?}", identifier, alpha))
             .collect();
-        let _ = write!(f, "{{ ");
-        let _ = write!(f, "problem: {:?}, ", self.problem);
-        let _ = write!(f, "kernel: {:?}, ", self.kernel);
-        let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "alphas: {}", alphas.join(", "));
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, "{{ ")?;
+        write!(f, "problem: {:?}, ", self.problem)?;
+        write!(f, "kernel: {:?}, ", self.kernel)?;
+        write!(f, "bias: {}, ", self.bias)?;
+        write!(f, "alphas: {}", alphas.join(", "))?;
+        write!(f, " }}")
     }
 }
 

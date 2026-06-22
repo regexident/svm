@@ -155,16 +155,15 @@ where
     E: Example + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let _ = write!(f, "{{ ");
+        write!(f, "{{ ")?;
         for label in self.labels() {
             let count = self.identifiers(&label)
                 .expect("label is from self.labels() so it is guaranteed valid")
                 .into_iter()
                 .count();
-            let _ = write!(f, "{:?}: {:?}, ", label, count);
+            write!(f, "{:?}: {:?}, ", label, count)?;
         }
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, " }}")
     }
 }
 

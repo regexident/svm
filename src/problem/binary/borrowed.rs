@@ -96,18 +96,17 @@ where
     P::Label: MultiLabel + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let _ = write!(f, "{{ ");
+        write!(f, "{{ ")?;
         let lhs_count = self.identifiers(&self.labels.0)
             .expect("labels are known to exist in the problem")
             .into_iter()
             .count();
-        let _ = write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count);
+        write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count)?;
         let rhs_count = self.identifiers(&self.labels.1)
             .expect("labels are known to exist in the problem")
             .into_iter()
             .count();
-        let _ = write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count);
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count)?;
+        write!(f, " }}")
     }
 }

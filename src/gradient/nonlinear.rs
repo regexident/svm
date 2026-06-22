@@ -21,8 +21,8 @@ pub struct Gradient<I>
 where
     I: Eq + Ord + Hash + Copy,
 {
-    pub bias: f64,
-    pub alphas: Vec<LagrangeMultiplier<I>>,
+    bias: f64,
+    alphas: Vec<LagrangeMultiplier<I>>,
 }
 
 impl<I> Gradient<I>
@@ -31,10 +31,15 @@ where
 {
     /// Creates a new Gradient with given `bias` and `alphas` delta values.
     pub fn new(bias: f64, alphas: Vec<LagrangeMultiplier<I>>) -> Self {
-        Gradient {
-            bias: bias,
-            alphas: alphas,
-        }
+        Gradient { bias, alphas }
+    }
+
+    pub fn bias(&self) -> f64 {
+        self.bias
+    }
+
+    pub fn alphas(&self) -> &[LagrangeMultiplier<I>] {
+        &self.alphas
     }
 }
 
@@ -57,7 +62,7 @@ where
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
         for multiplier in &mut self.alphas {
-            multiplier.alpha *= rhs;
+            *multiplier *= rhs;
         }
     }
 }
@@ -67,15 +72,14 @@ where
     I: Eq + Ord + Hash + Copy + fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
-        let _ = write!(f, "{{ ");
-        let _ = write!(f, "bias: {}, ", self.bias);
+        write!(f, "{{ ")?;
+        write!(f, "bias: {}, ", self.bias)?;
         let strings: Vec<_> = self
             .alphas
             .iter()
             .map(|multiplier| format!("{:?}", multiplier))
             .collect();
-        let _ = write!(f, "alphas: [{:?}]", strings.join(", "));
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, "alphas: [{:?}]", strings.join(", "))?;
+        write!(f, " }}")
     }
 }

@@ -152,15 +152,9 @@ impl<K> SVC<K> {
 
     /// Fits the SVC to training data.
     ///
-    /// # Arguments
-    ///
-    /// * `examples` - Training examples
-    /// * `labels` - Corresponding labels for each example
-    ///
-    /// # Returns
-    ///
-    /// Returns `Ok(&mut self)` on success, allowing method chaining.
-    /// Returns `Err` if examples and labels have different lengths.
+    /// Accepts training `examples` and their corresponding `labels`.
+    /// Returns `Ok(&mut self)` on success (allowing method chaining), or `Err` if
+    /// examples and labels have different lengths or the data is empty.
     pub fn fit<E, L>(
         &mut self,
         examples: Vec<E>,
@@ -209,7 +203,7 @@ impl<K> SVC<K> {
 
     /// Predicts the label for a single example.
     ///
-    /// Returns the predicted label and a confidence score (0.0 to 1.0).
+    /// Returns the predicted label and the unsigned SVM margin (unbounded, kernel-dependent).
     ///
     /// # Errors
     ///
@@ -363,11 +357,7 @@ impl SVC<crate::kernel::linear::Kernel> {
 }
 
 impl SVC<crate::kernel::rbf::Kernel> {
-    /// Creates a new SVC with an RBF (Gaussian) kernel.
-    ///
-    /// # Arguments
-    ///
-    /// * `sigma` - The bandwidth parameter for the RBF kernel
+    /// Creates a new SVC with an RBF (Gaussian) kernel and given bandwidth `sigma`.
     ///
     /// This is equivalent to `SVC::new(kernel::rbf::Kernel::new(sigma))`.
     pub fn rbf(sigma: f64) -> Self {

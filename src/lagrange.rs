@@ -4,9 +4,39 @@
 
 //! Lagrange multipliers used by nonlinear models.
 
+use std::ops::MulAssign;
+
 /// Pair of lagrange multipliers.
 #[derive(PartialEq, Debug)]
 pub struct Multiplier<I> {
-    pub identifier: I,
-    pub alpha: f64,
+    identifier: I,
+    alpha: f64,
+}
+
+impl<I> Multiplier<I> {
+    pub fn new(identifier: I, alpha: f64) -> Option<Self> {
+        if alpha >= 0.0 {
+            Some(Multiplier { identifier, alpha })
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn new_unchecked(identifier: I, alpha: f64) -> Self {
+        Multiplier { identifier, alpha }
+    }
+
+    pub fn identifier(&self) -> &I {
+        &self.identifier
+    }
+
+    pub fn alpha(&self) -> f64 {
+        self.alpha
+    }
+}
+
+impl<I> MulAssign<f64> for Multiplier<I> {
+    fn mul_assign(&mut self, rhs: f64) {
+        self.alpha *= rhs;
+    }
 }

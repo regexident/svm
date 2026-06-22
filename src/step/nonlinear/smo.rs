@@ -128,14 +128,8 @@ where
 
         let bias_delta = new_bias - bias;
         let alpha_deltas = vec![
-            LagrangeMultiplier {
-                identifier: identifiers.0,
-                alpha: new_alphas.0 - alphas.0,
-            },
-            LagrangeMultiplier {
-                identifier: identifiers.1,
-                alpha: new_alphas.1 - alphas.1,
-            },
+            LagrangeMultiplier::new_unchecked(identifiers.0, new_alphas.0 - alphas.0),
+            LagrangeMultiplier::new_unchecked(identifiers.1, new_alphas.1 - alphas.1),
         ];
         Some(Gradient::new(bias_delta, alpha_deltas))
     }
@@ -205,14 +199,8 @@ mod test {
                 expected: Some(Gradient::new(
                     0.0,
                     vec![
-                        Multiplier {
-                            identifier: 0,
-                            alpha: 1.0,
-                        },
-                        Multiplier {
-                            identifier: 1,
-                            alpha: 1.0,
-                        },
+                        Multiplier::new(0, 1.0).unwrap(),
+                        Multiplier::new(1, 1.0).unwrap(),
                     ],
                 )),
             },
@@ -250,10 +238,10 @@ mod test {
                 let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {
                     (&Some(ref result), &Some(ref expected)) => {
-                        expect!(result.bias).to(be_close_to(expected.bias));
-                        let zip = result.alphas.iter().zip(expected.alphas.iter());
+                        expect!(result.bias()).to(be_close_to(expected.bias()));
+                        let zip = result.alphas().iter().zip(expected.alphas().iter());
                         for (result, expected) in zip {
-                            expect!(result.alpha).to(be_equal_to(expected.alpha));
+                            expect!(result.alpha()).to(be_equal_to(expected.alpha()));
                         }
                     }
                     (&Some(ref result), &None) => panic!("Expected None, found {:?}.", result),

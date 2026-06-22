@@ -161,12 +161,11 @@ where
     K: Kernel<E> + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let _ = write!(f, "{{ ");
-        let _ = write!(f, "kernel: {:?}, ", self.kernel);
-        let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "supports: {}", self.supports.len());
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, "{{ ")?;
+        write!(f, "kernel: {:?}, ", self.kernel)?;
+        write!(f, "bias: {}, ", self.bias)?;
+        write!(f, "supports: {}", self.supports.len())?;
+        write!(f, " }}")
     }
 }
 

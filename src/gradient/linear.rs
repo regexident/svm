@@ -78,11 +78,10 @@ where
     E::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
-        let _ = write!(f, "{{ ");
-        let _ = write!(f, "bias: {}, ", self.bias);
-        let _ = write!(f, "weights: {:?}", self.weights);
-        let _ = write!(f, " }}");
-        Ok(())
+        write!(f, "{{ ")?;
+        write!(f, "bias: {}, ", self.bias)?;
+        write!(f, "weights: {:?}", self.weights)?;
+        write!(f, " }}")
     }
 }
 
