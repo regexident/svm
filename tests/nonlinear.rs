@@ -22,13 +22,13 @@ mod nonlinear {
     use suvema::kernel::rbf::RbfKernel;
     use suvema::label::binary::Label;
     use suvema::model::binary::nonlinear::borrowed::Model;
-    use suvema::optimizer::nonlinear::smo::Optimizer;
+    use suvema::optimizer::nonlinear::smo::SmoOptimizer;
     use suvema::parameters::nonlinear::NonlinearParameters;
     use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
     use suvema::problem::Problem as _;
     use suvema::problem::binary::owned::Problem;
 
-    use suvema::step::nonlinear::smo::Step;
+    use suvema::step::nonlinear::smo::SmoStep;
 
     #[test]
     fn svm_js() {
@@ -55,10 +55,10 @@ mod nonlinear {
         let model = Model::default(&problem, kernel);
 
         let heuristic = SimpleHeuristic::default();
-        let step = Step::new(HashMapCache::default());
+        let step = SmoStep::new(HashMapCache::default());
         let max_passes = 1000;
         let policy = SimpleNonlinearPolicy::new(max_passes);
-        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let mut optimizer = SmoOptimizer::new(heuristic, step, policy);
 
         let result = optimizer.optimize(model, NonlinearParameters::new(2, 2.0, 0.0001).unwrap());
 

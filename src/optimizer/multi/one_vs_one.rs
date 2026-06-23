@@ -21,18 +21,18 @@ use crate::topic::multi::MultiTopic;
 ///
 /// Trains N(N-1)/2 binary classifiers for N classes,
 /// one for each pair of classes.
-pub struct Optimizer<O> {
+pub struct OneVsOneOptimizer<O> {
     binary_optimizer: O,
 }
 
-impl<O> Optimizer<O> {
+impl<O> OneVsOneOptimizer<O> {
     /// Creates a new one-vs-one optimizer with a binary optimizer.
     pub fn new(binary_optimizer: O) -> Self {
-        Optimizer { binary_optimizer }
+        OneVsOneOptimizer { binary_optimizer }
     }
 }
 
-impl<O> Optimizer<O> {
+impl<O> OneVsOneOptimizer<O> {
     /// Optimizes a multi-class problem using one-vs-one decomposition.
     ///
     /// For each pair of classes, trains a binary classifier.
@@ -112,16 +112,16 @@ mod tests {
     fn test_optimizer_creation() {
         use crate::cache::hashmap::HashMapCache;
         use crate::heuristic::nonlinear::simple::SimpleHeuristic;
-        use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
+        use crate::optimizer::nonlinear::smo::SmoOptimizer;
         use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
-        use crate::step::nonlinear::smo::Step;
+        use crate::step::nonlinear::smo::SmoStep;
 
         let heuristic = SimpleHeuristic::default();
         let cache: HashMapCache<usize> = HashMapCache::default();
-        let step = Step::new(cache);
+        let step = SmoStep::new(cache);
         let policy = SimpleNonlinearPolicy::new(100);
-        let binary_optimizer = SMOOptimizer::new(heuristic, step, policy);
+        let binary_optimizer = SmoOptimizer::new(heuristic, step, policy);
 
-        let _multi_optimizer = Optimizer::new(binary_optimizer);
+        let _multi_optimizer = OneVsOneOptimizer::new(binary_optimizer);
     }
 }

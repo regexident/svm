@@ -9,16 +9,16 @@ use suvema::kernel::rbf::RbfKernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::Optimizer as _;
-use suvema::optimizer::nonlinear::smo::Optimizer;
+use suvema::optimizer::nonlinear::smo::SmoOptimizer;
 use suvema::parameters::nonlinear::NonlinearParameters;
 use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
 use suvema::problem::binary::owned::Problem;
-use suvema::step::nonlinear::smo::Step;
+use suvema::step::nonlinear::smo::SmoStep;
 
 fn main() {
-    let mut optimizer = Optimizer::new(
+    let mut optimizer = SmoOptimizer::new(
         SimpleHeuristic::default(),
-        Step::new(HashMapCache::default()),
+        SmoStep::new(HashMapCache::default()),
         SimpleNonlinearPolicy::default(),
     );
 

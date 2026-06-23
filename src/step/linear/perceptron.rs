@@ -15,9 +15,9 @@ use crate::parameters::linear::LinearParameters;
 
 /// Linear optimization step based on Perceptron.
 #[derive(Default)]
-pub struct Step {}
+pub struct PerceptronStep {}
 
-impl<M> LinearStep<M> for Step
+impl<M> LinearStep<M> for PerceptronStep
 where
     M: OptimizableLinearModel,
     M::Example: LinearExample<Scalar = f64>,

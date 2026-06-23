@@ -16,11 +16,11 @@ use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::Optimizer as _;
-use suvema::optimizer::nonlinear::smo::Optimizer;
+use suvema::optimizer::nonlinear::smo::SmoOptimizer;
 use suvema::parameters::nonlinear::NonlinearParameters;
 use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
 use suvema::problem::binary::owned::Problem;
-use suvema::step::nonlinear::smo::Step;
+use suvema::step::nonlinear::smo::SmoStep;
 
 /// A custom example type wrapping a string
 #[derive(Clone, Debug)]
@@ -126,9 +126,9 @@ fn main() {
     );
 
     // Set up the optimizer with working set heuristic
-    let mut optimizer = Optimizer::new(
+    let mut optimizer = SmoOptimizer::new(
         WorkingSetHeuristic::default(),
-        Step::new(HashMapCache::default()),
+        SmoStep::new(HashMapCache::default()),
         SimpleNonlinearPolicy::default(),
     );
 

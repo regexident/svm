@@ -19,23 +19,21 @@ use crate::heuristic::nonlinear::NonlinearSampleSet;
 use crate::lagrange::Multiplier as LagrangeMultiplier;
 use crate::parameters::nonlinear::NonlinearParameters;
 
-use crate::step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
-use crate::step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
-use crate::step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
-use crate::step::nonlinear::smo::kernels::{
-    Input as KernelsInput, Kernels, Output as KernelsOutput,
-};
+use crate::step::nonlinear::smo::alphas::{Alphas, SmoAlphasInput, SmoAlphasOutput};
+use crate::step::nonlinear::smo::bias::{Bias, SmoBiasInput, SmoBiasOutput};
+use crate::step::nonlinear::smo::bounds::{Bounds, SmoBoundsInput, SmoBoundsOutput};
+use crate::step::nonlinear::smo::kernels::{Kernels, SmoKernelsInput, SmoKernelsOutput};
 
 /// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
-pub struct Step<C>
+pub struct SmoStep<C>
 where
     C: Cache,
 {
     cache: C,
 }
 
-impl<C> Step<C>
+impl<C> SmoStep<C>
 where
     C: Cache,
 {
@@ -44,11 +42,11 @@ where
         C: Cache<Identifier = I>,
         I: Eq + Ord + Hash + Copy,
     {
-        Step { cache }
+        SmoStep { cache }
     }
 }
 
-impl<M, C> super::Step<M> for Step<C>
+impl<M, C> super::Step<M> for SmoStep<C>
 where
     M: OptimizableModel,
     C: Cache<Identifier = M::Identifier>,
@@ -89,25 +87,25 @@ where
         let tolerance = parameters.tolerance;
         let equal_signs = signs.0.is_sign_positive() == signs.1.is_sign_positive();
 
-        let bounds_input = BoundsInput {
+        let bounds_input = SmoBoundsInput {
             c,
             tolerance,
             equal_signs,
             alphas,
         };
-        let BoundsOutput { low, high } = get!(Bounds::calculate(bounds_input));
+        let SmoBoundsOutput { low, high } = get!(Bounds::calculate(bounds_input));
 
         let bounds = (low, high);
 
-        let kernels_input = KernelsInput {
+        let kernels_input = SmoKernelsInput {
             identifiers: &identifiers,
             examples,
             kernel: model.kernel(),
             cache: &mut self.cache,
         };
-        let KernelsOutput { eta, ii, ij, jj } = get!(Kernels::calculate(kernels_input));
+        let SmoKernelsOutput { eta, ii, ij, jj } = get!(Kernels::calculate(kernels_input));
 
-        let alphas_input = AlphasInput {
+        let alphas_input = SmoAlphasInput {
             eta,
             tolerance,
             signs,
@@ -115,11 +113,11 @@ where
             margins,
             bounds,
         };
-        let AlphasOutput { alphas: new_alphas } = get!(Alphas::calculate(alphas_input));
+        let SmoAlphasOutput { alphas: new_alphas } = get!(Alphas::calculate(alphas_input));
 
         let kernels = (ii, ij, jj);
 
-        let bias_input = BiasInput {
+        let bias_input = SmoBiasInput {
             c,
             bias,
             signs,
@@ -128,7 +126,7 @@ where
             alphas_new: new_alphas,
             kernels,
         };
-        let BiasOutput { bias: new_bias } = get!(Bias::calculate(bias_input));
+        let SmoBiasOutput { bias: new_bias } = get!(Bias::calculate(bias_input));
 
         let bias_delta = new_bias - bias;
         let alpha_deltas = vec![
@@ -218,7 +216,7 @@ mod test {
                 let kernel = RbfKernel::new(0.5);
                 let model = Model::default(&problem, kernel);
                 let cache = HashMapCache::default();
-                let mut step = Step::new(cache);
+                let mut step = SmoStep::new(cache);
                 let lhs_identifier = identifiers.0;
                 let lhs_sample = NonlinearSample {
                     sign: model.sign(

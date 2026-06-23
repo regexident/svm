@@ -7,16 +7,16 @@ use suvema::heuristic::linear::random::RandomHeuristic;
 use suvema::label::binary::Label;
 use suvema::model::binary::linear::borrowed::Model;
 use suvema::optimizer::linear::LinearOptimizer as _;
-use suvema::optimizer::linear::perceptron::Optimizer;
+use suvema::optimizer::linear::perceptron::PerceptronOptimizer;
 use suvema::parameters::linear::LinearParameters;
 use suvema::policy::linear::simple::SimpleLinearPolicy;
 use suvema::problem::binary::owned::Problem;
-use suvema::step::linear::perceptron::Step;
+use suvema::step::linear::perceptron::PerceptronStep;
 
 fn main() {
-    let mut optimizer = Optimizer::new(
+    let mut optimizer = PerceptronOptimizer::new(
         RandomHeuristic,
-        Step::default(),
+        PerceptronStep::default(),
         SimpleLinearPolicy::default(),
     );
 

@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-pub struct Input {
+pub struct SmoAlphasInput {
     pub eta: f64,
     pub tolerance: f64,
     pub signs: (f64, f64),
@@ -11,15 +11,15 @@ pub struct Input {
     pub bounds: (f64, f64),
 }
 
-pub struct Output {
+pub struct SmoAlphasOutput {
     pub alphas: (f64, f64),
 }
 
 pub struct Alphas;
 
 impl Alphas {
-    pub fn calculate(input: Input) -> Option<Output> {
-        let Input {
+    pub fn calculate(input: SmoAlphasInput) -> Option<SmoAlphasOutput> {
+        let SmoAlphasInput {
             eta,
             tolerance,
             signs,
@@ -34,7 +34,7 @@ impl Alphas {
             return None;
         }
         let new_alpha_i = alphas.0 + signs.0 * signs.1 * (alphas.1 - new_alpha_j);
-        Some(Output {
+        Some(SmoAlphasOutput {
             alphas: (new_alpha_i, new_alpha_j),
         })
     }

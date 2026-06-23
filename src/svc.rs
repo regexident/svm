@@ -41,12 +41,12 @@ use crate::kernel::Kernel;
 use crate::label::multi::MultiLabel;
 use crate::model::binary::BinaryModel;
 use crate::model::multi::one_vs_one::Model as MultiModel;
-use crate::optimizer::multi::one_vs_one::Optimizer as MultiOptimizer;
-use crate::optimizer::nonlinear::smo::Optimizer as BinaryOptimizer;
+use crate::optimizer::multi::one_vs_one::OneVsOneOptimizer;
+use crate::optimizer::nonlinear::smo::SmoOptimizer;
 use crate::parameters::nonlinear::NonlinearParameters;
 use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
 use crate::problem::multi::owned::Problem;
-use crate::step::nonlinear::smo::Step;
+use crate::step::nonlinear::smo::SmoStep;
 
 /// High-level Support Vector Classifier.
 ///
@@ -192,10 +192,10 @@ impl<K> SVC<K> {
         // Create optimizer with production defaults
         let heuristic = WorkingSetHeuristic::default();
         let cache = HashMapCache::default();
-        let step = Step::new(cache);
+        let step = SmoStep::new(cache);
         let policy = SimpleNonlinearPolicy::new(self.max_passes);
-        let binary_optimizer = BinaryOptimizer::new(heuristic, step, policy);
-        let mut multi_optimizer = MultiOptimizer::new(binary_optimizer);
+        let binary_optimizer = SmoOptimizer::new(heuristic, step, policy);
+        let mut multi_optimizer = OneVsOneOptimizer::new(binary_optimizer);
 
         // Train
         let params = NonlinearParameters::new(2, self.c, self.tolerance)

@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-pub struct Input {
+pub struct SmoBiasInput {
     pub c: f64,
     pub bias: f64,
     pub signs: (f64, f64),
@@ -12,15 +12,15 @@ pub struct Input {
     pub kernels: (f64, f64, f64),
 }
 
-pub struct Output {
+pub struct SmoBiasOutput {
     pub bias: f64,
 }
 
 pub struct Bias;
 
 impl Bias {
-    pub fn calculate(input: Input) -> Option<Output> {
-        let Input {
+    pub fn calculate(input: SmoBiasInput) -> Option<SmoBiasOutput> {
+        let SmoBiasInput {
             c,
             bias,
             signs,
@@ -49,6 +49,6 @@ impl Bias {
         } else {
             0.5 * (bias_i() + bias_j())
         };
-        Some(Output { bias })
+        Some(SmoBiasOutput { bias })
     }
 }

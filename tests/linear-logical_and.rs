@@ -20,11 +20,11 @@ mod linear {
     use suvema::label::binary::Label;
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::optimizer::linear::LinearOptimizer as _;
-    use suvema::optimizer::linear::perceptron::Optimizer;
+    use suvema::optimizer::linear::perceptron::PerceptronOptimizer;
     use suvema::parameters::linear::LinearParameters;
     use suvema::policy::linear::simple::SimpleLinearPolicy;
     use suvema::problem::binary::owned::Problem;
-    use suvema::step::linear::perceptron::Step;
+    use suvema::step::linear::perceptron::PerceptronStep;
 
     #[test]
     fn logical_and() {
@@ -63,11 +63,11 @@ mod linear {
         let model = Model::default(&problem);
 
         let heuristic = RandomHeuristic;
-        let step = Step::default();
+        let step = PerceptronStep::default();
         let max_eta = 0.1;
         let max_epochs = 1000;
         let policy = SimpleLinearPolicy::new(max_eta, max_epochs);
-        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let mut optimizer = PerceptronOptimizer::new(heuristic, step, policy);
 
         let result = optimizer.optimize(model, LinearParameters::new(2, 1.0, 0.0001).unwrap());
 

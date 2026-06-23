@@ -14,15 +14,15 @@ use crate::step::linear::LinearStep;
 
 use crate::policy::Action;
 
-pub struct Optimizer<H, S, P> {
+pub struct PerceptronOptimizer<H, S, P> {
     heuristic: H,
     step: S,
     policy: P,
 }
 
-impl<H, S, P> Optimizer<H, S, P> {
+impl<H, S, P> PerceptronOptimizer<H, S, P> {
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
-        Optimizer {
+        PerceptronOptimizer {
             heuristic,
             step,
             policy,
@@ -30,7 +30,7 @@ impl<H, S, P> Optimizer<H, S, P> {
     }
 }
 
-impl<H, S, P, M> LinearOptimizer<M> for Optimizer<H, S, P>
+impl<H, S, P, M> LinearOptimizer<M> for PerceptronOptimizer<H, S, P>
 where
     H: LinearHeuristic,
     S: LinearStep<M>,
@@ -106,7 +106,7 @@ mod test {
         let step = DummyStep {};
         let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
         let policy = SimpleLinearPolicy::new(max_eta, max_epochs);
-        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let mut optimizer = PerceptronOptimizer::new(heuristic, step, policy);
         let _result = optimizer.optimize(model, parameters);
     }
 }

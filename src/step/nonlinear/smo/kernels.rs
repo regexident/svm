@@ -7,7 +7,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
 use std::hash::Hash;
 
-pub struct Input<'a, I, E, K, C>
+pub struct SmoKernelsInput<'a, I, E, K, C>
 where
     I: 'a + Eq + Ord + Hash + Copy,
     E: 'a + NonlinearExample,
@@ -20,7 +20,7 @@ where
     pub cache: &'a mut C,
 }
 
-pub struct Output {
+pub struct SmoKernelsOutput {
     pub eta: f64,
     pub ii: f64,
     pub ij: f64,
@@ -30,14 +30,16 @@ pub struct Output {
 pub struct Kernels;
 
 impl Kernels {
-    pub fn calculate<'a, I, E, K, C>(input: Input<'a, I, E, K, C>) -> Option<Output>
+    pub fn calculate<'a, I, E, K, C>(
+        input: SmoKernelsInput<'a, I, E, K, C>,
+    ) -> Option<SmoKernelsOutput>
     where
         I: Eq + Ord + Hash + Copy,
         E: 'a + NonlinearExample,
         K: 'a + Kernel<E>,
         C: 'a + Cache<Identifier = I>,
     {
-        let Input {
+        let SmoKernelsInput {
             identifiers,
             examples,
             kernel,
@@ -56,6 +58,6 @@ impl Kernels {
         if eta >= 0.0 {
             return None;
         }
-        Some(Output { eta, ii, ij, jj })
+        Some(SmoKernelsOutput { eta, ii, ij, jj })
     }
 }

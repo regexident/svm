@@ -11,15 +11,15 @@ use crate::policy::Action;
 use crate::policy::nonlinear::Policy;
 use crate::step::nonlinear::Step;
 
-pub struct Optimizer<H, S, P> {
+pub struct SmoOptimizer<H, S, P> {
     heuristic: H,
     step: S,
     policy: P,
 }
 
-impl<H, S, P> Optimizer<H, S, P> {
+impl<H, S, P> SmoOptimizer<H, S, P> {
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
-        Optimizer {
+        SmoOptimizer {
             heuristic,
             step,
             policy,
@@ -27,7 +27,7 @@ impl<H, S, P> Optimizer<H, S, P> {
     }
 }
 
-impl<H, S, P, M> super::Optimizer<M> for Optimizer<H, S, P>
+impl<H, S, P, M> super::Optimizer<M> for SmoOptimizer<H, S, P>
 where
     H: Heuristic<M>,
     S: Step<M>,
@@ -67,7 +67,7 @@ mod test {
     use crate::parameters::nonlinear::NonlinearParameters;
     use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
     use crate::problem::binary::owned::Problem;
-    use crate::step::nonlinear::smo::Step;
+    use crate::step::nonlinear::smo::SmoStep;
 
     #[test]
     fn optimize() {
@@ -94,10 +94,10 @@ mod test {
         let model = Model::default(&problem, kernel);
         let heuristic = SimpleHeuristic::default();
         let cache = HashMapCache::default();
-        let step = Step::new(cache);
+        let step = SmoStep::new(cache);
         let parameters = NonlinearParameters::new(2, 1.0, 0.0001).unwrap();
         let policy = SimpleNonlinearPolicy::new(max_passes);
-        let mut optimizer = Optimizer::new(heuristic, step, policy);
+        let mut optimizer = SmoOptimizer::new(heuristic, step, policy);
         let result = optimizer.optimize(model, parameters);
 
         for positive in positives {
