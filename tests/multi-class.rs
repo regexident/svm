@@ -4,7 +4,7 @@ extern crate expectest;
 #[cfg(test)]
 mod multi_class {
     use suvema::dense_vec;
-    use suvema::label::multi::Label;
+    use suvema::label::multi::MultiClassLabel;
     use suvema::svc::SVC;
 
     #[test]
@@ -29,21 +29,21 @@ mod multi_class {
             dense_vec![2.0, -1.0],
         ];
         let labels = vec![
-            Label::Inclusive(0),
-            Label::Inclusive(0),
-            Label::Inclusive(0),
-            Label::Inclusive(0),
-            Label::Inclusive(0),
-            Label::Inclusive(1),
-            Label::Inclusive(1),
-            Label::Inclusive(1),
-            Label::Inclusive(1),
-            Label::Inclusive(1),
-            Label::Inclusive(2),
-            Label::Inclusive(2),
-            Label::Inclusive(2),
-            Label::Inclusive(2),
-            Label::Inclusive(2),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(2),
+            MultiClassLabel::Inclusive(2),
+            MultiClassLabel::Inclusive(2),
+            MultiClassLabel::Inclusive(2),
+            MultiClassLabel::Inclusive(2),
         ];
 
         svc.fit(examples, labels).unwrap();
@@ -54,13 +54,14 @@ mod multi_class {
             dense_vec![2.0, -2.0],
         ];
         let expected = [
-            Label::Inclusive(0),
-            Label::Inclusive(1),
-            Label::Inclusive(2),
+            MultiClassLabel::Inclusive(0),
+            MultiClassLabel::Inclusive(1),
+            MultiClassLabel::Inclusive(2),
         ];
 
         for (example, expected_label) in test_examples.iter().zip(expected.iter()) {
-            let (predicted, _confidence) = svc.predict_one::<_, Label<i32>>(example).unwrap();
+            let (predicted, _confidence) =
+                svc.predict_one::<_, MultiClassLabel<i32>>(example).unwrap();
             assert_eq!(predicted, *expected_label);
         }
     }

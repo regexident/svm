@@ -25,20 +25,20 @@ pub trait TreeLabel: BinaryLabel {
 
 /// Label for hierarchical multi-class classification.
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
-pub enum Label<T: Clone + Eq + Hash> {
+pub enum TreeClassLabel<T: Clone + Eq + Hash> {
     // Inclusive class label
     Inclusive(Vec<T>),
     // Exclusive class label
     Exclusive(Vec<T>),
 }
 
-impl<T> Label<T>
+impl<T> TreeClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
     pub fn path(&self) -> &Vec<T> {
         match *self {
-            Label::Inclusive(ref path) | Label::Exclusive(ref path) => path,
+            TreeClassLabel::Inclusive(ref path) | TreeClassLabel::Exclusive(ref path) => path,
         }
     }
 
@@ -52,8 +52,8 @@ where
 
     fn common(&self, rhs: &Self) -> Option<Self> {
         let some = match (self, rhs) {
-            (Label::Inclusive(l), Label::Inclusive(r)) => Some((true, l, r)),
-            (Label::Exclusive(l), Label::Exclusive(r)) => Some((false, l, r)),
+            (TreeClassLabel::Inclusive(l), TreeClassLabel::Inclusive(r)) => Some((true, l, r)),
+            (TreeClassLabel::Exclusive(l), TreeClassLabel::Exclusive(r)) => Some((false, l, r)),
             _ => None,
         };
         if let Some((inclusive, l, r)) = some {
@@ -64,9 +64,9 @@ where
                 .map(|(v, _)| v.clone())
                 .collect();
             if inclusive {
-                Some(Label::Inclusive(common_path))
+                Some(TreeClassLabel::Inclusive(common_path))
             } else {
-                Some(Label::Exclusive(common_path))
+                Some(TreeClassLabel::Exclusive(common_path))
             }
         } else {
             None
@@ -74,7 +74,7 @@ where
     }
 }
 
-impl<T> BinaryLabel for Label<T>
+impl<T> BinaryLabel for TreeClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
@@ -83,10 +83,10 @@ where
             return false;
         }
         let (l_inclusive, r_inclusive, l_path, r_path) = match (self, rhs) {
-            (Label::Inclusive(l), Label::Inclusive(r)) => (true, true, l, r),
-            (Label::Exclusive(l), Label::Exclusive(r)) => (false, false, l, r),
-            (Label::Inclusive(l), Label::Exclusive(r)) => (true, false, l, r),
-            (Label::Exclusive(l), Label::Inclusive(r)) => (false, true, l, r),
+            (TreeClassLabel::Inclusive(l), TreeClassLabel::Inclusive(r)) => (true, true, l, r),
+            (TreeClassLabel::Exclusive(l), TreeClassLabel::Exclusive(r)) => (false, false, l, r),
+            (TreeClassLabel::Inclusive(l), TreeClassLabel::Exclusive(r)) => (true, false, l, r),
+            (TreeClassLabel::Exclusive(l), TreeClassLabel::Inclusive(r)) => (false, true, l, r),
         };
         let equal_path = l_path
             .iter()
@@ -96,20 +96,20 @@ where
     }
 }
 
-impl<T> MultiLabel for Label<T> where T: Clone + Eq + Hash {}
+impl<T> MultiLabel for TreeClassLabel<T> where T: Clone + Eq + Hash {}
 
-impl<T> TreeLabel for Label<T>
+impl<T> TreeLabel for TreeClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
     fn parent(&self) -> Option<Self> {
         match *self {
-            Label::Inclusive(ref path) => path[..]
+            TreeClassLabel::Inclusive(ref path) => path[..]
                 .split_last()
-                .map(|(_, path)| Label::Inclusive(path.to_owned())),
-            Label::Exclusive(ref path) => path[..]
+                .map(|(_, path)| TreeClassLabel::Inclusive(path.to_owned())),
+            TreeClassLabel::Exclusive(ref path) => path[..]
                 .split_last()
-                .map(|(_, path)| Label::Exclusive(path.to_owned())),
+                .map(|(_, path)| TreeClassLabel::Exclusive(path.to_owned())),
         }
     }
 
@@ -134,15 +134,15 @@ where
     }
 }
 
-impl<T> Not for Label<T>
+impl<T> Not for TreeClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
-    type Output = Label<T>;
-    fn not(self) -> Label<T> {
+    type Output = TreeClassLabel<T>;
+    fn not(self) -> TreeClassLabel<T> {
         match self {
-            Label::Inclusive(path) => Label::Exclusive(path),
-            Label::Exclusive(path) => Label::Inclusive(path),
+            TreeClassLabel::Inclusive(path) => TreeClassLabel::Exclusive(path),
+            TreeClassLabel::Exclusive(path) => TreeClassLabel::Inclusive(path),
         }
     }
 }
@@ -158,47 +158,51 @@ mod test {
     #[test]
     fn path() {
         let path = vec![1, 2, 3];
-        expect!(Label::Inclusive(path.clone()).path()).to(be_equal_to(&path));
-        expect!(Label::Exclusive(path.clone()).path()).to(be_equal_to(&path));
+        expect!(TreeClassLabel::Inclusive(path.clone()).path()).to(be_equal_to(&path));
+        expect!(TreeClassLabel::Exclusive(path.clone()).path()).to(be_equal_to(&path));
     }
 
     #[test]
     fn len() {
-        expect!((Label::Inclusive(vec![]) as Label<usize>).len()).to(be_equal_to(0));
-        expect!((Label::Exclusive(vec![]) as Label<usize>).len()).to(be_equal_to(0));
+        expect!((TreeClassLabel::Inclusive(vec![]) as TreeClassLabel<usize>).len())
+            .to(be_equal_to(0));
+        expect!((TreeClassLabel::Exclusive(vec![]) as TreeClassLabel<usize>).len())
+            .to(be_equal_to(0));
 
-        expect!(Label::Inclusive(vec![1]).len()).to(be_equal_to(1));
-        expect!(Label::Exclusive(vec![1]).len()).to(be_equal_to(1));
+        expect!(TreeClassLabel::Inclusive(vec![1]).len()).to(be_equal_to(1));
+        expect!(TreeClassLabel::Exclusive(vec![1]).len()).to(be_equal_to(1));
 
-        expect!(Label::Inclusive(vec![1, 2]).len()).to(be_equal_to(2));
-        expect!(Label::Exclusive(vec![1, 2]).len()).to(be_equal_to(2));
+        expect!(TreeClassLabel::Inclusive(vec![1, 2]).len()).to(be_equal_to(2));
+        expect!(TreeClassLabel::Exclusive(vec![1, 2]).len()).to(be_equal_to(2));
     }
 
     #[test]
     fn is_empty() {
-        expect!((Label::Inclusive(vec![]) as Label<usize>).is_empty()).to(be_true());
-        expect!((Label::Exclusive(vec![]) as Label<usize>).is_empty()).to(be_true());
+        expect!((TreeClassLabel::Inclusive(vec![]) as TreeClassLabel<usize>).is_empty())
+            .to(be_true());
+        expect!((TreeClassLabel::Exclusive(vec![]) as TreeClassLabel<usize>).is_empty())
+            .to(be_true());
 
-        expect!(Label::Inclusive(vec![1]).is_empty()).to(be_false());
-        expect!(Label::Exclusive(vec![1]).is_empty()).to(be_false());
+        expect!(TreeClassLabel::Inclusive(vec![1]).is_empty()).to(be_false());
+        expect!(TreeClassLabel::Exclusive(vec![1]).is_empty()).to(be_false());
 
-        expect!(Label::Inclusive(vec![1, 2]).is_empty()).to(be_false());
-        expect!(Label::Exclusive(vec![1, 2]).is_empty()).to(be_false());
+        expect!(TreeClassLabel::Inclusive(vec![1, 2]).is_empty()).to(be_false());
+        expect!(TreeClassLabel::Exclusive(vec![1, 2]).is_empty()).to(be_false());
     }
 
     #[test]
     fn debug() {
-        expect!(format!("{:?}", Label::Inclusive(vec![1, 2, 3])))
+        expect!(format!("{:?}", TreeClassLabel::Inclusive(vec![1, 2, 3])))
             .to(be_equal_to("Inclusive([1, 2, 3])"));
-        expect!(format!("{:?}", Label::Exclusive(vec![1, 2, 3])))
+        expect!(format!("{:?}", TreeClassLabel::Exclusive(vec![1, 2, 3])))
             .to(be_equal_to("Exclusive([1, 2, 3])"));
     }
 
     #[test]
     fn is_member_of() {
-        let first = Label::Inclusive(vec![1, 2]);
-        let second = Label::Inclusive(vec![3, 4]);
-        let third = Label::Inclusive(vec![1, 2, 3]);
+        let first = TreeClassLabel::Inclusive(vec![1, 2]);
+        let second = TreeClassLabel::Inclusive(vec![3, 4]);
+        let third = TreeClassLabel::Inclusive(vec![1, 2, 3]);
         let not_first = !first.clone();
         let not_second = !second.clone();
         let not_third = !third.clone();
@@ -232,9 +236,9 @@ mod test {
 
     #[test]
     fn parent() {
-        let first: Label<usize> = Label::Inclusive(vec![]);
-        let second: Label<usize> = Label::Inclusive(vec![1]);
-        let third: Label<usize> = Label::Inclusive(vec![1, 2]);
+        let first: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![]);
+        let second: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1]);
+        let third: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 2]);
 
         expect!(third.parent()).to(be_equal_to(Some(second.clone())));
         expect!(second.parent()).to(be_equal_to(Some(first.clone())));
@@ -243,11 +247,11 @@ mod test {
 
     #[test]
     fn common() {
-        let first: Label<usize> = Label::Inclusive(vec![]);
-        let second: Label<usize> = Label::Inclusive(vec![1]);
-        let third: Label<usize> = Label::Inclusive(vec![1, 2]);
-        let fourth: Label<usize> = Label::Inclusive(vec![1, 3]);
-        let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
+        let first: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![]);
+        let second: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1]);
+        let third: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 2]);
+        let fourth: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 3]);
+        let not_third: TreeClassLabel<usize> = TreeClassLabel::Exclusive(vec![1, 2]);
 
         // should have common with parents:
         expect!(third.common(&second)).to(be_equal_to(Some(second.clone())));
@@ -267,11 +271,11 @@ mod test {
 
     #[test]
     fn common_parent() {
-        let first: Label<usize> = Label::Inclusive(vec![]);
-        let second: Label<usize> = Label::Inclusive(vec![1]);
-        let third: Label<usize> = Label::Inclusive(vec![1, 2]);
-        let fourth: Label<usize> = Label::Inclusive(vec![1, 3]);
-        let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
+        let first: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![]);
+        let second: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1]);
+        let third: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 2]);
+        let fourth: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 3]);
+        let not_third: TreeClassLabel<usize> = TreeClassLabel::Exclusive(vec![1, 2]);
 
         // should have common parent with parents:
         expect!(third.common_parent(&second)).to(be_equal_to(Some(first.clone())));
@@ -291,11 +295,11 @@ mod test {
 
     #[test]
     fn is_parent_of() {
-        let first: Label<usize> = Label::Inclusive(vec![]);
-        let second: Label<usize> = Label::Inclusive(vec![1]);
-        let third: Label<usize> = Label::Inclusive(vec![1, 2]);
-        let fourth: Label<usize> = Label::Inclusive(vec![1, 3]);
-        let not_third: Label<usize> = Label::Exclusive(vec![1, 2]);
+        let first: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![]);
+        let second: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1]);
+        let third: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 2]);
+        let fourth: TreeClassLabel<usize> = TreeClassLabel::Inclusive(vec![1, 3]);
+        let not_third: TreeClassLabel<usize> = TreeClassLabel::Exclusive(vec![1, 2]);
 
         // should not be parent of itself:
         expect!(second.is_parent_of(&second)).to(be_false());
@@ -324,8 +328,8 @@ mod test {
 
     #[test]
     fn not() {
-        let first = Label::Inclusive(vec![1, 2]);
-        let second = Label::Inclusive(vec![3, 4]);
+        let first = TreeClassLabel::Inclusive(vec![1, 2]);
+        let second = TreeClassLabel::Inclusive(vec![3, 4]);
         let not_first = !first.clone();
         let not_second = !second.clone();
 

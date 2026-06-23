@@ -9,7 +9,7 @@
 use suvema::dense_vec;
 use vectors::dense::DenseVec;
 
-use suvema::label::multi::Label;
+use suvema::label::multi::MultiClassLabel;
 use suvema::svc::SVC;
 
 fn main() {
@@ -24,19 +24,19 @@ fn main() {
     // Class 0 examples (near origin)
     for &(x, y) in &[(0.0, 0.0), (0.1, 0.1), (0.0, 0.2), (0.2, 0.0)] {
         train_examples.push(dense_vec![x, y]);
-        train_labels.push(Label::Inclusive(0));
+        train_labels.push(MultiClassLabel::Inclusive(0));
     }
 
     // Class 1 examples (near (2, 2))
     for &(x, y) in &[(2.0, 2.0), (1.9, 2.1), (2.1, 1.9), (2.0, 2.2)] {
         train_examples.push(dense_vec![x, y]);
-        train_labels.push(Label::Inclusive(1));
+        train_labels.push(MultiClassLabel::Inclusive(1));
     }
 
     // Class 2 examples (near (0, 2))
     for &(x, y) in &[(0.0, 2.0), (0.1, 2.1), (0.0, 1.9), (0.2, 2.0)] {
         train_examples.push(dense_vec![x, y]);
-        train_labels.push(Label::Inclusive(2));
+        train_labels.push(MultiClassLabel::Inclusive(2));
     }
 
     println!(
@@ -69,12 +69,12 @@ fn main() {
 
     for (test_point, description, expected) in test_cases {
         let (predicted, confidence) = svc
-            .predict_one::<DenseVec<f64>, Label<i32>>(&test_point)
+            .predict_one::<DenseVec<f64>, MultiClassLabel<i32>>(&test_point)
             .expect("Prediction failed");
 
         let predicted_class = match predicted {
-            Label::Inclusive(c) => c,
-            Label::Exclusive(_) => panic!("Unexpected exclusive label"),
+            MultiClassLabel::Inclusive(c) => c,
+            MultiClassLabel::Exclusive(_) => panic!("Unexpected exclusive label"),
         };
 
         println!(
@@ -100,13 +100,13 @@ fn main() {
     ];
 
     let predictions = svc
-        .predict::<DenseVec<f64>, Label<i32>>(&batch_examples)
+        .predict::<DenseVec<f64>, MultiClassLabel<i32>>(&batch_examples)
         .expect("Batch prediction failed");
 
     for (i, (label, conf)) in predictions.iter().enumerate() {
         let class = match label {
-            Label::Inclusive(c) => c,
-            Label::Exclusive(_) => panic!("Unexpected exclusive label"),
+            MultiClassLabel::Inclusive(c) => c,
+            MultiClassLabel::Exclusive(_) => panic!("Unexpected exclusive label"),
         };
         println!(
             "  Example {} -> Class {} (confidence: {:.2}%)",

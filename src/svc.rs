@@ -10,7 +10,7 @@
 //! # Examples
 //!
 //! ```
-//! use suvema::label::multi::Label;
+//! use suvema::label::multi::MultiClassLabel;
 //! use suvema::svc::SVC;
 //! use suvema::kernel::rbf::Kernel as RBF;
 //! use suvema::dense_vec;
@@ -21,8 +21,8 @@
 //!     dense_vec![1.0, 1.0],
 //! ];
 //! let labels = vec![
-//!     Label::Inclusive(0),
-//!     Label::Inclusive(1),
+//!     MultiClassLabel::Inclusive(0),
+//!     MultiClassLabel::Inclusive(1),
 //! ];
 //!
 //! // Train classifier
@@ -364,7 +364,7 @@ impl SVC<crate::kernel::rbf::Kernel> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::label::multi::Label;
+    use crate::label::multi::MultiClassLabel;
     use vectors::dense::DenseVec;
 
     #[test]
@@ -385,7 +385,7 @@ mod tests {
     fn test_predict_before_fit() {
         let svc = SVC::linear();
         let example = dense_vec![1.0, 1.0];
-        let result: Result<(Label<i32>, f64), _> = svc.predict_one(&example);
+        let result: Result<(MultiClassLabel<i32>, f64), _> = svc.predict_one(&example);
         assert!(matches!(result, Err(Error::ModelNotTrained)));
     }
 
@@ -393,7 +393,8 @@ mod tests {
     fn test_mismatched_lengths() {
         let mut svc = SVC::linear();
         let examples = vec![dense_vec![1.0]];
-        let labels: Vec<Label<i32>> = vec![Label::Inclusive(0), Label::Inclusive(1)];
+        let labels: Vec<MultiClassLabel<i32>> =
+            vec![MultiClassLabel::Inclusive(0), MultiClassLabel::Inclusive(1)];
         let result = svc.fit(examples, labels);
         assert!(matches!(
             result,
@@ -408,7 +409,7 @@ mod tests {
     fn test_empty_data() {
         let mut svc = SVC::linear();
         let examples: Vec<DenseVec<f64>> = vec![];
-        let labels: Vec<Label<i32>> = vec![];
+        let labels: Vec<MultiClassLabel<i32>> = vec![];
         let result = svc.fit(examples, labels);
         assert!(matches!(result, Err(Error::EmptyData)));
     }

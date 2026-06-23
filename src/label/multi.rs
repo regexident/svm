@@ -14,30 +14,30 @@ pub trait MultiLabel: BinaryLabel {}
 
 /// Label for multi-class classification.
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
-pub enum Label<T: Clone + Eq> {
+pub enum MultiClassLabel<T: Clone + Eq> {
     // Inclusive class label
     Inclusive(T),
     // Exclusive class label
     Exclusive(T),
 }
 
-impl<T> BinaryLabel for Label<T>
+impl<T> BinaryLabel for MultiClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
     fn is_member_of(&self, rhs: &Self) -> bool {
         match (self, rhs) {
-            (&Label::Inclusive(ref l), &Label::Inclusive(ref r))
-            | (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => l == r,
-            (&Label::Inclusive(ref l), &Label::Exclusive(ref r))
-            | (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => l != r,
+            (&MultiClassLabel::Inclusive(ref l), &MultiClassLabel::Inclusive(ref r))
+            | (&MultiClassLabel::Exclusive(ref l), &MultiClassLabel::Exclusive(ref r)) => l == r,
+            (&MultiClassLabel::Inclusive(ref l), &MultiClassLabel::Exclusive(ref r))
+            | (&MultiClassLabel::Exclusive(ref l), &MultiClassLabel::Inclusive(ref r)) => l != r,
         }
     }
 }
 
-impl<T> MultiLabel for Label<T> where T: BinaryLabel {}
+impl<T> MultiLabel for MultiClassLabel<T> where T: BinaryLabel {}
 
-impl<T> PartialOrd for Label<T>
+impl<T> PartialOrd for MultiClassLabel<T>
 where
     T: Clone + Eq + Ord,
 {
@@ -46,29 +46,33 @@ where
     }
 }
 
-impl<T> Ord for Label<T>
+impl<T> Ord for MultiClassLabel<T>
 where
     T: Clone + Eq + Ord,
 {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
-            (Label::Inclusive(a), Label::Inclusive(b)) => a.cmp(b),
-            (Label::Exclusive(a), Label::Exclusive(b)) => a.cmp(b),
-            (Label::Inclusive(_), Label::Exclusive(_)) => std::cmp::Ordering::Less,
-            (Label::Exclusive(_), Label::Inclusive(_)) => std::cmp::Ordering::Greater,
+            (MultiClassLabel::Inclusive(a), MultiClassLabel::Inclusive(b)) => a.cmp(b),
+            (MultiClassLabel::Exclusive(a), MultiClassLabel::Exclusive(b)) => a.cmp(b),
+            (MultiClassLabel::Inclusive(_), MultiClassLabel::Exclusive(_)) => {
+                std::cmp::Ordering::Less
+            }
+            (MultiClassLabel::Exclusive(_), MultiClassLabel::Inclusive(_)) => {
+                std::cmp::Ordering::Greater
+            }
         }
     }
 }
 
-impl<T> Not for Label<T>
+impl<T> Not for MultiClassLabel<T>
 where
     T: Clone + Eq + Hash,
 {
-    type Output = Label<T>;
-    fn not(self) -> Label<T> {
+    type Output = MultiClassLabel<T>;
+    fn not(self) -> MultiClassLabel<T> {
         match self {
-            Label::Inclusive(value) => Label::Exclusive(value),
-            Label::Exclusive(value) => Label::Inclusive(value),
+            MultiClassLabel::Inclusive(value) => MultiClassLabel::Exclusive(value),
+            MultiClassLabel::Exclusive(value) => MultiClassLabel::Inclusive(value),
         }
     }
 }
@@ -83,14 +87,14 @@ mod test {
 
     #[test]
     fn debug() {
-        expect!(format!("{:?}", Label::Inclusive(42))).to(be_equal_to("Inclusive(42)"));
-        expect!(format!("{:?}", Label::Exclusive(42))).to(be_equal_to("Exclusive(42)"));
+        expect!(format!("{:?}", MultiClassLabel::Inclusive(42))).to(be_equal_to("Inclusive(42)"));
+        expect!(format!("{:?}", MultiClassLabel::Exclusive(42))).to(be_equal_to("Exclusive(42)"));
     }
 
     #[test]
     fn is_member_of() {
-        let first = Label::Inclusive(12);
-        let second = Label::Inclusive(34);
+        let first = MultiClassLabel::Inclusive(12);
+        let second = MultiClassLabel::Inclusive(34);
         let not_first = !first.clone();
         let not_second = !second.clone();
 
@@ -113,8 +117,8 @@ mod test {
 
     #[test]
     fn not() {
-        let first = Label::Inclusive(12);
-        let second = Label::Inclusive(34);
+        let first = MultiClassLabel::Inclusive(12);
+        let second = MultiClassLabel::Inclusive(34);
         let not_first = !first.clone();
         let not_second = !second.clone();
 
