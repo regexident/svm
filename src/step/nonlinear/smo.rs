@@ -152,10 +152,10 @@ mod test {
     use crate::kernel::rbf::RbfKernel;
     use crate::label::binary::Label;
     use crate::lagrange::Multiplier;
-    use crate::model::binary::nonlinear::borrowed::Model;
+    use crate::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel;
     use crate::parameters::nonlinear::NonlinearParameters;
     use crate::problem::Problem as _;
-    use crate::problem::binary::owned::Problem;
+    use crate::problem::binary::owned::OwnedBinaryProblem;
     use vectors::dense::DenseVec;
 
     #[test]
@@ -208,13 +208,13 @@ mod test {
             },
         ];
         for subject in subjects {
-            let problem = Problem::new(
+            let problem = OwnedBinaryProblem::new(
                 (Label::Positive, subject.positives),
                 (Label::Negative, subject.negatives),
             );
             for identifiers in subject.choices {
                 let kernel = RbfKernel::new(0.5);
-                let model = Model::default(&problem, kernel);
+                let model = BorrowedNonlinearBinaryModel::default(&problem, kernel);
                 let cache = HashMapCache::default();
                 let mut step = SmoStep::new(cache);
                 let lhs_identifier = identifiers.0;

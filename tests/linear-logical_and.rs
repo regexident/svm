@@ -18,12 +18,12 @@ mod linear {
 
     use suvema::heuristic::linear::random::RandomHeuristic;
     use suvema::label::binary::Label;
-    use suvema::model::binary::linear::borrowed::Model;
+    use suvema::model::binary::linear::borrowed::BorrowedLinearBinaryModel;
     use suvema::optimizer::linear::LinearOptimizer as _;
     use suvema::optimizer::linear::perceptron::PerceptronOptimizer;
     use suvema::parameters::linear::LinearParameters;
     use suvema::policy::linear::simple::SimpleLinearPolicy;
-    use suvema::problem::binary::owned::Problem;
+    use suvema::problem::binary::owned::OwnedBinaryProblem;
     use suvema::step::linear::perceptron::PerceptronStep;
 
     #[test]
@@ -56,11 +56,11 @@ mod linear {
             })
             .collect();
 
-        let problem = Problem::new(
+        let problem = OwnedBinaryProblem::new(
             (Label::Positive, positives.clone()),
             (Label::Negative, negatives.clone()),
         );
-        let model = Model::default(&problem);
+        let model = BorrowedLinearBinaryModel::default(&problem);
 
         let heuristic = RandomHeuristic;
         let step = PerceptronStep::default();

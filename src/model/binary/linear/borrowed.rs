@@ -20,7 +20,7 @@ use crate::weights::Weights;
 use crate::gradient::linear::LinearGradient;
 
 /// Linear binary model used for optimization.
-pub struct Model<'a, P>
+pub struct BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
@@ -30,13 +30,13 @@ where
     weights: <P::Example as LinearExample>::Weights,
 }
 
-impl<'a, P> Model<'a, P>
+impl<'a, P> BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
 {
     pub fn new(problem: &'a P, bias: f64, weights: <P::Example as LinearExample>::Weights) -> Self {
-        Model {
+        BorrowedLinearBinaryModel {
             problem,
             bias,
             weights,
@@ -44,7 +44,7 @@ where
     }
 
     pub fn default(problem: &'a P) -> Self {
-        Model {
+        BorrowedLinearBinaryModel {
             problem,
             bias: 0.0,
             weights: <P::Example as LinearExample>::Weights::default(),
@@ -52,7 +52,7 @@ where
     }
 }
 
-impl<'a, P> Topic for Model<'a, P>
+impl<'a, P> Topic for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
@@ -61,7 +61,7 @@ where
     type Example = P::Example;
 }
 
-impl<'a, P> BinaryTopic for Model<'a, P>
+impl<'a, P> BinaryTopic for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
@@ -71,7 +71,7 @@ where
     }
 }
 
-impl<'a, P> Problem for Model<'a, P>
+impl<'a, P> Problem for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
@@ -97,14 +97,14 @@ where
     }
 }
 
-impl<'a, P> BinaryProblem for Model<'a, P>
+impl<'a, P> BinaryProblem for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
 {
 }
 
-impl<'a, P> BinaryModel for Model<'a, P>
+impl<'a, P> BinaryModel for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample<Scalar = f64>,
@@ -114,7 +114,7 @@ where
     }
 }
 
-impl<'a, P> LinearBinaryModel for Model<'a, P>
+impl<'a, P> LinearBinaryModel for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample<Scalar = f64>,
@@ -128,7 +128,7 @@ where
     }
 }
 
-impl<'a, P> OptimizableLinearModel for Model<'a, P>
+impl<'a, P> OptimizableLinearModel for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample<Scalar = f64>,
@@ -142,7 +142,7 @@ where
     }
 }
 
-impl<'a, P> fmt::Debug for Model<'a, P>
+impl<'a, P> fmt::Debug for BorrowedLinearBinaryModel<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: LinearExample,
@@ -163,8 +163,8 @@ mod test {
     use crate::model::binary::linear::LinearBinaryModel;
 
     use crate::label::binary::Label;
-    use crate::model::binary::linear::borrowed::Model as BorrowedModel;
-    use crate::problem::binary::owned::Problem as OwnedProblem;
+    use crate::model::binary::linear::borrowed::BorrowedLinearBinaryModel as BorrowedModel;
+    use crate::problem::binary::owned::OwnedBinaryProblem as OwnedProblem;
     use vectors::dense::DenseVec;
 
     type Example = DenseVec<f64>;

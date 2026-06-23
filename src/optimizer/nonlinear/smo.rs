@@ -63,10 +63,10 @@ mod test {
     use crate::heuristic::nonlinear::simple::SimpleHeuristic;
     use crate::kernel::rbf::RbfKernel;
     use crate::label::binary::Label;
-    use crate::model::binary::nonlinear::borrowed::Model;
+    use crate::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel;
     use crate::parameters::nonlinear::NonlinearParameters;
     use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
-    use crate::problem::binary::owned::Problem;
+    use crate::problem::binary::owned::OwnedBinaryProblem;
     use crate::step::nonlinear::smo::SmoStep;
 
     #[test]
@@ -86,12 +86,12 @@ mod test {
             dense_vec![1.8636, 1.1677],
         ];
         let max_passes = 100;
-        let problem = Problem::new(
+        let problem = OwnedBinaryProblem::new(
             (Label::Positive, positives.clone()),
             (Label::Negative, negatives.clone()),
         );
         let kernel = RbfKernel::new(0.5);
-        let model = Model::default(&problem, kernel);
+        let model = BorrowedNonlinearBinaryModel::default(&problem, kernel);
         let heuristic = SimpleHeuristic::default();
         let cache = HashMapCache::default();
         let step = SmoStep::new(cache);

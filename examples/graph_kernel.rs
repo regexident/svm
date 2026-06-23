@@ -14,12 +14,12 @@ use suvema::example::Example;
 use suvema::heuristic::nonlinear::working_set::WorkingSetHeuristic;
 use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
-use suvema::model::binary::nonlinear::borrowed::Model;
+use suvema::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel;
 use suvema::optimizer::nonlinear::Optimizer as _;
 use suvema::optimizer::nonlinear::smo::SmoOptimizer;
 use suvema::parameters::nonlinear::NonlinearParameters;
 use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
-use suvema::problem::binary::owned::Problem;
+use suvema::problem::binary::owned::OwnedBinaryProblem;
 use suvema::step::nonlinear::smo::SmoStep;
 
 /// A simple graph representation for molecules
@@ -162,7 +162,7 @@ fn main() {
     // Positive class: hydrocarbons (chains)
     // Negative class: alcohols (chains with OH group)
 
-    let problem = Problem::new(
+    let problem = OwnedBinaryProblem::new(
         (
             Label::Positive,
             vec![
@@ -201,7 +201,7 @@ fn main() {
 
     // Train the model
     let model = optimizer.optimize(
-        Model::default(&problem, kernel),
+        BorrowedNonlinearBinaryModel::default(&problem, kernel),
         NonlinearParameters::new(2, 1.0, 0.0001).unwrap(),
     );
 

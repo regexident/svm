@@ -68,10 +68,10 @@ mod test {
     use crate::heuristic::linear::LinearSampleSet;
     use crate::heuristic::linear::random::RandomHeuristic;
     use crate::label::binary::Label;
-    use crate::model::binary::linear::borrowed::Model;
+    use crate::model::binary::linear::borrowed::BorrowedLinearBinaryModel;
     use crate::parameters::linear::LinearParameters;
     use crate::policy::linear::simple::SimpleLinearPolicy;
-    use crate::problem::binary::owned::Problem;
+    use crate::problem::binary::owned::OwnedBinaryProblem;
 
     struct DummyStep;
 
@@ -100,8 +100,9 @@ mod test {
         ];
         let max_eta = 0.1;
         let max_epochs = 10;
-        let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
-        let model = Model::default(&problem);
+        let problem =
+            OwnedBinaryProblem::new((Label::Positive, positives), (Label::Negative, negatives));
+        let model = BorrowedLinearBinaryModel::default(&problem);
         let heuristic = RandomHeuristic;
         let step = DummyStep {};
         let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();

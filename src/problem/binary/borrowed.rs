@@ -14,7 +14,7 @@ use crate::topic::Topic;
 use crate::topic::binary::BinaryTopic;
 
 /// Binary problem that borrows its examples.
-pub struct Problem<'a, P>
+pub struct BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
@@ -23,18 +23,18 @@ where
     labels: (P::Label, P::Label),
 }
 
-impl<'a, P> Problem<'a, P>
+impl<'a, P> BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
 {
     pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
-        Problem { problem, labels }
+        BorrowedBinaryProblem { problem, labels }
     }
 }
 
-impl<'a, P> Topic for Problem<'a, P>
+impl<'a, P> Topic for BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
@@ -43,7 +43,7 @@ where
     type Example = P::Example;
 }
 
-impl<'a, P> BinaryTopic for Problem<'a, P>
+impl<'a, P> BinaryTopic for BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
@@ -53,7 +53,7 @@ where
     }
 }
 
-impl<'a, P> crate::problem::Problem for Problem<'a, P>
+impl<'a, P> crate::problem::Problem for BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
@@ -79,14 +79,14 @@ where
     }
 }
 
-impl<'a, P> BinaryProblem for Problem<'a, P>
+impl<'a, P> BinaryProblem for BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem,
     P::Label: MultiLabel,
 {
 }
 
-impl<'a, P> fmt::Debug for Problem<'a, P>
+impl<'a, P> fmt::Debug for BorrowedBinaryProblem<'a, P>
 where
     P: 'a + MultiProblem + fmt::Debug,
     P::Label: MultiLabel + fmt::Debug,

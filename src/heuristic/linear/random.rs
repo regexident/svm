@@ -74,9 +74,9 @@ mod test {
     use crate::heuristic::linear::LinearHeuristic;
 
     use crate::label::binary::Label;
-    use crate::model::binary::linear::borrowed::Model;
+    use crate::model::binary::linear::borrowed::BorrowedLinearBinaryModel;
     use crate::parameters::linear::LinearParameters;
-    use crate::problem::binary::owned::Problem as OwnedProblem;
+    use crate::problem::binary::owned::OwnedBinaryProblem as OwnedProblem;
     use vectors::dense::DenseVec;
 
     type Example = DenseVec<f64>;
@@ -87,7 +87,7 @@ mod test {
         let positive = vec![dense_vec![0.0, 0.1, 0.2]];
         let negative = vec![dense_vec![0.1, 0.2, 0.3]];
         let problem = Problem::new((Label::Positive, positive), (Label::Negative, negative));
-        let model = Model::default(&problem);
+        let model = BorrowedLinearBinaryModel::default(&problem);
         let mut subject = RandomHeuristic;
         let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
         let result = subject.apply(&model, &parameters);

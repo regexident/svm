@@ -9,12 +9,12 @@ use std::collections::HashMap;
 use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
 use crate::label::multi::MultiLabel;
-use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
-use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
-use crate::model::multi::one_vs_one::Model as OneVsOneModel;
+use crate::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel as BorrowedBinaryModel;
+use crate::model::binary::nonlinear::owned::OwnedNonlinearBinaryModel as OwnedBinaryModel;
+use crate::model::multi::one_vs_one::OneVsOneMultiModel as OneVsOneModel;
 use crate::parameters::nonlinear::NonlinearParameters;
 use crate::problem::Problem;
-use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
+use crate::problem::binary::owned::OwnedBinaryProblem;
 use crate::topic::multi::MultiTopic;
 
 /// One-vs-one multi-class optimizer.

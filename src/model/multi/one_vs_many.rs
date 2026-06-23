@@ -18,7 +18,7 @@ use crate::model::binary::BinaryModel;
 /// For N classes, this model trains N binary classifiers,
 /// one for each class versus all other classes.
 /// Prediction selects the class with the highest confidence (margin).
-pub struct Model<L, E, K, M>
+pub struct OneVsManyMultiModel<L, E, K, M>
 where
     L: MultiLabel,
     E: Example,
@@ -30,7 +30,7 @@ where
     _marker: std::marker::PhantomData<(E, K)>,
 }
 
-impl<L, E, K, M> Model<L, E, K, M>
+impl<L, E, K, M> OneVsManyMultiModel<L, E, K, M>
 where
     L: MultiLabel,
     E: Example,
@@ -39,7 +39,7 @@ where
 {
     /// Creates a new one-vs-many multi-class model.
     pub fn new(labels: Vec<L>, classifiers: HashMap<L, M>) -> Self {
-        Model {
+        OneVsManyMultiModel {
             labels,
             classifiers,
             _marker: std::marker::PhantomData,
@@ -107,7 +107,7 @@ where
     }
 }
 
-impl<L, E, K, M> fmt::Debug for Model<L, E, K, M>
+impl<L, E, K, M> fmt::Debug for OneVsManyMultiModel<L, E, K, M>
 where
     L: MultiLabel + fmt::Debug,
     E: Example,
@@ -213,8 +213,10 @@ mod tests {
         // C vs rest: margin = 1.0
         classifiers.insert(TestLabel::C, MockBinaryModel { margin: 1.0 });
 
-        let model =
-            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model = OneVsManyMultiModel::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(
+            labels,
+            classifiers,
+        );
 
         let example = TestExample { value: 1.0 };
         let (predicted, confidence) = model.predict(&example);
@@ -232,8 +234,10 @@ mod tests {
         classifiers.insert(TestLabel::A, MockBinaryModel { margin: 3.0 });
         classifiers.insert(TestLabel::B, MockBinaryModel { margin: -1.0 });
 
-        let model =
-            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model = OneVsManyMultiModel::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(
+            labels,
+            classifiers,
+        );
 
         let example = TestExample { value: 1.0 };
         let margins = model.decision_function(&example);
@@ -247,8 +251,10 @@ mod tests {
         let labels = vec![TestLabel::A, TestLabel::B, TestLabel::C];
         let classifiers = HashMap::new();
 
-        let model =
-            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model = OneVsManyMultiModel::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(
+            labels,
+            classifiers,
+        );
 
         // For 3 classes, should have 3 classifiers
         assert_eq!(model.num_classifiers(), 0); // Empty for this test

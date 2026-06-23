@@ -17,11 +17,11 @@ use crate::problem::multi::MultiProblem;
 use crate::topic::Topic;
 use crate::topic::multi::MultiTopic;
 
-use crate::problem::binary::borrowed::Problem as BinaryProblem;
+use crate::problem::binary::borrowed::BorrowedBinaryProblem as BinaryProblem;
 use crate::sampler::range::RangeSampler;
 
 /// Problem that owns its examples.
-pub struct Problem<L, E>
+pub struct OwnedMultiProblem<L, E>
 where
     L: Hash,
 {
@@ -29,7 +29,7 @@ where
     examples: Vec<E>,
 }
 
-impl<L, E> Problem<L, E>
+impl<L, E> OwnedMultiProblem<L, E>
 where
     L: MultiLabel,
     E: Example,
@@ -51,14 +51,14 @@ where
             let end = examples.len();
             label_ranges.insert(label, start..end);
         }
-        Problem {
+        OwnedMultiProblem {
             label_ranges,
             examples,
         }
     }
 }
 
-impl<L, E> Topic for Problem<L, E>
+impl<L, E> Topic for OwnedMultiProblem<L, E>
 where
     L: MultiLabel,
     E: Example,
@@ -67,7 +67,7 @@ where
     type Example = E;
 }
 
-impl<L, E> MultiTopic for Problem<L, E>
+impl<L, E> MultiTopic for OwnedMultiProblem<L, E>
 where
     L: MultiLabel + Ord,
     E: Example,
@@ -81,7 +81,7 @@ where
     }
 }
 
-impl<L, E> crate::problem::Problem for Problem<L, E>
+impl<L, E> crate::problem::Problem for OwnedMultiProblem<L, E>
 where
     L: MultiLabel,
     E: Example,
@@ -116,14 +116,14 @@ where
     }
 }
 
-impl<L, E> MultiProblem for Problem<L, E>
+impl<L, E> MultiProblem for OwnedMultiProblem<L, E>
 where
     L: MultiLabel,
     E: Example,
 {
 }
 
-impl<'a, L, E> MetaProblem<'a> for Problem<L, E>
+impl<'a, L, E> MetaProblem<'a> for OwnedMultiProblem<L, E>
 where
     Self: 'a,
     L: MultiLabel + Ord,
@@ -147,7 +147,7 @@ where
     }
 }
 
-impl<L, E> fmt::Debug for Problem<L, E>
+impl<L, E> fmt::Debug for OwnedMultiProblem<L, E>
 where
     L: MultiLabel + Ord + fmt::Debug,
     E: Example + fmt::Debug,
@@ -216,7 +216,8 @@ mod tests {
             TestExample { value: 5.0 },
         ];
 
-        let problem = Problem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
+        let problem =
+            OwnedMultiProblem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
 
         // Verify ranges are correct
         let range_a = problem.identifiers(&TestLabel::A).unwrap();
@@ -261,7 +262,7 @@ mod tests {
             TestExample { value: 6.0 },
         ];
 
-        let problem = Problem::new(vec![
+        let problem = OwnedMultiProblem::new(vec![
             (TestLabel::A, class_a),
             (TestLabel::B, class_b),
             (TestLabel::C, class_c),
@@ -290,7 +291,8 @@ mod tests {
         let class_a = vec![TestExample { value: 1.0 }];
         let class_b = vec![TestExample { value: 2.0 }];
 
-        let problem = Problem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
+        let problem =
+            OwnedMultiProblem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
 
         assert_eq!(problem.identifiers(&TestLabel::A).unwrap().len(), 1);
         assert_eq!(problem.identifiers(&TestLabel::B).unwrap().len(), 1);
@@ -305,7 +307,7 @@ mod tests {
     #[test]
     fn multi_problem_out_of_bounds_label() {
         let class_a = vec![TestExample { value: 1.0 }];
-        let problem = Problem::new(vec![(TestLabel::A, class_a)]);
+        let problem = OwnedMultiProblem::new(vec![(TestLabel::A, class_a)]);
 
         // This should return None because identifier 1 is out of bounds
         assert!(problem.label(&1).is_none());
@@ -314,7 +316,7 @@ mod tests {
     #[test]
     fn multi_problem_out_of_bounds_example() {
         let class_a = vec![TestExample { value: 1.0 }];
-        let problem = Problem::new(vec![(TestLabel::A, class_a)]);
+        let problem = OwnedMultiProblem::new(vec![(TestLabel::A, class_a)]);
 
         // This should return None because identifier 1 is out of bounds
         assert!(problem.example(&1).is_none());

@@ -40,12 +40,12 @@ use crate::heuristic::nonlinear::working_set::WorkingSetHeuristic;
 use crate::kernel::Kernel;
 use crate::label::multi::MultiLabel;
 use crate::model::binary::BinaryModel;
-use crate::model::multi::one_vs_one::Model as MultiModel;
+use crate::model::multi::one_vs_one::OneVsOneMultiModel as MultiModel;
 use crate::optimizer::multi::one_vs_one::OneVsOneOptimizer;
 use crate::optimizer::nonlinear::smo::SmoOptimizer;
 use crate::parameters::nonlinear::NonlinearParameters;
 use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
-use crate::problem::multi::owned::Problem;
+use crate::problem::multi::owned::OwnedMultiProblem;
 use crate::step::nonlinear::smo::SmoStep;
 
 /// High-level Support Vector Classifier.
@@ -291,7 +291,7 @@ impl<K> SVC<K> {
         &self,
         examples: Vec<E>,
         labels: Vec<L>,
-    ) -> Result<Problem<L, E>, SvcError>
+    ) -> Result<OwnedMultiProblem<L, E>, SvcError>
     where
         E: Example,
         L: MultiLabel,
@@ -309,7 +309,7 @@ impl<K> SVC<K> {
             return Err(SvcError::InsufficientClasses(classes.len()));
         }
 
-        Ok(Problem::new(classes))
+        Ok(OwnedMultiProblem::new(classes))
     }
 }
 

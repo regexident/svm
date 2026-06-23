@@ -17,7 +17,7 @@ use crate::model::binary::BinaryModel;
 /// For N classes, this model trains N(N-1)/2 binary classifiers,
 /// one for each pair of classes. Prediction uses a voting strategy
 /// where each binary classifier votes for one of its two classes.
-pub struct Model<L, E, K, M>
+pub struct OneVsOneMultiModel<L, E, K, M>
 where
     L: MultiLabel,
     E: Example,
@@ -29,7 +29,7 @@ where
     _marker: std::marker::PhantomData<(E, K)>,
 }
 
-impl<L, E, K, M> Model<L, E, K, M>
+impl<L, E, K, M> OneVsOneMultiModel<L, E, K, M>
 where
     L: MultiLabel,
     E: Example,
@@ -38,7 +38,7 @@ where
 {
     /// Creates a new one-vs-one multi-class model.
     pub fn new(labels: Vec<L>, classifiers: HashMap<(L, L), M>) -> Self {
-        Model {
+        OneVsOneMultiModel {
             labels,
             classifiers,
             _marker: std::marker::PhantomData,
@@ -117,7 +117,7 @@ where
     }
 }
 
-impl<L, E, K, M> fmt::Debug for Model<L, E, K, M>
+impl<L, E, K, M> fmt::Debug for OneVsOneMultiModel<L, E, K, M>
 where
     L: MultiLabel + fmt::Debug,
     E: Example,
@@ -249,8 +249,10 @@ mod tests {
             },
         );
 
-        let model =
-            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model = OneVsOneMultiModel::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(
+            labels,
+            classifiers,
+        );
 
         let example = TestExample { value: 1.0 };
         let result = model.predict(&example);
@@ -267,8 +269,10 @@ mod tests {
         let labels = vec![TestLabel::A, TestLabel::B, TestLabel::C];
         let classifiers = HashMap::new();
 
-        let model =
-            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model = OneVsOneMultiModel::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(
+            labels,
+            classifiers,
+        );
 
         // For 3 classes, should have 3 * 2 / 2 = 3 classifiers
         assert_eq!(model.num_classifiers(), 0); // Empty for this test

@@ -7,15 +7,15 @@ mod edge_cases {
     use suvema::label::binary::Label;
     use suvema::parameters::linear::LinearParameters;
     use suvema::problem::Problem as _;
-    use suvema::problem::binary::owned::Problem;
+    use suvema::problem::binary::owned::OwnedBinaryProblem;
     use suvema::sampler::Sampler as _;
     use suvema::sampler::range::RangeSampler;
     use vectors::dense::DenseVec;
 
     #[test]
     fn empty_identifiers_returns_none_for_unknown_label() {
-        let problem: Problem<Label, DenseVec<f64>> =
-            Problem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
+        let problem: OwnedBinaryProblem<Label, DenseVec<f64>> =
+            OwnedBinaryProblem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
         let ids = problem.identifiers(&Label::Positive);
         assert!(ids.is_some());
     }

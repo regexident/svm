@@ -15,10 +15,10 @@ use crate::topic::Topic;
 use crate::topic::binary::BinaryTopic;
 use crate::weights::Weights;
 
-use crate::model::binary::linear::borrowed::Model as BorrowedModel;
+use crate::model::binary::linear::borrowed::BorrowedLinearBinaryModel as BorrowedModel;
 
 /// Linear binary model used for persistence.
-pub struct Model<L, E>
+pub struct OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample,
@@ -28,13 +28,13 @@ where
     weights: E::Weights,
 }
 
-impl<L, E> Model<L, E>
+impl<L, E> OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample,
 {
     pub fn new(labels: (L, L), bias: f64, weights: E::Weights) -> Self {
-        Model {
+        OwnedLinearBinaryModel {
             labels,
             bias,
             weights,
@@ -42,7 +42,7 @@ where
     }
 
     pub fn default(labels: (L, L)) -> Self {
-        Model {
+        OwnedLinearBinaryModel {
             labels,
             bias: 0.0,
             weights: E::Weights::default(),
@@ -50,7 +50,7 @@ where
     }
 }
 
-impl<'a, P> From<BorrowedModel<'a, P>> for Model<P::Label, P::Example>
+impl<'a, P> From<BorrowedModel<'a, P>> for OwnedLinearBinaryModel<P::Label, P::Example>
 where
     P: 'a + BinaryProblem,
     P::Label: BinaryLabel,
@@ -67,7 +67,7 @@ where
     }
 }
 
-impl<L, E> Topic for Model<L, E>
+impl<L, E> Topic for OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample,
@@ -76,7 +76,7 @@ where
     type Example = E;
 }
 
-impl<L, E> BinaryTopic for Model<L, E>
+impl<L, E> BinaryTopic for OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample,
@@ -86,7 +86,7 @@ where
     }
 }
 
-impl<L, E> BinaryModel for Model<L, E>
+impl<L, E> BinaryModel for OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample<Scalar = f64>,
@@ -96,7 +96,7 @@ where
     }
 }
 
-impl<L, E> LinearBinaryModel for Model<L, E>
+impl<L, E> LinearBinaryModel for OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel,
     E: LinearExample<Scalar = f64>,
@@ -110,7 +110,7 @@ where
     }
 }
 
-impl<L, E> fmt::Debug for Model<L, E>
+impl<L, E> fmt::Debug for OwnedLinearBinaryModel<L, E>
 where
     L: BinaryLabel + fmt::Debug,
     E: LinearExample + fmt::Debug,

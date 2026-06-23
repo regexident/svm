@@ -21,12 +21,12 @@ mod nonlinear {
 
     use suvema::kernel::rbf::RbfKernel;
     use suvema::label::binary::Label;
-    use suvema::model::binary::nonlinear::borrowed::Model;
+    use suvema::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel;
     use suvema::optimizer::nonlinear::smo::SmoOptimizer;
     use suvema::parameters::nonlinear::NonlinearParameters;
     use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
     use suvema::problem::Problem as _;
-    use suvema::problem::binary::owned::Problem;
+    use suvema::problem::binary::owned::OwnedBinaryProblem;
 
     use suvema::step::nonlinear::smo::SmoStep;
 
@@ -47,12 +47,12 @@ mod nonlinear {
             dense_vec![1.8636, 1.1677],
         ];
 
-        let problem = Problem::new(
+        let problem = OwnedBinaryProblem::new(
             (Label::Positive, positives.clone()),
             (Label::Negative, negatives.clone()),
         );
         let kernel = RbfKernel::new(0.5);
-        let model = Model::default(&problem, kernel);
+        let model = BorrowedNonlinearBinaryModel::default(&problem, kernel);
 
         let heuristic = SimpleHeuristic::default();
         let step = SmoStep::new(HashMapCache::default());

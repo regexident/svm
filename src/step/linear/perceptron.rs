@@ -68,17 +68,18 @@ mod test {
     use crate::gradient::linear::LinearGradient;
     use crate::heuristic::linear::LinearSample;
     use crate::label::binary::Label;
-    use crate::model::binary::linear::borrowed::Model as BorrowedModel;
+    use crate::model::binary::linear::borrowed::BorrowedLinearBinaryModel as BorrowedModel;
     use crate::parameters::linear::LinearParameters;
-    use crate::problem::binary::owned::Problem;
+    use crate::problem::binary::owned::OwnedBinaryProblem;
 
     #[test]
     fn optimize() {
         let positives = vec![dense_vec![0.0, 0.1, 0.2]];
         let negatives = vec![dense_vec![-0.0, -0.1, -0.2]];
-        let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
+        let problem =
+            OwnedBinaryProblem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = BorrowedModel::default(&problem);
-        let mut step = Step::default();
+        let mut step = PerceptronStep::default();
         let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
         let sample_set = LinearSampleSet {
             samples: vec![

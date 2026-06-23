@@ -24,7 +24,7 @@ use crate::topic::binary::BinaryTopic;
 use crate::gradient::nonlinear::NonlinearGradient;
 
 /// Non-linear binary model used for optimization.
-pub struct Model<'a, P, K>
+pub struct BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -37,7 +37,7 @@ where
     pub(crate) alphas: HashMap<P::Identifier, f64>,
 }
 
-impl<'a, P, K> Model<'a, P, K>
+impl<'a, P, K> BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -48,7 +48,7 @@ where
     where
         I: Iterator<Item = (P::Identifier, (P::Example, f64))>,
     {
-        Model {
+        BorrowedNonlinearBinaryModel {
             problem,
             kernel,
             bias,
@@ -57,7 +57,7 @@ where
     }
 
     pub fn default(problem: &'a P, kernel: K) -> Self {
-        Model {
+        BorrowedNonlinearBinaryModel {
             problem,
             kernel,
             bias: 0.0,
@@ -65,15 +65,15 @@ where
         }
     }
 
-    pub fn iter(&'a self) -> Iter<'a, P> {
-        Iter {
+    pub fn iter(&'a self) -> BorrowedNonlinearBinaryModelIter<'a, P> {
+        BorrowedNonlinearBinaryModelIter {
             problem: self.problem,
             alphas: self.alphas.iter(),
         }
     }
 }
 
-impl<'a, P, K> Topic for Model<'a, P, K>
+impl<'a, P, K> Topic for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -84,7 +84,7 @@ where
     type Example = P::Example;
 }
 
-impl<'a, P, K> BinaryTopic for Model<'a, P, K>
+impl<'a, P, K> BinaryTopic for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -96,7 +96,7 @@ where
     }
 }
 
-impl<'a, P, K> Problem for Model<'a, P, K>
+impl<'a, P, K> Problem for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -124,7 +124,7 @@ where
     }
 }
 
-impl<'a, P, K> BinaryProblem for Model<'a, P, K>
+impl<'a, P, K> BinaryProblem for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -133,7 +133,7 @@ where
 {
 }
 
-impl<'a, P, K> BinaryModel for Model<'a, P, K>
+impl<'a, P, K> BinaryModel for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -162,7 +162,7 @@ where
     }
 }
 
-impl<'a, P, K> NonlinearBinaryModel for Model<'a, P, K>
+impl<'a, P, K> NonlinearBinaryModel for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -184,7 +184,7 @@ where
     }
 }
 
-impl<'a, P, K> IntoIterator for Model<'a, P, K>
+impl<'a, P, K> IntoIterator for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -192,7 +192,7 @@ where
     K: Kernel<P::Example>,
 {
     type Item = (P::Example, f64);
-    type IntoIter = IntoIter<P::Example>;
+    type IntoIter = BorrowedNonlinearBinaryModelIntoIter<P::Example>;
 
     fn into_iter(self) -> Self::IntoIter {
         let supports: Vec<_> = self
@@ -211,13 +211,13 @@ where
                 (example.clone(), alpha * sign)
             })
             .collect();
-        IntoIter {
+        BorrowedNonlinearBinaryModelIntoIter {
             inner: supports.into_iter(),
         }
     }
 }
 
-impl<'a, P, K> OptimizableModel for Model<'a, P, K>
+impl<'a, P, K> OptimizableModel for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -238,7 +238,7 @@ where
     }
 }
 
-impl<'a, P, K> fmt::Debug for Model<'a, P, K>
+impl<'a, P, K> fmt::Debug for BorrowedNonlinearBinaryModel<'a, P, K>
 where
     P: 'a + BinaryProblem + fmt::Debug,
     P::Example: NonlinearExample,
@@ -260,7 +260,7 @@ where
     }
 }
 
-pub struct Iter<'a, P>
+pub struct BorrowedNonlinearBinaryModelIter<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -270,7 +270,7 @@ where
     alphas: HashMapIter<'a, P::Identifier, f64>,
 }
 
-impl<'a, P> Iterator for Iter<'a, P>
+impl<'a, P> Iterator for BorrowedNonlinearBinaryModelIter<'a, P>
 where
     P: 'a + BinaryProblem,
     P::Example: NonlinearExample,
@@ -291,14 +291,14 @@ where
     }
 }
 
-pub struct IntoIter<E>
+pub struct BorrowedNonlinearBinaryModelIntoIter<E>
 where
     E: NonlinearExample,
 {
     inner: VecIntoIter<(E, f64)>,
 }
 
-impl<E> Iterator for IntoIter<E>
+impl<E> Iterator for BorrowedNonlinearBinaryModelIntoIter<E>
 where
     E: NonlinearExample,
 {

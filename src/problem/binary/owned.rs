@@ -17,7 +17,7 @@ use crate::topic::binary::BinaryTopic;
 use crate::sampler::range::RangeSampler;
 
 /// Binary problem that owns its examples.
-pub struct Problem<L, E>
+pub struct OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
@@ -27,7 +27,7 @@ where
     examples: Vec<E>,
 }
 
-impl<L, E> Problem<L, E>
+impl<L, E> OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
@@ -44,7 +44,7 @@ where
         let labels = (lhs_label, rhs_label);
         let ranges = (0..lhs_len, lhs_len..(lhs_len + rhs_len));
         let examples = lhs_iter.chain(rhs_iter).collect();
-        Problem {
+        OwnedBinaryProblem {
             labels,
             ranges,
             examples,
@@ -52,7 +52,7 @@ where
     }
 }
 
-impl<L, E> Topic for Problem<L, E>
+impl<L, E> Topic for OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
@@ -61,7 +61,7 @@ where
     type Example = E;
 }
 
-impl<L, E> BinaryTopic for Problem<L, E>
+impl<L, E> BinaryTopic for OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
@@ -71,7 +71,7 @@ where
     }
 }
 
-impl<L, E> crate::problem::Problem for Problem<L, E>
+impl<L, E> crate::problem::Problem for OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
@@ -119,14 +119,14 @@ where
     }
 }
 
-impl<L, E> BinaryProblem for Problem<L, E>
+impl<L, E> BinaryProblem for OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel,
     E: Example,
 {
 }
 
-impl<L, E> fmt::Debug for Problem<L, E>
+impl<L, E> fmt::Debug for OwnedBinaryProblem<L, E>
 where
     L: BinaryLabel + fmt::Debug,
     E: Example + fmt::Debug,

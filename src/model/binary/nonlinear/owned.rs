@@ -19,10 +19,10 @@ use crate::problem::binary::BinaryProblem;
 use crate::topic::Topic;
 use crate::topic::binary::BinaryTopic;
 
-use crate::model::binary::nonlinear::borrowed::Model as BorrowedModel;
+use crate::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel as BorrowedModel;
 
 /// Non-linear binary model used for persistence.
-pub struct Model<L, E, K>
+pub struct OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -34,7 +34,7 @@ where
     supports: Vec<(E, f64)>,
 }
 
-impl<L, E, K> Model<L, E, K>
+impl<L, E, K> OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -44,7 +44,7 @@ where
     where
         S: Iterator<Item = (E, f64)>,
     {
-        Model {
+        OwnedNonlinearBinaryModel {
             labels,
             kernel,
             bias,
@@ -53,7 +53,7 @@ where
     }
 
     pub fn default(labels: (L, L), kernel: K) -> Self {
-        Model {
+        OwnedNonlinearBinaryModel {
             labels,
             kernel,
             bias: 0.0,
@@ -62,7 +62,7 @@ where
     }
 }
 
-impl<'a, P, K> From<BorrowedModel<'a, P, K>> for Model<P::Label, P::Example, K>
+impl<'a, P, K> From<BorrowedModel<'a, P, K>> for OwnedNonlinearBinaryModel<P::Label, P::Example, K>
 where
     P: 'a + BinaryProblem,
     P::Label: BinaryLabel,
@@ -82,7 +82,7 @@ where
     }
 }
 
-impl<L, E, K> Topic for Model<L, E, K>
+impl<L, E, K> Topic for OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -92,7 +92,7 @@ where
     type Example = E;
 }
 
-impl<L, E, K> BinaryTopic for Model<L, E, K>
+impl<L, E, K> BinaryTopic for OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -103,7 +103,7 @@ where
     }
 }
 
-impl<L, E, K> BinaryModel for Model<L, E, K>
+impl<L, E, K> BinaryModel for OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
@@ -120,39 +120,39 @@ where
     }
 }
 
-impl<L, E, K> IntoIterator for Model<L, E, K>
+impl<L, E, K> IntoIterator for OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
     K: Kernel<E>,
 {
     type Item = (E, f64);
-    type IntoIter = IntoIter<E>;
+    type IntoIter = OwnedNonlinearBinaryModelIntoIter<E>;
 
     fn into_iter(self) -> Self::IntoIter {
-        IntoIter {
+        OwnedNonlinearBinaryModelIntoIter {
             inner: self.supports.into_iter(),
         }
     }
 }
 
-impl<'a, L, E, K> IntoIterator for &'a Model<L, E, K>
+impl<'a, L, E, K> IntoIterator for &'a OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel,
     E: NonlinearExample,
     K: Kernel<E>,
 {
     type Item = (&'a E, f64);
-    type IntoIter = Iter<'a, E>;
+    type IntoIter = OwnedNonlinearBinaryModelIter<'a, E>;
 
     fn into_iter(self) -> Self::IntoIter {
-        Iter {
+        OwnedNonlinearBinaryModelIter {
             inner: self.supports.iter(),
         }
     }
 }
 
-impl<L, E, K> fmt::Debug for Model<L, E, K>
+impl<L, E, K> fmt::Debug for OwnedNonlinearBinaryModel<L, E, K>
 where
     L: BinaryLabel + fmt::Debug,
     E: NonlinearExample + fmt::Debug,
@@ -167,14 +167,14 @@ where
     }
 }
 
-pub struct Iter<'a, E>
+pub struct OwnedNonlinearBinaryModelIter<'a, E>
 where
     E: 'a + NonlinearExample,
 {
     inner: VecIter<'a, (E, f64)>,
 }
 
-impl<'a, E> Iterator for Iter<'a, E>
+impl<'a, E> Iterator for OwnedNonlinearBinaryModelIter<'a, E>
 where
     E: 'a + NonlinearExample,
 {
@@ -189,14 +189,14 @@ where
     }
 }
 
-pub struct IntoIter<E>
+pub struct OwnedNonlinearBinaryModelIntoIter<E>
 where
     E: NonlinearExample,
 {
     inner: VecIntoIter<(E, f64)>,
 }
 
-impl<E> Iterator for IntoIter<E>
+impl<E> Iterator for OwnedNonlinearBinaryModelIntoIter<E>
 where
     E: NonlinearExample,
 {

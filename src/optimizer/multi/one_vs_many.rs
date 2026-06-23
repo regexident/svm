@@ -10,11 +10,11 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
 use crate::label::binary::Label;
 use crate::label::multi::MultiLabel;
-use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
-use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
-use crate::model::multi::one_vs_many::Model as OneVsManyModel;
+use crate::model::binary::nonlinear::borrowed::BorrowedNonlinearBinaryModel as BorrowedBinaryModel;
+use crate::model::binary::nonlinear::owned::OwnedNonlinearBinaryModel as OwnedBinaryModel;
+use crate::model::multi::one_vs_many::OneVsManyMultiModel as OneVsManyModel;
 use crate::parameters::nonlinear::NonlinearParameters;
-use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
+use crate::problem::binary::owned::OwnedBinaryProblem;
 use crate::problem::multi::MultiProblem;
 use crate::topic::multi::MultiTopic;
 
