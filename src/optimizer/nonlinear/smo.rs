@@ -60,7 +60,7 @@ mod test {
     use crate::model::binary::BinaryModel;
 
     use crate::cache::hashmap::HashMapCache;
-    use crate::heuristic::nonlinear::simple::Heuristic;
+    use crate::heuristic::nonlinear::simple::SimpleHeuristic;
     use crate::kernel::rbf::Kernel;
     use crate::label::binary::Label;
     use crate::model::binary::nonlinear::borrowed::Model;
@@ -92,7 +92,7 @@ mod test {
         );
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
-        let heuristic = Heuristic::default();
+        let heuristic = SimpleHeuristic::default();
         let cache = HashMapCache::default();
         let step = Step::new(cache);
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();

@@ -108,12 +108,12 @@ mod tests {
     #[test]
     fn test_optimizer_creation() {
         use crate::cache::hashmap::HashMapCache;
-        use crate::heuristic::nonlinear::simple::Heuristic;
+        use crate::heuristic::nonlinear::simple::SimpleHeuristic;
         use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
         use crate::policy::nonlinear::simple::Policy;
         use crate::step::nonlinear::smo::Step;
 
-        let heuristic = Heuristic::default();
+        let heuristic = SimpleHeuristic::default();
         let cache: HashMapCache<usize> = HashMapCache::default();
         let step = Step::new(cache);
         let policy = Policy::new(100);

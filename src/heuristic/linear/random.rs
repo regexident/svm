@@ -18,15 +18,15 @@ use crate::heuristic::linear::{LinearSampleSet, Parameters};
 /// The actual number of identifiers returned by `heuristic.apply(…)` per binary label is the
 /// lesser of `max_count` and the count of examples in the smaller example set (per label).
 /// This is to reduce bias during training caused by an inbalance of example set sizes.
-pub struct Heuristic;
+pub struct RandomHeuristic;
 
-impl Default for Heuristic {
+impl Default for RandomHeuristic {
     fn default() -> Self {
-        Heuristic
+        RandomHeuristic
     }
 }
 
-impl LinearHeuristic for Heuristic {
+impl LinearHeuristic for RandomHeuristic {
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> LinearSampleSet<M::Identifier>
     where
         M: OptimizableLinearModel,
@@ -83,7 +83,7 @@ mod test {
         let negative = vec![dense_vec![0.1, 0.2, 0.3]];
         let problem = Problem::new((Label::Positive, positive), (Label::Negative, negative));
         let model = Model::default(&problem);
-        let mut subject = Heuristic;
+        let mut subject = RandomHeuristic;
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let result = subject.apply(&model, &parameters);
         assert_eq!(result.samples.len(), 2);

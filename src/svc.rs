@@ -36,7 +36,7 @@ use std::fmt;
 
 use crate::cache::hashmap::HashMapCache;
 use crate::example::Example;
-use crate::heuristic::nonlinear::working_set::Heuristic as WorkingSetHeuristic;
+use crate::heuristic::nonlinear::working_set::WorkingSetHeuristic;
 use crate::kernel::Kernel;
 use crate::label::multi::MultiLabel;
 use crate::model::binary::BinaryModel;

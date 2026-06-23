@@ -4,7 +4,7 @@
 use suvema::dense_vec;
 
 use suvema::cache::hashmap::HashMapCache;
-use suvema::heuristic::nonlinear::simple::Heuristic;
+use suvema::heuristic::nonlinear::simple::SimpleHeuristic;
 use suvema::kernel::rbf::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
@@ -17,7 +17,7 @@ use suvema::step::nonlinear::smo::Step;
 
 fn main() {
     let mut optimizer = Optimizer::new(
-        Heuristic::default(),
+        SimpleHeuristic::default(),
         Step::new(HashMapCache::default()),
         Policy::default(),
     );

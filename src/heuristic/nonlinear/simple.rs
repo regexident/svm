@@ -16,12 +16,12 @@ use crate::heuristic::nonlinear::{NonlinearSampleSet, Parameters};
 ///   which violates the Karush–Kuhn–Tucker (KKT) condition.
 /// - A randomly selected langrange modifier.
 #[derive(Default)]
-pub struct Heuristic {
+pub struct SimpleHeuristic {
     i: usize,
     j: usize,
 }
 
-impl<M> super::Heuristic<M> for Heuristic
+impl<M> super::Heuristic<M> for SimpleHeuristic
 where
     M: OptimizableModel,
     M::Example: NonlinearExample,

@@ -24,14 +24,14 @@ const MAX_KKT_SEARCH_PASSES: usize = 20;
 /// This implementation samples examples to find good pairs rather than
 /// examining all examples, providing better performance on large datasets.
 #[derive(Default)]
-pub struct Heuristic {
+pub struct WorkingSetHeuristic {
     /// Counter for round-robin sampling across labels
     label_index: usize,
     /// Counter for attempts to find KKT violators
     attempt_counter: usize,
 }
 
-impl Heuristic {
+impl WorkingSetHeuristic {
     /// Computes the error E_i = f(x_i) - y_i from a pre-computed sample
     fn compute_error(sample: &NonlinearSample) -> f64 {
         sample.margin - sample.sign
@@ -149,7 +149,7 @@ impl Heuristic {
     }
 }
 
-impl<M> super::Heuristic<M> for Heuristic
+impl<M> super::Heuristic<M> for WorkingSetHeuristic
 where
     M: OptimizableModel,
     M::Example: NonlinearExample,

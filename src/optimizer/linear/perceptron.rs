@@ -66,7 +66,7 @@ mod test {
 
     use crate::gradient::linear::LinearGradient;
     use crate::heuristic::linear::LinearSampleSet;
-    use crate::heuristic::linear::random::Heuristic;
+    use crate::heuristic::linear::random::RandomHeuristic;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;
     use crate::parameters::linear::Parameters;
@@ -102,7 +102,7 @@ mod test {
         let max_epochs = 10;
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = Model::default(&problem);
-        let heuristic = Heuristic;
+        let heuristic = RandomHeuristic;
         let step = DummyStep {};
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let policy = Policy::new(max_eta, max_epochs);

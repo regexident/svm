@@ -11,7 +11,7 @@ use std::cmp;
 
 use suvema::cache::hashmap::HashMapCache;
 use suvema::example::Example;
-use suvema::heuristic::nonlinear::working_set::Heuristic;
+use suvema::heuristic::nonlinear::working_set::WorkingSetHeuristic;
 use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
@@ -127,7 +127,7 @@ fn main() {
 
     // Set up the optimizer with working set heuristic
     let mut optimizer = Optimizer::new(
-        Heuristic::default(),
+        WorkingSetHeuristic::default(),
         Step::new(HashMapCache::default()),
         Policy::default(),
     );

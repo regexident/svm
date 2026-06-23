@@ -17,7 +17,7 @@ mod nonlinear {
     use suvema::model::binary::BinaryModel;
 
     use suvema::cache::hashmap::HashMapCache;
-    use suvema::heuristic::nonlinear::simple::Heuristic;
+    use suvema::heuristic::nonlinear::simple::SimpleHeuristic;
     use suvema::kernel::rbf::Kernel;
     use suvema::label::binary::Label;
     use suvema::model::binary::nonlinear::borrowed::Model;
@@ -70,7 +70,7 @@ mod nonlinear {
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
 
-        let heuristic = Heuristic::default();
+        let heuristic = SimpleHeuristic::default();
         let step = Step::new(HashMapCache::default());
         let max_passes = 1000;
         let policy = Policy::new(max_passes);

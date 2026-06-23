@@ -16,7 +16,7 @@ mod linear {
 
     use suvema::model::binary::BinaryModel;
 
-    use suvema::heuristic::linear::random::Heuristic;
+    use suvema::heuristic::linear::random::RandomHeuristic;
     use suvema::label::binary::Label;
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::optimizer::linear::LinearOptimizer as _;
@@ -62,7 +62,7 @@ mod linear {
         );
         let model = Model::default(&problem);
 
-        let heuristic = Heuristic;
+        let heuristic = RandomHeuristic;
         let step = Step::default();
         let max_eta = 0.1;
         let max_epochs = 1000;
