@@ -28,6 +28,7 @@ pub struct SampleSet<I> {
 pub trait Trait {
     /// Returns an optimal sample set for a given model.
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
-        where M: ModelTrait,
-              M::Example: ExampleTrait;
+    where
+        M: ModelTrait,
+        M::Example: ExampleTrait;
 }

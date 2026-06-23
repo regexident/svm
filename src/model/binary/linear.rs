@@ -12,7 +12,8 @@ use model::binary::Trait as ModelTrait;
 
 /// A trait for linear binary models.
 pub trait Trait: ModelTrait
-    where Self::Example: ExampleTrait
+where
+    Self::Example: ExampleTrait,
 {
     fn bias(&self) -> f64;
     fn weights(&self) -> &<Self::Example as ExampleTrait>::Weights;
@@ -30,7 +31,8 @@ pub mod optimizable {
 
     /// A trait for optimizable linear binary models.
     pub trait Trait: LinearModelTrait + ProblemTrait
-        where Self::Example: ExampleTrait
+    where
+        Self::Example: ExampleTrait,
     {
         fn update(&mut self, gradient: Gradient<Self::Example>);
 

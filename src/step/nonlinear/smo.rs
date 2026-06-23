@@ -23,34 +23,37 @@ use parameters::nonlinear::Parameters;
 use step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
 use step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
 use step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
-use step::nonlinear::smo::kernels::{Kernels, Input as KernelsInput, Output as KernelsOutput};
+use step::nonlinear::smo::kernels::{Input as KernelsInput, Kernels, Output as KernelsOutput};
 
 /// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
 pub struct Step<C>
-    where C: CacheTrait
+where
+    C: CacheTrait,
 {
     cache: C,
 }
 
 impl<C> Step<C>
-    where C: CacheTrait
+where
+    C: CacheTrait,
 {
     pub fn new<I>(cache: C) -> Self
-        where C: CacheTrait<Identifier = I>,
-              I: IdentifierTrait
+    where
+        C: CacheTrait<Identifier = I>,
+        I: IdentifierTrait,
     {
         Step { cache: cache }
     }
 }
 
 impl<M, C> Trait<M> for Step<C>
-    where M: ModelTrait,
-          C: CacheTrait<Identifier = M::Identifier>,
-          M::Example: ExampleTrait,
-          C: CacheTrait
+where
+    M: ModelTrait,
+    C: CacheTrait<Identifier = M::Identifier>,
+    M::Example: ExampleTrait,
+    C: CacheTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
     fn eval(
         &mut self,
         model: &M,
@@ -58,7 +61,12 @@ impl<M, C> Trait<M> for Step<C>
         parameters: &Parameters,
     ) -> Option<Gradient<M::Identifier>> {
         macro_rules! get {
-            ($e:expr) => (match $e { Some(e) => e, None => return None })
+            ($e:expr) => {
+                match $e {
+                    Some(e) => e,
+                    None => return None,
+                }
+            };
         }
         let SampleSet {
             identifiers,
@@ -115,14 +123,16 @@ impl<M, C> Trait<M> for Step<C>
         let BiasOutput { bias: new_bias } = get!(Bias::calculate(bias_input));
 
         let bias_delta = new_bias - bias;
-        let alpha_deltas = vec![LagrangeMultiplier {
-                                    identifier: identifiers.0,
-                                    alpha: new_alphas.0 - alphas.0,
-                                },
-                                LagrangeMultiplier {
-                                    identifier: identifiers.1,
-                                    alpha: new_alphas.1 - alphas.1,
-                                }];
+        let alpha_deltas = vec![
+            LagrangeMultiplier {
+                identifier: identifiers.0,
+                alpha: new_alphas.0 - alphas.0,
+            },
+            LagrangeMultiplier {
+                identifier: identifiers.1,
+                alpha: new_alphas.1 - alphas.1,
+            },
+        ];
         Some(Gradient::new(bias_delta, alpha_deltas))
     }
 }
@@ -140,15 +150,15 @@ mod test {
     use step::nonlinear::Trait;
 
     use cache::hashmap::Cache;
-    use heuristic::nonlinear::{Sample, SampleSet};
     use gradient::nonlinear::Gradient;
+    use heuristic::nonlinear::{Sample, SampleSet};
     use kernel::rbf::Kernel;
     use label::binary::Label;
     use lagrange::Multiplier;
     use model::binary::nonlinear::borrowed::Model;
     use parameters::nonlinear::Parameters;
     use problem::binary::owned::Problem;
-    use vectors::DenseVector;
+    use vectors::dense::heap::DenseVector;
 
     #[test]
     fn eval() {
@@ -161,30 +171,55 @@ mod test {
         let positives = vec![dense_vec![1.0, -1.0], dense_vec![-1.0, 1.0]];
         let negatives = vec![dense_vec![1.0, 1.0], dense_vec![-1.0, -1.0]];
 
-        let subjects =
-            vec![Subject {
-                     positives: positives.clone(),
-                     negatives: negatives.clone(),
-                     choices: vec![(0, 0), (0, 1), (1, 0), (1, 1), (2, 2), (2, 3), (3, 2), (3, 3)],
-                     expected: None,
-                 },
-                 Subject {
-                     positives: positives.clone(),
-                     negatives: negatives.clone(),
-                     choices: vec![(0, 2), (2, 0), (0, 3), (3, 0), (1, 2), (2, 1), (1, 3), (3, 1)],
-                     expected: Some(Gradient::new(0.0,
-                                                  vec![Multiplier {
-                                                           identifier: 0,
-                                                           alpha: 1.0,
-                                                       },
-                                                       Multiplier {
-                                                           identifier: 1,
-                                                           alpha: 1.0,
-                                                       }])),
-                 }];
+        let subjects = vec![
+            Subject {
+                positives: positives.clone(),
+                negatives: negatives.clone(),
+                choices: vec![
+                    (0, 0),
+                    (0, 1),
+                    (1, 0),
+                    (1, 1),
+                    (2, 2),
+                    (2, 3),
+                    (3, 2),
+                    (3, 3),
+                ],
+                expected: None,
+            },
+            Subject {
+                positives: positives.clone(),
+                negatives: negatives.clone(),
+                choices: vec![
+                    (0, 2),
+                    (2, 0),
+                    (0, 3),
+                    (3, 0),
+                    (1, 2),
+                    (2, 1),
+                    (1, 3),
+                    (3, 1),
+                ],
+                expected: Some(Gradient::new(
+                    0.0,
+                    vec![
+                        Multiplier {
+                            identifier: 0,
+                            alpha: 1.0,
+                        },
+                        Multiplier {
+                            identifier: 1,
+                            alpha: 1.0,
+                        },
+                    ],
+                )),
+            },
+        ];
         for subject in subjects {
-            let problem = Problem::new((Label::Positive, subject.positives),
-                                       (Label::Negative, subject.negatives));
+            let problem = Problem::new(
+                (Label::Positive, subject.positives),
+                (Label::Negative, subject.negatives),
+            );
             for identifiers in subject.choices {
                 let kernel = Kernel::new(0.5);
                 let model = Model::default(&problem, kernel);

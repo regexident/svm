@@ -13,12 +13,16 @@ use topic::binary::Trait as BinaryTopicTrait;
 pub trait Trait: BinaryTopicTrait {
     fn margin(&self, example: &Self::Example) -> f64;
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn sign(&self, label: &Self::Label) -> f64 {
-        if self.labels().0 == label { 1.0 } else { -1.0 }
+        if self.labels().0 == label {
+            1.0
+        } else {
+            -1.0
+        }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn predict(&self, example: &Self::Example) -> (&Self::Label, f64) {
         let (lhs_label, rhs_label) = self.labels();
         let margin = self.margin(example);

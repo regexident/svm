@@ -1,0 +1,121 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+//! One-vs-one multi-class optimizer.
+
+use std::collections::HashMap;
+
+use example::nonlinear::Trait as ExampleTrait;
+use kernel::Trait as KernelTrait;
+use label::multi::Trait as LabelTrait;
+use model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
+use model::binary::nonlinear::owned::Model as OwnedBinaryModel;
+use model::multi::one_vs_one::Model as OneVsOneModel;
+use optimizer::nonlinear::Trait as BinaryOptimizerTrait;
+use parameters::nonlinear::Parameters;
+use problem::binary::owned::Problem as OwnedBinaryProblem;
+use problem::Trait as ProblemTrait;
+use topic::multi::Trait as MultiTopicTrait;
+
+/// One-vs-one multi-class optimizer.
+///
+/// Trains N(N-1)/2 binary classifiers for N classes,
+/// one for each pair of classes.
+pub struct Optimizer<O> {
+    binary_optimizer: O,
+}
+
+impl<O> Optimizer<O> {
+    /// Creates a new one-vs-one optimizer with a binary optimizer.
+    #[cfg_attr(feature = "inline_it", inline)]
+    pub fn new(binary_optimizer: O) -> Self {
+        Optimizer { binary_optimizer }
+    }
+}
+
+impl<O> Optimizer<O> {
+    /// Optimizes a multi-class problem using one-vs-one decomposition.
+    ///
+    /// For each pair of classes, trains a binary classifier.
+    /// Returns a one-vs-one multi-class model.
+    pub fn optimize<P, K>(
+        &mut self,
+        problem: &P,
+        kernel: K,
+        parameters: Parameters,
+    ) -> OneVsOneModel<P::Label, P::Example, K, OwnedBinaryModel<P::Label, P::Example, K>>
+    where
+        P: ProblemTrait + MultiTopicTrait,
+        P::Label: LabelTrait,
+        P::Example: ExampleTrait + Clone + 'static,
+        K: KernelTrait<P::Example> + Clone + 'static,
+        O: for<'a> BinaryOptimizerTrait<BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>>,
+    {
+        let labels: Vec<P::Label> = problem.labels().into_iter().collect();
+        let mut classifiers = HashMap::new();
+
+        // Generate all one-vs-one pairs
+        for i in 0..labels.len() {
+            for j in (i + 1)..labels.len() {
+                let label_i = &labels[i];
+                let label_j = &labels[j];
+
+                // Collect examples for this pair
+                let mut examples_i = Vec::new();
+                let mut examples_j = Vec::new();
+
+                for label in &labels {
+                    let identifiers = problem.identifiers(label);
+                    for identifier in identifiers {
+                        let example = problem.example(&identifier).clone();
+                        if label == label_i {
+                            examples_i.push(example);
+                        } else if label == label_j {
+                            examples_j.push(example);
+                        }
+                    }
+                }
+
+                // Create binary problem
+                let binary_problem = OwnedBinaryProblem::new(
+                    (label_i.clone(), examples_i),
+                    (label_j.clone(), examples_j),
+                );
+
+                // Create and train binary model
+                let model = BorrowedBinaryModel::default(&binary_problem, kernel.clone());
+                let trained = self.binary_optimizer.optimize(model, parameters);
+
+                // Convert to owned model
+                let owned_model = OwnedBinaryModel::from(trained);
+
+                classifiers.insert((label_i.clone(), label_j.clone()), owned_model);
+            }
+        }
+
+        OneVsOneModel::new(labels, classifiers)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_optimizer_creation() {
+        use cache::hashmap::Cache;
+        use heuristic::nonlinear::simple::Heuristic;
+        use policy::nonlinear::simple::Policy;
+        use step::nonlinear::smo::Step;
+        use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
+
+        let heuristic = Heuristic::default();
+        let cache = Cache::default();
+        let step = Step::new(cache);
+        let policy = Policy::new(100);
+        let binary_optimizer = SMOOptimizer::new(heuristic, step, policy);
+
+        let _multi_optimizer = Optimizer::new(binary_optimizer);
+    }
+}

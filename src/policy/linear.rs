@@ -14,8 +14,9 @@ use policy::Action;
 
 /// A trait for linear optimization policies.
 pub trait Trait<M>
-    where M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
     fn eval(
         &mut self,
@@ -27,9 +28,10 @@ pub trait Trait<M>
 /// Due to a [bug in the type inference](https://github.com/rust-lang/rust/issues/24735) one may
 /// need to explicitly specify all input parameter types when passing a closure as policy to Trait:
 impl<M, F> Trait<M> for F
-    where M: ModelTrait,
-          M::Example: ExampleTrait,
-          F: FnMut(&M, Option<Gradient<M::Example>>) -> Action<Option<Gradient<M::Example>>>
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
+    F: FnMut(&M, Option<Gradient<M::Example>>) -> Action<Option<Gradient<M::Example>>>,
 {
     fn eval(
         &mut self,

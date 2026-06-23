@@ -4,10 +4,9 @@
 
 //! Kernels used by nonlinear models.
 
-pub mod rbf;
-
 pub mod linear;
 pub mod polynomial;
+pub mod rbf;
 pub mod sigmoid;
 
 use example::Trait as ExampleTrait;
@@ -15,7 +14,8 @@ use example::Trait as ExampleTrait;
 /// A trait for kernels.
 /// FIXME: Add description of rules for kernels.
 pub trait Trait<E>: Clone
-    where E: ExampleTrait
+where
+    E: ExampleTrait,
 {
     fn eval(&self, lhs: &E, rhs: &E) -> f64;
 }

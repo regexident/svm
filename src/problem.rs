@@ -25,7 +25,8 @@ pub trait Trait: TopicTrait {
 
 pub mod meta {
     pub trait Trait<'a>
-        where Self: 'a
+    where
+        Self: 'a,
     {
         type SubProblem: super::Trait;
         type SubProblems: IntoIterator<Item = Self::SubProblem>;

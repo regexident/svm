@@ -7,6 +7,7 @@ pub mod linear {
 }
 
 pub mod nonlinear {
+    #[derive(Debug, Clone, Copy)]
     pub struct Parameters {
         pub c: f64,
         pub tolerance: f64,

@@ -15,8 +15,9 @@ use parameters::nonlinear::Parameters;
 
 /// A trait for non-linear optimization steps.
 pub trait Trait<M>
-    where M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
     fn eval(
         &mut self,

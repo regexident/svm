@@ -31,8 +31,9 @@ impl Default for Parameters {
 }
 
 pub trait Trait<M>
-    where M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
     fn optimize(&mut self, model: M, parameters: Parameters) -> M;
 }

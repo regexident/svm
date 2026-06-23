@@ -11,4 +11,5 @@
 //! algorithm.
 
 pub mod linear;
+pub mod multi;
 pub mod nonlinear;

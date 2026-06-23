@@ -38,7 +38,7 @@
 //! #
 //! # use std::iter::FromIterator;
 //! #
-//! # use vectors::DenseVector;
+//! # use vectors::dense::heap::DenseVector;
 //! #
 //! # use suvema::model::binary::Trait as ModelTrait;
 //! # use suvema::optimizer::linear::Trait;
@@ -76,20 +76,24 @@
 //! # }
 //! ```
 
-#![cfg_attr(feature="flame_it", feature(plugin, custom_attribute))]
-#![cfg_attr(feature="flame_it", plugin(flamer))]
-
-#[cfg(feature="flame_it")]
-extern crate flame;
+/// Helper macro to create dense vectors for tests and examples
+#[macro_export]
+macro_rules! dense_vec {
+    ($($elem:expr),*$(,)?) => {{
+        use vectors::dense::heap::DenseVector;
+        use std::iter::FromIterator;
+        DenseVector::from_iter(vec![$($elem),*])
+    }};
+}
 
 #[cfg(test)]
 #[macro_use(expect)]
 extern crate expectest;
 
+extern crate num_traits;
 extern crate ordered_iter;
 extern crate rand;
 
-#[cfg_attr(test, macro_use(dense_vec))]
 extern crate vectors;
 
 pub mod cache;
@@ -107,5 +111,6 @@ pub mod policy;
 pub mod problem;
 pub mod sampler;
 pub mod step;
+pub mod svc;
 pub mod topic;
 pub mod weights;

@@ -14,7 +14,8 @@ use problem::binary::Trait as ProblemTrait;
 
 /// A trait for non-linear binary models.
 pub trait Trait: ModelTrait + ProblemTrait
-    where Self::Example: ExampleTrait
+where
+    Self::Example: ExampleTrait,
 {
     type Kernel: KernelTrait<Self::Example>;
 
@@ -35,7 +36,8 @@ pub mod optimizable {
 
     /// A trait for optimizable non-linear binary models.
     pub trait Trait: NonlinearModelTrait
-        where Self::Example: ExampleTrait
+    where
+        Self::Example: ExampleTrait,
     {
         fn update(&mut self, gradient: Gradient<Self::Identifier>);
 

@@ -8,6 +8,9 @@
 /// A Heuristic based on simplified SMO paper.
 pub mod simple;
 
+/// Production-quality working set selection heuristic following Platt's algorithm.
+pub mod working_set;
+
 use example::nonlinear::Trait as ExampleTrait;
 use model::binary::nonlinear::optimizable::Trait as NonlinearModelTrait;
 
@@ -25,8 +28,8 @@ impl Sample {
     /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
     pub fn violates_kkt(&self, parameters: &Parameters) -> bool {
         let e = self.margin - self.sign;
-        ((e < -parameters.tolerance) && (self.alpha < parameters.c)) ||
-        ((e > parameters.tolerance) && (self.alpha > 0.0))
+        ((e < -parameters.tolerance) && (self.alpha < parameters.c))
+            || ((e > parameters.tolerance) && (self.alpha > 0.0))
     }
 }
 
@@ -52,8 +55,9 @@ impl<I> SampleSet<I> {
 
 /// A trait for Heuristics.
 pub trait Trait<M>
-    where M: NonlinearModelTrait,
-          M::Example: ExampleTrait
+where
+    M: NonlinearModelTrait,
+    M::Example: ExampleTrait,
 {
     /// Returns an optimal sample pair for a given model.
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>;

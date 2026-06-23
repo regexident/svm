@@ -2,20 +2,35 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-//! Examples used for training models.
+//! Example types for SVM training.
 //!
-//! [Vector](../vector/index.html) examples are the off-the-shelf choice when it
-//! comes to Support Vector Machines (SVM), as their name might already hint at.
+//! The [`Trait`] defines the minimal interface for training examples.
+//! Types must provide:
+//! - `dot_product()`: Similarity measure (for kernel evaluation)
+//! - `Clone`: Examples are referenced throughout optimization
 //!
-//! One is however by no means limited to vector based SVM models. Generally every example type
-//! that satisfies either [`example::linear::Trait`](linear/trait.Trait.html) (for linear
-//! optimization) or [`example::nonlinear::Trait`](nonlinear/trait.Trait.html) (for non-linear
-//! optimization) can be used with the optimizers found in this crate.
+//! ## Vector Examples
+//!
+//! The [`vector`] module provides blanket implementations for any type
+//! implementing `Vector + VectorAssignOps + Dot` from the `vectors` crate.
+//! This means dense and sparse vectors work automatically.
+//!
+//! ## Custom Examples
+//!
+//! For non-vector data (strings, graphs, etc.):
+//! 1. Implement `Trait` with appropriate `dot_product()`
+//! 2. Implement custom kernel instead of using dot product
+//!
+//! See examples: `custom_string_kernel.rs`, `graph_kernel.rs`
 
 pub mod vector;
 
 /// A trait for training examples used in classification training.
-pub trait Trait: Clone {}
+pub trait Trait: Clone {
+    type Scalar;
+
+    fn dot_product(&self, rhs: &Self) -> Self::Scalar;
+}
 
 /// Examples for linear classification training.
 pub mod linear {
