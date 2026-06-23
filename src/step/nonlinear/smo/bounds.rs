@@ -36,10 +36,7 @@ impl Bounds {
             )
         };
         if (low - high).abs() >= tolerance {
-            Some(Output {
-                low,
-                high,
-            })
+            Some(Output { low, high })
         } else {
             None
         }

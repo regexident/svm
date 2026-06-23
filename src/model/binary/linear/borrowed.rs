@@ -4,20 +4,20 @@
 
 //! Linear binary model used for optimization.
 
-use std::hash::Hash;
 use std::fmt;
+use std::hash::Hash;
 
 use crate::example::linear::LinearExample;
-use crate::model::binary::linear::optimizable::OptimizableLinearModel;
-use crate::model::binary::linear::LinearBinaryModel;
 use crate::model::binary::BinaryModel;
-use crate::problem::binary::BinaryProblem;
+use crate::model::binary::linear::LinearBinaryModel;
+use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 use crate::problem::Problem;
-use crate::topic::binary::BinaryTopic;
+use crate::problem::binary::BinaryProblem;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 use crate::weights::Weights;
 
-use crate::gradient::linear::Gradient;
+use crate::gradient::linear::LinearGradient;
 
 /// Linear binary model used for optimization.
 pub struct Model<'a, P>
@@ -135,8 +135,8 @@ where
     P::Identifier: Eq + Ord + Hash + Copy,
     P::Identifiers: Clone,
 {
-    fn update(&mut self, gradient: Gradient<Self::Example>) {
-        let Gradient { bias, weights } = gradient;
+    fn update(&mut self, gradient: LinearGradient<Self::Example>) {
+        let LinearGradient { bias, weights } = gradient;
         self.bias += bias;
         self.weights.apply_gradient(&weights);
     }

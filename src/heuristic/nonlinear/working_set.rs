@@ -31,7 +31,6 @@ pub struct Heuristic {
     attempt_counter: usize,
 }
 
-
 impl Heuristic {
     /// Computes the error E_i = f(x_i) - y_i from a pre-computed sample
     fn compute_error(sample: &Sample) -> f64 {
@@ -53,11 +52,7 @@ impl Heuristic {
     }
 
     /// Finds an identifier that violates KKT conditions by sampling
-    fn find_kkt_violator<M>(
-        &mut self,
-        model: &M,
-        parameters: &Parameters,
-    ) -> Option<M::Identifier>
+    fn find_kkt_violator<M>(&mut self, model: &M, parameters: &Parameters) -> Option<M::Identifier>
     where
         M: OptimizableModel,
         M::Example: NonlinearExample,
@@ -71,7 +66,8 @@ impl Heuristic {
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
 
-            let sampler = model.sampler(label)
+            let sampler = model
+                .sampler(label)
                 .expect("labels are from model.labels()");
             let candidates = sampler.multi(5.min(sampler.len()));
 
@@ -103,7 +99,8 @@ impl Heuristic {
             let label = labels[self.label_index & 0b1];
             self.label_index += 1;
 
-            let sampler = model.sampler(label)
+            let sampler = model
+                .sampler(label)
                 .expect("labels are from model.labels()");
             let candidates = sampler.multi(5.min(sampler.len()));
 
@@ -111,10 +108,12 @@ impl Heuristic {
                 let sample = model.sample(&identifier);
 
                 // Only examine non-bound examples
-                if sample.alpha > 0.0 && sample.alpha < parameters.c
-                    && Self::violates_kkt(model, &identifier, parameters) {
-                        return Some(identifier);
-                    }
+                if sample.alpha > 0.0
+                    && sample.alpha < parameters.c
+                    && Self::violates_kkt(model, &identifier, parameters)
+                {
+                    return Some(identifier);
+                }
             }
         }
 
@@ -123,11 +122,7 @@ impl Heuristic {
 
     /// Finds the identifier from a sampler that best pairs with i
     /// by maximizing |E_i - E_j|
-    fn find_best_pair<M>(
-        model: &M,
-        error_i: f64,
-        sampler: &M::Sampler,
-    ) -> Option<M::Identifier>
+    fn find_best_pair<M>(model: &M, error_i: f64, sampler: &M::Sampler) -> Option<M::Identifier>
     where
         M: OptimizableModel,
         M::Example: NonlinearExample,
@@ -180,9 +175,11 @@ where
         // Second choice: find j that maximizes |E_i - E_j|
         // Try both labels to find the best pairing
         let (lhs_label, rhs_label) = model.labels();
-        let lhs_sampler = model.sampler(lhs_label)
+        let lhs_sampler = model
+            .sampler(lhs_label)
             .expect("labels are from model.labels()");
-        let rhs_sampler = model.sampler(rhs_label)
+        let rhs_sampler = model
+            .sampler(rhs_label)
             .expect("labels are from model.labels()");
 
         let j_from_lhs = Self::find_best_pair(model, error_i, &lhs_sampler);
@@ -196,23 +193,19 @@ where
                 let delta_lhs = (error_i - error_lhs).abs();
                 let delta_rhs = (error_i - error_rhs).abs();
 
-                if delta_lhs > delta_rhs {
-                    j_lhs
-                } else {
-                    j_rhs
-                }
+                if delta_lhs > delta_rhs { j_lhs } else { j_rhs }
             }
             (Some(j), None) | (None, Some(j)) => j,
             (None, None) => {
                 // Fallback: just pick a random example from opposite class
-                let label_i = model.label(&i)
-                    .expect("identifier is from model.sample()");
+                let label_i = model.label(&i).expect("identifier is from model.sample()");
                 let opposite_label = if *label_i == *lhs_label {
                     rhs_label
                 } else {
                     lhs_label
                 };
-                let opposite_sampler = model.sampler(opposite_label)
+                let opposite_sampler = model
+                    .sampler(opposite_label)
                     .expect("labels are from model.labels()");
                 opposite_sampler.one()
             }

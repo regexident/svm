@@ -16,7 +16,6 @@ use std::hash::Hash;
 
 pub mod hashmap;
 
-
 /// A trait for caching of kernel computations during non-linear optimization.
 pub trait Cache {
     /// The examples' identifier

@@ -14,11 +14,7 @@ pub trait BinaryModel: BinaryTopic {
     fn margin(&self, example: &Self::Example) -> f64;
 
     fn sign(&self, label: &Self::Label) -> f64 {
-        if self.labels().0 == label {
-            1.0
-        } else {
-            -1.0
-        }
+        if self.labels().0 == label { 1.0 } else { -1.0 }
     }
 
     fn predict(&self, example: &Self::Example) -> (&Self::Label, f64) {

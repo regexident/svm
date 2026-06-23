@@ -7,7 +7,7 @@
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::gradient::nonlinear::Gradient;
+use crate::gradient::nonlinear::NonlinearGradient;
 use crate::policy::Action;
 
 /// Simple policy used to influence non-linear optimization updates.
@@ -41,8 +41,8 @@ where
     fn eval(
         &mut self,
         _model: &M,
-        gradient: Option<Gradient<M::Identifier>>,
-    ) -> Action<Option<Gradient<M::Identifier>>> {
+        gradient: Option<NonlinearGradient<M::Identifier>>,
+    ) -> Action<Option<NonlinearGradient<M::Identifier>>> {
         if gradient.is_none() {
             self.passes += 1;
         } else {

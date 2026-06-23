@@ -5,19 +5,23 @@
 // pub mod dense;
 // pub mod sparse;
 
-use std::ops::AddAssign;
 use num_traits::{MulAddAssign, Num};
+use std::ops::AddAssign;
 use vectors::{Dot, Vector};
 
+use crate::example::Example;
 use crate::example::linear::LinearExample;
 use crate::example::nonlinear::NonlinearExample;
-use crate::example::Example;
 use crate::weights::Weights;
 
 impl<T, V> Example for V
 where
     T: Clone,
-    V: Clone + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone
+        + Vector<Value = T>
+        + for<'a> AddAssign<&'a V>
+        + for<'a> MulAddAssign<T, &'a V>
+        + Dot<Self, Output = T>,
 {
     type Scalar = T;
 
@@ -31,7 +35,12 @@ impl<V> NonlinearExample for V where V: Example {}
 impl<T, V> LinearExample for V
 where
     T: Clone + Num,
-    V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone
+        + Default
+        + Vector<Value = T>
+        + for<'a> AddAssign<&'a V>
+        + for<'a> MulAddAssign<T, &'a V>
+        + Dot<Self, Output = T>,
 {
     type Weights = V;
 }
@@ -39,7 +48,12 @@ where
 impl<T, V> Weights<V> for V
 where
     T: Clone + Num,
-    V: Clone + Default + Vector<Value = T> + for<'a> AddAssign<&'a V> + for<'a> MulAddAssign<T, &'a V> + Dot<Self, Output = T>,
+    V: Clone
+        + Default
+        + Vector<Value = T>
+        + for<'a> AddAssign<&'a V>
+        + for<'a> MulAddAssign<T, &'a V>
+        + Dot<Self, Output = T>,
 {
     fn apply_example(&mut self, example: &Self, factor: T) {
         if self.is_empty() && !example.is_empty() {

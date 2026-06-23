@@ -4,24 +4,24 @@
 
 //! Non-linear binary model used for optimization.
 
-use std::hash::Hash;
-use std::collections::hash_map::Iter as HashMapIter;
 use std::collections::HashMap;
+use std::collections::hash_map::Iter as HashMapIter;
 use std::fmt;
+use std::hash::Hash;
 use std::iter::FromIterator;
 use std::vec::IntoIter as VecIntoIter;
 
 use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
-use crate::model::binary::nonlinear::optimizable::OptimizableModel;
-use crate::model::binary::nonlinear::NonlinearBinaryModel;
 use crate::model::binary::BinaryModel;
-use crate::problem::binary::BinaryProblem;
+use crate::model::binary::nonlinear::NonlinearBinaryModel;
+use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use crate::problem::Problem;
-use crate::topic::binary::BinaryTopic;
+use crate::problem::binary::BinaryProblem;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 
-use crate::gradient::nonlinear::Gradient;
+use crate::gradient::nonlinear::NonlinearGradient;
 
 /// Non-linear binary model used for optimization.
 pub struct Model<'a, P, K>
@@ -142,9 +142,13 @@ where
 {
     fn margin(&self, example: &P::Example) -> f64 {
         let supports = self.alphas.iter().map(|(identifier, alpha)| {
-            let support = self.problem.example(identifier)
+            let support = self
+                .problem
+                .example(identifier)
                 .expect("identifier is a valid support vector from the internal map");
-            let label = self.problem.label(identifier)
+            let label = self
+                .problem
+                .label(identifier)
                 .expect("identifier is a valid support vector from the internal map");
             let sign = self.sign(label);
             (support, alpha * sign)
@@ -195,10 +199,14 @@ where
             .alphas
             .iter()
             .map(|(identifier, alpha)| {
-                let label = self.problem.label(identifier)
+                let label = self
+                    .problem
+                    .label(identifier)
                     .expect("identifier is a valid support vector from the internal map");
                 let sign = if self.sign(label) > 0.0 { 1.0 } else { -1.0 };
-                let example = self.problem.example(identifier)
+                let example = self
+                    .problem
+                    .example(identifier)
                     .expect("identifier is a valid support vector from the internal map");
                 (example.clone(), alpha * sign)
             })
@@ -217,7 +225,7 @@ where
     P::Identifiers: Clone,
     K: Kernel<P::Example>,
 {
-    fn update(&mut self, gradient: Gradient<Self::Identifier>) {
+    fn update(&mut self, gradient: NonlinearGradient<Self::Identifier>) {
         self.bias += gradient.bias();
         for multiplier in gradient.alphas() {
             let new_alpha = self.alpha(multiplier.identifier()) + multiplier.alpha();
@@ -272,7 +280,9 @@ where
 
     fn next(&mut self) -> Option<Self::Item> {
         if let Some((identifier, alpha)) = self.alphas.next() {
-            let example = self.problem.example(identifier)
+            let example = self
+                .problem
+                .example(identifier)
                 .expect("identifier is a valid support vector from the internal map");
             Some((example, *alpha))
         } else {

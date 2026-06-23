@@ -64,9 +64,9 @@ mod test {
     use crate::optimizer::linear::LinearOptimizer;
     use crate::step::linear::LinearStep;
 
-    use crate::gradient::linear::Gradient;
-    use crate::heuristic::linear::random::Heuristic;
+    use crate::gradient::linear::LinearGradient;
     use crate::heuristic::linear::SampleSet;
+    use crate::heuristic::linear::random::Heuristic;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;
     use crate::parameters::linear::Parameters;
@@ -85,8 +85,8 @@ mod test {
             _model: &M,
             _sample_set: SampleSet<M::Identifier>,
             _parameters: &Parameters,
-        ) -> Option<Gradient<M::Example>> {
-            Some(Gradient::default())
+        ) -> Option<LinearGradient<M::Example>> {
+            Some(LinearGradient::default())
         }
     }
 

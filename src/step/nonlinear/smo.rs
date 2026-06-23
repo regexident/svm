@@ -14,7 +14,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use std::hash::Hash;
 
-use crate::gradient::nonlinear::Gradient;
+use crate::gradient::nonlinear::NonlinearGradient;
 use crate::heuristic::nonlinear::SampleSet;
 use crate::lagrange::Multiplier as LagrangeMultiplier;
 use crate::parameters::nonlinear::Parameters;
@@ -60,7 +60,7 @@ where
         model: &M,
         sample_set: SampleSet<M::Identifier>,
         parameters: &Parameters,
-    ) -> Option<Gradient<M::Identifier>> {
+    ) -> Option<NonlinearGradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => {
                 match $e {
@@ -135,7 +135,7 @@ where
             LagrangeMultiplier::new_unchecked(identifiers.0, new_alphas.0 - alphas.0),
             LagrangeMultiplier::new_unchecked(identifiers.1, new_alphas.1 - alphas.1),
         ];
-        Some(Gradient::new(bias_delta, alpha_deltas))
+        Some(NonlinearGradient::new(bias_delta, alpha_deltas))
     }
 }
 
@@ -149,7 +149,7 @@ mod test {
     use crate::model::binary::BinaryModel;
 
     use crate::cache::hashmap::HashMapCache;
-    use crate::gradient::nonlinear::Gradient;
+    use crate::gradient::nonlinear::NonlinearGradient;
     use crate::heuristic::nonlinear::{Sample, SampleSet};
     use crate::kernel::rbf::Kernel;
     use crate::label::binary::Label;
@@ -166,7 +166,7 @@ mod test {
             positives: Vec<DenseVec<f64>>,
             negatives: Vec<DenseVec<f64>>,
             choices: Vec<(usize, usize)>,
-            expected: Option<Gradient<usize>>,
+            expected: Option<NonlinearGradient<usize>>,
         }
         let positives = vec![dense_vec![1.0, -1.0], dense_vec![-1.0, 1.0]];
         let negatives = vec![dense_vec![1.0, 1.0], dense_vec![-1.0, -1.0]];
@@ -200,7 +200,7 @@ mod test {
                     (1, 3),
                     (3, 1),
                 ],
-                expected: Some(Gradient::new(
+                expected: Some(NonlinearGradient::new(
                     0.0,
                     vec![
                         Multiplier::new(0, 1.0).unwrap(),

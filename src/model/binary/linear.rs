@@ -26,7 +26,7 @@ pub mod optimizable {
     use crate::model::binary::linear::LinearBinaryModel;
     use crate::problem::binary::BinaryProblem;
 
-    use crate::gradient::linear::Gradient;
+    use crate::gradient::linear::LinearGradient;
     use crate::heuristic::linear::Sample;
 
     /// A trait for optimizable linear binary models.
@@ -34,7 +34,7 @@ pub mod optimizable {
     where
         Self::Example: LinearExample,
     {
-        fn update(&mut self, gradient: Gradient<Self::Example>);
+        fn update(&mut self, gradient: LinearGradient<Self::Example>);
 
         fn sample(&self, identifier: &Self::Identifier) -> Sample {
             let label = self.label(identifier)

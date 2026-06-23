@@ -9,7 +9,7 @@ pub mod smo;
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::gradient::nonlinear::Gradient;
+use crate::gradient::nonlinear::NonlinearGradient;
 use crate::heuristic::nonlinear::SampleSet;
 use crate::parameters::nonlinear::Parameters;
 
@@ -24,5 +24,5 @@ where
         model: &M,
         sample_set: SampleSet<M::Identifier>,
         parameters: &Parameters,
-    ) -> Option<Gradient<M::Identifier>>;
+    ) -> Option<NonlinearGradient<M::Identifier>>;
 }

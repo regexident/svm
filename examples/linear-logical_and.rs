@@ -3,12 +3,11 @@
 
 use suvema::dense_vec;
 
-
 use suvema::heuristic::linear::random::Heuristic;
 use suvema::label::binary::Label;
 use suvema::model::binary::linear::borrowed::Model;
-use suvema::optimizer::linear::perceptron::Optimizer;
 use suvema::optimizer::linear::LinearOptimizer as _;
+use suvema::optimizer::linear::perceptron::Optimizer;
 use suvema::parameters::linear::Parameters;
 use suvema::policy::linear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -29,7 +28,10 @@ fn main() {
         ),
     );
 
-    let model = optimizer.optimize(Model::default(&problem), Parameters::new(2, 1.0, 0.0001).unwrap());
+    let model = optimizer.optimize(
+        Model::default(&problem),
+        Parameters::new(2, 1.0, 0.0001).unwrap(),
+    );
 
     println!("{:?}", model);
 }

@@ -36,9 +36,9 @@ where
     K: Kernel<E>,
     I: IntoIterator<Item = (&'a E, f64)>,
 {
-    supports
-        .into_iter()
-        .fold(bias, |sum, (support, alpha)| sum + alpha * kernel.eval(example, support))
+    supports.into_iter().fold(bias, |sum, (support, alpha)| {
+        sum + alpha * kernel.eval(example, support)
+    })
 }
 
 pub mod optimizable {
@@ -47,7 +47,7 @@ pub mod optimizable {
     use crate::example::nonlinear::NonlinearExample;
     use crate::model::binary::nonlinear::NonlinearBinaryModel;
 
-    use crate::gradient::nonlinear::Gradient;
+    use crate::gradient::nonlinear::NonlinearGradient;
     use crate::heuristic::nonlinear::Sample;
 
     /// A trait for optimizable non-linear binary models.
@@ -55,7 +55,7 @@ pub mod optimizable {
     where
         Self::Example: NonlinearExample,
     {
-        fn update(&mut self, gradient: Gradient<Self::Identifier>);
+        fn update(&mut self, gradient: NonlinearGradient<Self::Identifier>);
 
         fn sample(&self, identifier: &Self::Identifier) -> Sample {
             let label = self.label(identifier)

@@ -16,8 +16,8 @@ use crate::label::binary::BinaryLabel;
 use crate::model::binary::BinaryModel;
 use crate::model::binary::nonlinear::NonlinearBinaryModel;
 use crate::problem::binary::BinaryProblem;
-use crate::topic::binary::BinaryTopic;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 
 use crate::model::binary::nonlinear::borrowed::Model as BorrowedModel;
 
@@ -102,8 +102,6 @@ where
         (&self.labels.0, &self.labels.1)
     }
 }
-
-
 
 impl<L, E, K> BinaryModel for Model<L, E, K>
 where

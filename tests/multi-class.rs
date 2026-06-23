@@ -9,10 +9,7 @@ mod multi_class {
 
     #[test]
     fn three_class_one_vs_one() {
-        let mut svc = SVC::rbf(0.5)
-            .c(10.0)
-            .tolerance(0.001)
-            .max_passes(500);
+        let mut svc = SVC::rbf(0.5).c(10.0).tolerance(0.001).max_passes(500);
 
         let examples = vec![
             dense_vec![-2.0, -2.0],
@@ -63,9 +60,7 @@ mod multi_class {
         ];
 
         for (example, expected_label) in test_examples.iter().zip(expected.iter()) {
-            let (predicted, _confidence) = svc
-                .predict_one::<_, Label<i32>>(example)
-                .unwrap();
+            let (predicted, _confidence) = svc.predict_one::<_, Label<i32>>(example).unwrap();
             assert_eq!(predicted, *expected_label);
         }
     }

@@ -9,7 +9,7 @@ use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 use crate::step::linear::LinearStep;
 use crate::weights::Weights;
 
-use crate::gradient::linear::Gradient;
+use crate::gradient::linear::LinearGradient;
 use crate::heuristic::linear::SampleSet;
 use crate::parameters::linear::Parameters;
 
@@ -27,7 +27,7 @@ where
         model: &M,
         sample_set: SampleSet<M::Identifier>,
         parameters: &Parameters,
-    ) -> Option<Gradient<M::Example>> {
+    ) -> Option<LinearGradient<M::Example>> {
         let results = sample_set
             .samples
             .into_iter()
@@ -35,13 +35,17 @@ where
                 let expected = sample.sign;
                 if (expected * sample.margin) <= parameters.c {
                     let error = expected - sample.margin;
-                    Some((error, model.example(&identifier)
-                        .expect("identifier is from the heuristic's sample set")))
+                    Some((
+                        error,
+                        model
+                            .example(&identifier)
+                            .expect("identifier is from the heuristic's sample set"),
+                    ))
                 } else {
                     None
                 }
             });
-        let mut gradient: Gradient<M::Example> = Gradient::default();
+        let mut gradient: LinearGradient<M::Example> = LinearGradient::default();
         for (error, example) in results {
             if (error > (0.0 - parameters.tolerance)) && (error < (0.0 + parameters.tolerance)) {
                 continue;
@@ -61,7 +65,7 @@ mod test {
 
     use crate::step::linear::LinearStep;
 
-    use crate::gradient::linear::Gradient;
+    use crate::gradient::linear::LinearGradient;
     use crate::heuristic::linear::Sample;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model as BorrowedModel;
@@ -97,7 +101,7 @@ mod test {
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         println!("actual bias: {:?}", gradient.bias);
         println!("actual weights: {:?}", gradient.weights);
-        expect!(gradient).to(be_equal_to(Gradient {
+        expect!(gradient).to(be_equal_to(LinearGradient {
             bias: 0.0,
             weights: dense_vec![0.0, 0.2, 0.4],
         }));

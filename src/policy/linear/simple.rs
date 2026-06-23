@@ -10,7 +10,7 @@ use crate::example::linear::LinearExample;
 use crate::model::binary::linear::LinearBinaryModel;
 use crate::policy::linear::LinearPolicy;
 
-use crate::gradient::linear::Gradient;
+use crate::gradient::linear::LinearGradient;
 use crate::policy::Action;
 
 /// Simple policy used to influence linear optimization updates.
@@ -51,8 +51,8 @@ where
     fn eval(
         &mut self,
         _model: &M,
-        gradient: Option<Gradient<M::Example>>,
-    ) -> Action<Option<Gradient<M::Example>>> {
+        gradient: Option<LinearGradient<M::Example>>,
+    ) -> Action<Option<LinearGradient<M::Example>>> {
         gradient.map_or(Action::Stop, |mut gradient| {
             let c: f64 = self.epoch as f64;
             let m: f64 = self.max_epochs as f64;

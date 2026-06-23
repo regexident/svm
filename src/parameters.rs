@@ -48,7 +48,11 @@ pub mod linear {
             if batch_size == 0 {
                 return Err(super::Error::ZeroBatchSize);
             }
-            Ok(Parameters { batch_size, c, tolerance })
+            Ok(Parameters {
+                batch_size,
+                c,
+                tolerance,
+            })
         }
 
         pub fn batch_size(&self) -> usize {
@@ -88,7 +92,11 @@ pub mod nonlinear {
             if batch_size == 0 {
                 return Err(super::Error::ZeroBatchSize);
             }
-            Ok(Parameters { batch_size, c, tolerance })
+            Ok(Parameters {
+                batch_size,
+                c,
+                tolerance,
+            })
         }
 
         pub fn batch_size(&self) -> usize {

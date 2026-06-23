@@ -9,7 +9,7 @@ pub mod simple;
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::gradient::nonlinear::Gradient;
+use crate::gradient::nonlinear::NonlinearGradient;
 use crate::policy::Action;
 
 /// A trait for non-linear optimization policies.
@@ -21,8 +21,8 @@ where
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Identifier>>,
-    ) -> Action<Option<Gradient<M::Identifier>>>;
+        gradient: Option<NonlinearGradient<M::Identifier>>,
+    ) -> Action<Option<NonlinearGradient<M::Identifier>>>;
 }
 
 /// Due to a [bug in the type inference](https://github.com/rust-lang/rust/issues/24735) one may
@@ -31,13 +31,16 @@ impl<M, F> Policy<M> for F
 where
     M: OptimizableModel,
     M::Example: NonlinearExample,
-    F: FnMut(&M, Option<Gradient<M::Identifier>>) -> Action<Option<Gradient<M::Identifier>>>,
+    F: FnMut(
+        &M,
+        Option<NonlinearGradient<M::Identifier>>,
+    ) -> Action<Option<NonlinearGradient<M::Identifier>>>,
 {
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Identifier>>,
-    ) -> Action<Option<Gradient<M::Identifier>>> {
+        gradient: Option<NonlinearGradient<M::Identifier>>,
+    ) -> Action<Option<NonlinearGradient<M::Identifier>>> {
         self(model, gradient)
     }
 }

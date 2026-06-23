@@ -9,7 +9,7 @@ pub mod perceptron;
 use crate::example::linear::LinearExample;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
-use crate::gradient::linear::Gradient;
+use crate::gradient::linear::LinearGradient;
 use crate::heuristic::linear::SampleSet;
 use crate::parameters::linear::Parameters;
 
@@ -24,5 +24,5 @@ where
         model: &M,
         sample_set: SampleSet<M::Identifier>,
         parameters: &Parameters,
-    ) -> Option<Gradient<M::Example>>;
+    ) -> Option<LinearGradient<M::Example>>;
 }

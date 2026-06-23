@@ -249,7 +249,8 @@ mod tests {
             },
         );
 
-        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model =
+            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
         let result = model.predict(&example);
@@ -266,7 +267,8 @@ mod tests {
         let labels = vec![TestLabel::A, TestLabel::B, TestLabel::C];
         let classifiers = HashMap::new();
 
-        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model =
+            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         // For 3 classes, should have 3 * 2 / 2 = 3 classifiers
         assert_eq!(model.num_classifiers(), 0); // Empty for this test

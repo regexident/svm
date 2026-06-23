@@ -7,9 +7,9 @@
 pub mod binary;
 pub mod multi;
 
-use std::hash::Hash;
 use crate::sampler::Sampler;
 use crate::topic::Topic;
+use std::hash::Hash;
 
 /// A trait for problems.
 pub trait Problem: Topic {

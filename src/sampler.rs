@@ -8,7 +8,6 @@ use std::hash::Hash;
 
 pub mod range;
 
-
 /// A trait for problem sampling.
 pub trait Sampler: Sized {
     type Identifier: Eq + Ord + Hash + Copy;

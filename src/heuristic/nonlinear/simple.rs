@@ -21,7 +21,6 @@ pub struct Heuristic {
     j: usize,
 }
 
-
 impl<M> super::Heuristic<M> for Heuristic
 where
     M: OptimizableModel,
@@ -32,13 +31,15 @@ where
         let labels = [lhs_label, rhs_label];
         let lhs_toggle = (self.i & 1) == 1;
         let lhs_label = labels[lhs_toggle as usize];
-        let lhs_sampler = model.sampler(lhs_label)
+        let lhs_sampler = model
+            .sampler(lhs_label)
             .expect("labels are from model.labels()");
         let lhs_identifier = lhs_sampler.one();
         let lhs_sample = model.sample(&lhs_identifier);
         if lhs_sample.violates_kkt(parameters) {
             let rhs_label = labels[(!lhs_toggle) as usize];
-            let rhs_sampler = model.sampler(rhs_label)
+            let rhs_sampler = model
+                .sampler(rhs_label)
                 .expect("labels are from model.labels()");
             let rhs_identifier = rhs_sampler.one();
             let rhs_sample = model.sample(&rhs_identifier);

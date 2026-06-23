@@ -7,11 +7,11 @@
 use std::fmt;
 
 use crate::label::multi::MultiLabel;
+use crate::problem::Problem as _;
 use crate::problem::binary::BinaryProblem;
 use crate::problem::multi::MultiProblem;
-use crate::problem::Problem as _;
-use crate::topic::binary::BinaryTopic;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 
 /// Binary problem that borrows its examples.
 pub struct Problem<'a, P>
@@ -30,10 +30,7 @@ where
 {
     pub fn from(problem: &'a P, labels: (P::Label, P::Label)) -> Self {
         assert!(labels.0 != labels.1);
-        Problem {
-            problem,
-            labels,
-        }
+        Problem { problem, labels }
     }
 }
 
@@ -96,12 +93,14 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{{ ")?;
-        let lhs_count = self.identifiers(&self.labels.0)
+        let lhs_count = self
+            .identifiers(&self.labels.0)
             .expect("labels are known to exist in the problem")
             .into_iter()
             .count();
         write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count)?;
-        let rhs_count = self.identifiers(&self.labels.1)
+        let rhs_count = self
+            .identifiers(&self.labels.1)
             .expect("labels are known to exist in the problem")
             .into_iter()
             .count();

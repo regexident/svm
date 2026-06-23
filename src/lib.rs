@@ -28,7 +28,6 @@
 //! ```
 //!
 
-
 /// Helper macro to create dense vectors for tests and examples
 #[macro_export]
 macro_rules! dense_vec {

@@ -39,13 +39,13 @@ fn main() {
         train_labels.push(Label::Inclusive(2));
     }
 
-    println!("Training SVC on {} examples across 3 classes...", train_examples.len());
+    println!(
+        "Training SVC on {} examples across 3 classes...",
+        train_examples.len()
+    );
 
     // Create and train SVC with RBF kernel
-    let mut svc = SVC::rbf(0.5)
-        .c(1.0)
-        .tolerance(0.001)
-        .max_passes(100);
+    let mut svc = SVC::rbf(0.5).c(1.0).tolerance(0.001).max_passes(100);
 
     svc.fit(train_examples.clone(), train_labels.clone())
         .expect("Training failed");
@@ -83,7 +83,11 @@ fn main() {
             predicted_class,
             confidence * 100.0,
             expected,
-            if predicted_class == expected { "✓" } else { "✗" }
+            if predicted_class == expected {
+                "✓"
+            } else {
+                "✗"
+            }
         );
     }
 
@@ -104,7 +108,12 @@ fn main() {
             Label::Inclusive(c) => c,
             Label::Exclusive(_) => panic!("Unexpected exclusive label"),
         };
-        println!("  Example {} -> Class {} (confidence: {:.2}%)", i, class, conf * 100.0);
+        println!(
+            "  Example {} -> Class {} (confidence: {:.2}%)",
+            i,
+            class,
+            conf * 100.0
+        );
     }
 
     println!("\nExample complete!");

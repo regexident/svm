@@ -2,10 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use std::hash::Hash;
 use crate::cache::Cache;
 use crate::example::nonlinear::NonlinearExample;
 use crate::kernel::Kernel;
+use std::hash::Hash;
 
 pub struct Input<'a, I, E, K, C>
 where
@@ -56,11 +56,6 @@ impl Kernels {
         if eta >= 0.0 {
             return None;
         }
-        Some(Output {
-            eta,
-            ii,
-            ij,
-            jj,
-        })
+        Some(Output { eta, ii, ij, jj })
     }
 }

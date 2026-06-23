@@ -9,7 +9,7 @@ pub mod simple;
 use crate::example::linear::LinearExample;
 use crate::model::binary::linear::LinearBinaryModel;
 
-use crate::gradient::linear::Gradient;
+use crate::gradient::linear::LinearGradient;
 use crate::policy::Action;
 
 /// A trait for linear optimization policies.
@@ -21,8 +21,8 @@ where
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Example>>,
-    ) -> Action<Option<Gradient<M::Example>>>;
+        gradient: Option<LinearGradient<M::Example>>,
+    ) -> Action<Option<LinearGradient<M::Example>>>;
 }
 
 /// Due to a [bug in the type inference](https://github.com/rust-lang/rust/issues/24735) one may
@@ -31,13 +31,13 @@ impl<M, F> LinearPolicy<M> for F
 where
     M: LinearBinaryModel,
     M::Example: LinearExample,
-    F: FnMut(&M, Option<Gradient<M::Example>>) -> Action<Option<Gradient<M::Example>>>,
+    F: FnMut(&M, Option<LinearGradient<M::Example>>) -> Action<Option<LinearGradient<M::Example>>>,
 {
     fn eval(
         &mut self,
         model: &M,
-        gradient: Option<Gradient<M::Example>>,
-    ) -> Action<Option<Gradient<M::Example>>> {
+        gradient: Option<LinearGradient<M::Example>>,
+    ) -> Action<Option<LinearGradient<M::Example>>> {
         self(model, gradient)
     }
 }

@@ -100,12 +100,10 @@ where
     ///
     /// This is useful for debugging or analyzing individual binary classifiers.
     pub fn predict_for_class(&self, example: &E, label: &L) -> Option<(Label, f64)> {
-        self.classifiers
-            .get(label)
-            .map(|classifier| {
-                let (binary_label, confidence) = classifier.predict(example);
-                (*binary_label, confidence)
-            })
+        self.classifiers.get(label).map(|classifier| {
+            let (binary_label, confidence) = classifier.predict(example);
+            (*binary_label, confidence)
+        })
     }
 }
 
@@ -215,7 +213,8 @@ mod tests {
         // C vs rest: margin = 1.0
         classifiers.insert(TestLabel::C, MockBinaryModel { margin: 1.0 });
 
-        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model =
+            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
         let (predicted, confidence) = model.predict(&example);
@@ -233,7 +232,8 @@ mod tests {
         classifiers.insert(TestLabel::A, MockBinaryModel { margin: 3.0 });
         classifiers.insert(TestLabel::B, MockBinaryModel { margin: -1.0 });
 
-        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model =
+            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         let example = TestExample { value: 1.0 };
         let margins = model.decision_function(&example);
@@ -247,7 +247,8 @@ mod tests {
         let labels = vec![TestLabel::A, TestLabel::B, TestLabel::C];
         let classifiers = HashMap::new();
 
-        let model = Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
+        let model =
+            Model::<TestLabel, TestExample, MockKernel, MockBinaryModel>::new(labels, classifiers);
 
         // For 3 classes, should have 3 classifiers
         assert_eq!(model.num_classifiers(), 0); // Empty for this test

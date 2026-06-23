@@ -8,11 +8,11 @@ use std::fmt;
 
 use crate::example::linear::LinearExample;
 use crate::label::binary::BinaryLabel;
-use crate::model::binary::linear::LinearBinaryModel;
 use crate::model::binary::BinaryModel;
+use crate::model::binary::linear::LinearBinaryModel;
 use crate::problem::binary::BinaryProblem;
-use crate::topic::binary::BinaryTopic;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 use crate::weights::Weights;
 
 use crate::model::binary::linear::borrowed::Model as BorrowedModel;
