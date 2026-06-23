@@ -34,7 +34,7 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use crate::cache::hashmap::Cache;
+use crate::cache::hashmap::HashMapCache;
 use crate::example::Example;
 use crate::heuristic::nonlinear::working_set::Heuristic as WorkingSetHeuristic;
 use crate::kernel::Kernel;
@@ -62,9 +62,15 @@ pub struct SVC<K> {
 
 /// Type-erased model trait for internal use.
 trait SVCModel: Send + Sync {
-    fn predict_erased(&self, example: &dyn std::any::Any) -> Result<(Box<dyn std::any::Any>, f64), Error>;
+    fn predict_erased(
+        &self,
+        example: &dyn std::any::Any,
+    ) -> Result<(Box<dyn std::any::Any>, f64), Error>;
     #[allow(clippy::type_complexity)]
-    fn predict_batch_erased(&self, examples: &dyn std::any::Any) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error>;
+    fn predict_batch_erased(
+        &self,
+        examples: &dyn std::any::Any,
+    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error>;
 }
 
 /// Concrete model wrapper.
@@ -86,15 +92,19 @@ where
     K: Kernel<E> + Send + Sync + 'static,
     M: BinaryModel<Label = L, Example = E> + Send + Sync + 'static,
 {
-    fn predict_erased(&self, example: &dyn std::any::Any) -> Result<(Box<dyn std::any::Any>, f64), Error> {
-        let example = example
-            .downcast_ref::<E>()
-            .ok_or(Error::TypeMismatch)?;
+    fn predict_erased(
+        &self,
+        example: &dyn std::any::Any,
+    ) -> Result<(Box<dyn std::any::Any>, f64), Error> {
+        let example = example.downcast_ref::<E>().ok_or(Error::TypeMismatch)?;
         let (label, confidence) = self.model.predict(example).ok_or(Error::ModelNotTrained)?;
         Ok((Box::new(label.clone()), confidence))
     }
 
-    fn predict_batch_erased(&self, examples: &dyn std::any::Any) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error> {
+    fn predict_batch_erased(
+        &self,
+        examples: &dyn std::any::Any,
+    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error> {
         let examples = examples
             .downcast_ref::<Vec<E>>()
             .ok_or(Error::TypeMismatch)?;
@@ -156,11 +166,7 @@ impl<K> SVC<K> {
     /// Accepts training `examples` and their corresponding `labels`.
     /// Returns `Ok(&mut self)` on success (allowing method chaining), or `Err` if
     /// examples and labels have different lengths or the data is empty.
-    pub fn fit<E, L>(
-        &mut self,
-        examples: Vec<E>,
-        labels: Vec<L>,
-    ) -> Result<&mut Self, Error>
+    pub fn fit<E, L>(&mut self, examples: Vec<E>, labels: Vec<L>) -> Result<&mut Self, Error>
     where
         E: Example + Clone + Send + Sync + 'static,
         L: MultiLabel + Clone + fmt::Debug + Ord + Send + Sync + 'static,
@@ -182,7 +188,7 @@ impl<K> SVC<K> {
 
         // Create optimizer with production defaults
         let heuristic = WorkingSetHeuristic::default();
-        let cache = Cache::default();
+        let cache = HashMapCache::default();
         let step = Step::new(cache);
         let policy = Policy::new(self.max_passes);
         let binary_optimizer = BinaryOptimizer::new(heuristic, step, policy);
@@ -216,9 +222,7 @@ impl<K> SVC<K> {
     {
         let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
         let (label_any, confidence) = model.predict_erased(example as &dyn std::any::Any)?;
-        let label = label_any
-            .downcast::<L>()
-            .map_err(|_| Error::TypeMismatch)?;
+        let label = label_any.downcast::<L>().map_err(|_| Error::TypeMismatch)?;
         Ok((*label, confidence))
     }
 
@@ -241,9 +245,7 @@ impl<K> SVC<K> {
         predictions
             .into_iter()
             .map(|(label_any, conf)| {
-                let label = label_any
-                    .downcast::<L>()
-                    .map_err(|_| Error::TypeMismatch)?;
+                let label = label_any.downcast::<L>().map_err(|_| Error::TypeMismatch)?;
                 Ok((*label, conf))
             })
             .collect()
@@ -278,11 +280,7 @@ impl<K> SVC<K> {
     }
 
     /// Helper to build a multi-class problem from examples and labels.
-    fn build_problem<E, L>(
-        &self,
-        examples: Vec<E>,
-        labels: Vec<L>,
-    ) -> Result<Problem<L, E>, Error>
+    fn build_problem<E, L>(&self, examples: Vec<E>, labels: Vec<L>) -> Result<Problem<L, E>, Error>
     where
         E: Example,
         L: MultiLabel,
@@ -290,10 +288,7 @@ impl<K> SVC<K> {
         // Group examples by label
         let mut label_to_examples: HashMap<L, Vec<E>> = HashMap::new();
         for (example, label) in examples.into_iter().zip(labels) {
-            label_to_examples
-                .entry(label)
-                .or_default()
-                .push(example);
+            label_to_examples.entry(label).or_default().push(example);
         }
 
         // Convert to vector of (label, examples) pairs

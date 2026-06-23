@@ -13,8 +13,8 @@ use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
 use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
 use crate::model::multi::one_vs_one::Model as OneVsOneModel;
 use crate::parameters::nonlinear::Parameters;
-use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
 use crate::problem::Problem;
+use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
 use crate::topic::multi::MultiTopic;
 
 /// One-vs-one multi-class optimizer.
@@ -49,7 +49,9 @@ impl<O> Optimizer<O> {
         P::Label: MultiLabel + Ord,
         P::Example: NonlinearExample + Clone + 'static,
         K: Kernel<P::Example> + Clone + 'static,
-        O: for<'a> crate::optimizer::nonlinear::Optimizer<BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>>,
+        O: for<'a> crate::optimizer::nonlinear::Optimizer<
+                BorrowedBinaryModel<'a, OwnedBinaryProblem<P::Label, P::Example>, K>,
+            >,
     {
         let labels: Vec<P::Label> = problem.labels().into_iter().collect();
         let mut classifiers = HashMap::new();
@@ -65,10 +67,12 @@ impl<O> Optimizer<O> {
                 let mut examples_j = Vec::new();
 
                 for label in &labels {
-                    let identifiers = problem.identifiers(label)
+                    let identifiers = problem
+                        .identifiers(label)
                         .expect("label is from problem.labels()");
                     for identifier in identifiers {
-                        let example = problem.example(&identifier)
+                        let example = problem
+                            .example(&identifier)
                             .expect("identifier is from problem.identifiers()")
                             .clone();
                         if label == label_i {
@@ -106,14 +110,14 @@ mod tests {
 
     #[test]
     fn test_optimizer_creation() {
-        use crate::cache::hashmap::Cache;
+        use crate::cache::hashmap::HashMapCache;
         use crate::heuristic::nonlinear::simple::Heuristic;
+        use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
         use crate::policy::nonlinear::simple::Policy;
         use crate::step::nonlinear::smo::Step;
-        use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
 
         let heuristic = Heuristic::default();
-        let cache: Cache<usize> = Cache::default();
+        let cache: HashMapCache<usize> = HashMapCache::default();
         let step = Step::new(cache);
         let policy = Policy::new(100);
         let binary_optimizer = SMOOptimizer::new(heuristic, step, policy);

@@ -9,10 +9,10 @@ mod bias;
 mod bounds;
 mod kernels;
 
-use std::hash::Hash;
 use crate::cache::Cache;
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
+use std::hash::Hash;
 
 use crate::gradient::nonlinear::Gradient;
 use crate::heuristic::nonlinear::SampleSet;
@@ -22,7 +22,9 @@ use crate::parameters::nonlinear::Parameters;
 use crate::step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
 use crate::step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
 use crate::step::nonlinear::smo::bounds::{Bounds, Input as BoundsInput, Output as BoundsOutput};
-use crate::step::nonlinear::smo::kernels::{Input as KernelsInput, Kernels, Output as KernelsOutput};
+use crate::step::nonlinear::smo::kernels::{
+    Input as KernelsInput, Kernels, Output as KernelsOutput,
+};
 
 /// Non-linear optimization step based on Sequential Minimal Optimization.
 #[derive(Default)]
@@ -74,9 +76,11 @@ where
             margins,
         } = sample_set;
         let examples = (
-            model.example(&identifiers.0)
+            model
+                .example(&identifiers.0)
                 .expect("identifier is from the heuristic's sample set"),
-            model.example(&identifiers.1)
+            model
+                .example(&identifiers.1)
                 .expect("identifier is from the heuristic's sample set"),
         );
 
@@ -141,10 +145,10 @@ mod test {
 
     use super::*;
 
-    use crate::model::binary::BinaryModel;
     use super::super::Step as _;
+    use crate::model::binary::BinaryModel;
 
-    use crate::cache::hashmap::Cache;
+    use crate::cache::hashmap::HashMapCache;
     use crate::gradient::nonlinear::Gradient;
     use crate::heuristic::nonlinear::{Sample, SampleSet};
     use crate::kernel::rbf::Kernel;
@@ -152,8 +156,8 @@ mod test {
     use crate::lagrange::Multiplier;
     use crate::model::binary::nonlinear::borrowed::Model;
     use crate::parameters::nonlinear::Parameters;
-    use crate::problem::binary::owned::Problem;
     use crate::problem::Problem as _;
+    use crate::problem::binary::owned::Problem;
     use vectors::dense::DenseVec;
 
     #[test]
@@ -213,23 +217,35 @@ mod test {
             for identifiers in subject.choices {
                 let kernel = Kernel::new(0.5);
                 let model = Model::default(&problem, kernel);
-                let cache = Cache::default();
+                let cache = HashMapCache::default();
                 let mut step = Step::new(cache);
                 let lhs_identifier = identifiers.0;
                 let lhs_sample = Sample {
-                    sign: model.sign(model.label(&identifiers.0)
-                        .expect("identifier is from a valid problem")),
+                    sign: model.sign(
+                        model
+                            .label(&identifiers.0)
+                            .expect("identifier is from a valid problem"),
+                    ),
                     alpha: 0.0,
-                    margin: model.margin(model.example(&identifiers.0)
-                        .expect("identifier is from a valid problem")),
+                    margin: model.margin(
+                        model
+                            .example(&identifiers.0)
+                            .expect("identifier is from a valid problem"),
+                    ),
                 };
                 let rhs_identifier = identifiers.1;
                 let rhs_sample = Sample {
-                    sign: model.sign(model.label(&identifiers.1)
-                        .expect("identifier is from a valid problem")),
+                    sign: model.sign(
+                        model
+                            .label(&identifiers.1)
+                            .expect("identifier is from a valid problem"),
+                    ),
                     alpha: 0.0,
-                    margin: model.margin(model.example(&identifiers.1)
-                        .expect("identifier is from a valid problem")),
+                    margin: model.margin(
+                        model
+                            .example(&identifiers.1)
+                            .expect("identifier is from a valid problem"),
+                    ),
                 };
                 let identifiers = (lhs_identifier, rhs_identifier);
                 let samples = (lhs_sample, rhs_sample);

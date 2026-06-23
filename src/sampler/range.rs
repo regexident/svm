@@ -8,21 +8,18 @@ use std::ops::Range;
 
 use rand::{self, Rng, seq};
 
-
 /// Sampler for models with range-based identifier-sets.
-pub struct Sampler {
+pub struct RangeSampler {
     identifiers: Range<usize>,
 }
 
-impl Sampler {
+impl RangeSampler {
     pub fn new(identifiers: Range<usize>) -> Self {
-        Sampler {
-            identifiers,
-        }
+        RangeSampler { identifiers }
     }
 }
 
-impl super::Sampler for Sampler {
+impl super::Sampler for RangeSampler {
     type Identifier = usize;
 
     fn len(&self) -> usize {

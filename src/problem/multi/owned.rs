@@ -11,14 +11,14 @@ use std::ops::Range;
 
 use crate::example::Example;
 use crate::label::multi::MultiLabel;
+use crate::problem::Problem as _;
 use crate::problem::meta::MetaProblem;
 use crate::problem::multi::MultiProblem;
-use crate::problem::Problem as _;
-use crate::topic::multi::MultiTopic;
 use crate::topic::Topic;
+use crate::topic::multi::MultiTopic;
 
 use crate::problem::binary::borrowed::Problem as BinaryProblem;
-use crate::sampler::range::Sampler;
+use crate::sampler::range::RangeSampler;
 
 /// Problem that owns its examples.
 pub struct Problem<L, E>
@@ -88,7 +88,7 @@ where
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
-    type Sampler = Sampler;
+    type Sampler = RangeSampler;
 
     fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         self.label_ranges.get(label).cloned()
@@ -97,9 +97,7 @@ where
     fn label(&self, identifier: &Self::Identifier) -> Option<&Self::Label> {
         self.label_ranges
             .iter()
-            .find(|&(_, range)| {
-                range.contains(identifier)
-            })
+            .find(|&(_, range)| range.contains(identifier))
             .map(|(label, _)| label)
     }
 
@@ -112,7 +110,9 @@ where
     }
 
     fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
-        self.label_ranges.get(label).map(|range| Sampler::new(range.clone()))
+        self.label_ranges
+            .get(label)
+            .map(|range| RangeSampler::new(range.clone()))
     }
 }
 
@@ -155,7 +155,8 @@ where
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{{ ")?;
         for label in self.labels() {
-            let count = self.identifiers(&label)
+            let count = self
+                .identifiers(&label)
                 .expect("label is from self.labels() so it is guaranteed valid")
                 .count();
             write!(f, "{:?}: {:?}, ", label, count)?;
@@ -208,20 +209,14 @@ mod tests {
     #[test]
     fn multi_problem_range_boundaries() {
         // Create examples for two classes with different counts
-        let class_a = vec![
-            TestExample { value: 1.0 },
-            TestExample { value: 2.0 },
-        ];
+        let class_a = vec![TestExample { value: 1.0 }, TestExample { value: 2.0 }];
         let class_b = vec![
             TestExample { value: 3.0 },
             TestExample { value: 4.0 },
             TestExample { value: 5.0 },
         ];
 
-        let problem = Problem::new(vec![
-            (TestLabel::A, class_a),
-            (TestLabel::B, class_b),
-        ]);
+        let problem = Problem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
 
         // Verify ranges are correct
         let range_a = problem.identifiers(&TestLabel::A).unwrap();
@@ -295,10 +290,7 @@ mod tests {
         let class_a = vec![TestExample { value: 1.0 }];
         let class_b = vec![TestExample { value: 2.0 }];
 
-        let problem = Problem::new(vec![
-            (TestLabel::A, class_a),
-            (TestLabel::B, class_b),
-        ]);
+        let problem = Problem::new(vec![(TestLabel::A, class_a), (TestLabel::B, class_b)]);
 
         assert_eq!(problem.identifiers(&TestLabel::A).unwrap().len(), 1);
         assert_eq!(problem.identifiers(&TestLabel::B).unwrap().len(), 1);

@@ -9,14 +9,14 @@
 
 use std::collections::HashSet;
 
-use suvema::cache::hashmap::Cache;
+use suvema::cache::hashmap::HashMapCache;
 use suvema::example::Example;
 use suvema::heuristic::nonlinear::working_set::Heuristic;
 use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
-use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::optimizer::nonlinear::Optimizer as _;
+use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -94,11 +94,7 @@ impl SubgraphKernel {
         let counts2 = g2.atom_counts();
 
         // Collect all atom types
-        let all_atoms: HashSet<String> = counts1
-            .keys()
-            .chain(counts2.keys())
-            .cloned()
-            .collect();
+        let all_atoms: HashSet<String> = counts1.keys().chain(counts2.keys()).cloned().collect();
 
         // Compute normalized similarity
         let mut total_min = 0;
@@ -171,10 +167,7 @@ fn main() {
             Label::Positive,
             vec![
                 // Ethane: C-C
-                MolecularGraph::new(
-                    vec!["C".to_string(), "C".to_string()],
-                    vec![(0, 1)],
-                ),
+                MolecularGraph::new(vec!["C".to_string(), "C".to_string()], vec![(0, 1)]),
                 // Propane: C-C-C
                 MolecularGraph::new(
                     vec!["C".to_string(), "C".to_string(), "C".to_string()],
@@ -186,10 +179,7 @@ fn main() {
             Label::Negative,
             vec![
                 // Methanol: C-OH
-                MolecularGraph::new(
-                    vec!["C".to_string(), "O".to_string()],
-                    vec![(0, 1)],
-                ),
+                MolecularGraph::new(vec!["C".to_string(), "O".to_string()], vec![(0, 1)]),
                 // Ethanol: C-C-OH
                 MolecularGraph::new(
                     vec!["C".to_string(), "C".to_string(), "O".to_string()],
@@ -202,7 +192,7 @@ fn main() {
     // Set up the optimizer
     let mut optimizer = Optimizer::new(
         Heuristic::default(),
-        Step::new(Cache::default()),
+        Step::new(HashMapCache::default()),
         Policy::default(),
     );
 
@@ -210,7 +200,10 @@ fn main() {
     let kernel = SubgraphKernel::new(0.5, 0.5);
 
     // Train the model
-    let model = optimizer.optimize(Model::default(&problem, kernel), Parameters::new(2, 1.0, 0.0001).unwrap());
+    let model = optimizer.optimize(
+        Model::default(&problem, kernel),
+        Parameters::new(2, 1.0, 0.0001).unwrap(),
+    );
 
     println!("Training complete!");
     println!("Model: {:?}", model);

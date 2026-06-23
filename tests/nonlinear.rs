@@ -15,18 +15,18 @@ mod nonlinear {
     use suvema::model::binary::BinaryModel;
     use suvema::model::binary::nonlinear::NonlinearBinaryModel;
 
-    use suvema::cache::hashmap::Cache;
+    use suvema::cache::hashmap::HashMapCache;
     use suvema::heuristic::nonlinear::simple::Heuristic;
     use suvema::optimizer::nonlinear::Optimizer as _;
-    
+
     use suvema::kernel::rbf::Kernel;
     use suvema::label::binary::Label;
     use suvema::model::binary::nonlinear::borrowed::Model;
     use suvema::optimizer::nonlinear::smo::Optimizer;
     use suvema::parameters::nonlinear::Parameters;
     use suvema::policy::nonlinear::simple::Policy;
-    use suvema::problem::binary::owned::Problem;
     use suvema::problem::Problem as _;
+    use suvema::problem::binary::owned::Problem;
 
     use suvema::step::nonlinear::smo::Step;
 
@@ -55,15 +55,12 @@ mod nonlinear {
         let model = Model::default(&problem, kernel);
 
         let heuristic = Heuristic::default();
-        let step = Step::new(Cache::default());
+        let step = Step::new(HashMapCache::default());
         let max_passes = 1000;
         let policy = Policy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
 
-        let result = optimizer.optimize(
-            model,
-            Parameters::new(2, 2.0, 0.0001).unwrap(),
-        );
+        let result = optimizer.optimize(model, Parameters::new(2, 2.0, 0.0001).unwrap());
 
         let mut valid_positives = 0;
         for positive in positives.iter() {

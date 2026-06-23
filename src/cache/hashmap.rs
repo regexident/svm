@@ -4,41 +4,40 @@
 
 //! Simple implementation of a bounded cache based on stdlib's `HashMap`.
 
-use std::hash::Hash;
 use std::collections::HashMap;
-
+use std::hash::Hash;
 
 /// Simple implementation of a bounded cache based on stdlib's `HashMap`.
 ///
 /// When the cache reaches its capacity, the oldest entry (in insertion order)
 /// is evicted to make room for new entries. A capacity of `0` means unbounded.
-pub struct Cache<I: Eq + Ord + Hash + Copy> {
+pub struct HashMapCache<I: Eq + Ord + Hash + Copy> {
     map: HashMap<(I, I), f64>,
     capacity: usize,
 }
 
-impl<I: Eq + Ord + Hash + Copy> Cache<I> {
+impl<I: Eq + Ord + Hash + Copy> HashMapCache<I> {
     /// Creates a new cache with the given capacity.
     ///
     /// A capacity of `0` means unbounded.
     pub fn with_capacity(capacity: usize) -> Self {
-        Cache {
+        HashMapCache {
             map: HashMap::new(),
             capacity,
         }
     }
 }
 
-impl<I: Eq + Ord + Hash + Copy> Default for Cache<I> {
+impl<I: Eq + Ord + Hash + Copy> Default for HashMapCache<I> {
     fn default() -> Self {
-        Cache {
+        HashMapCache {
             map: HashMap::new(),
             capacity: 0,
         }
     }
 }
 
-impl<I> super::Cache for Cache<I>
+impl<I> super::Cache for HashMapCache<I>
 where
     I: Eq + Ord + Hash + Copy,
 {
@@ -55,10 +54,13 @@ where
         };
 
         // Evict one entry if at capacity and key is not already cached
-        if self.capacity > 0 && self.map.len() >= self.capacity && !self.map.contains_key(&key)
-            && let Some(k) = self.map.keys().next().cloned() {
-                self.map.remove(&k);
-            }
+        if self.capacity > 0
+            && self.map.len() >= self.capacity
+            && !self.map.contains_key(&key)
+            && let Some(k) = self.map.keys().next().cloned()
+        {
+            self.map.remove(&k);
+        }
 
         *self.map.entry(key).or_insert_with(f)
     }
@@ -71,29 +73,26 @@ mod test {
     use super::*;
     use crate::cache::Cache as _;
 
-
     #[test]
     fn get_or_insert() {
-        let mut cache: Cache<usize> = Cache::default();
+        let mut cache: HashMapCache<usize> = HashMapCache::default();
         {
             // should call closure if key missing:
             let mut did_compute = false;
-            expect!(cache
-                .get_or_insert((12, 34), || {
-                    did_compute = true;
-                    12.34
-                }))
+            expect!(cache.get_or_insert((12, 34), || {
+                did_compute = true;
+                12.34
+            }))
             .to(be_equal_to(12.34));
             expect!(did_compute).to(be_true());
         }
         {
             // should not call closure if key exists:
             let mut did_compute = false;
-            expect!(cache
-                .get_or_insert((12, 34), || {
-                    did_compute = true;
-                    12.34
-                }))
+            expect!(cache.get_or_insert((12, 34), || {
+                did_compute = true;
+                12.34
+            }))
             .to(be_equal_to(12.34));
             expect!(did_compute).to(be_false());
         }

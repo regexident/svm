@@ -9,14 +9,14 @@
 
 use std::cmp;
 
-use suvema::cache::hashmap::Cache;
+use suvema::cache::hashmap::HashMapCache;
 use suvema::example::Example;
 use suvema::heuristic::nonlinear::working_set::Heuristic;
 use suvema::kernel::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
-use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::optimizer::nonlinear::Optimizer as _;
+use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -80,10 +80,10 @@ impl EditDistanceKernel {
                 let cost = if c1 == c2 { 0 } else { 1 };
                 matrix[i + 1][j + 1] = cmp::min(
                     cmp::min(
-                        matrix[i][j + 1] + 1,     // deletion
-                        matrix[i + 1][j] + 1,     // insertion
+                        matrix[i][j + 1] + 1, // deletion
+                        matrix[i + 1][j] + 1, // insertion
                     ),
-                    matrix[i][j] + cost,          // substitution
+                    matrix[i][j] + cost, // substitution
                 );
             }
         }
@@ -128,7 +128,7 @@ fn main() {
     // Set up the optimizer with working set heuristic
     let mut optimizer = Optimizer::new(
         Heuristic::default(),
-        Step::new(Cache::default()),
+        Step::new(HashMapCache::default()),
         Policy::default(),
     );
 
@@ -136,7 +136,10 @@ fn main() {
     let kernel = EditDistanceKernel::new(0.1);
 
     // Train the model
-    let model = optimizer.optimize(Model::default(&problem, kernel), Parameters::new(2, 1.0, 0.0001).unwrap());
+    let model = optimizer.optimize(
+        Model::default(&problem, kernel),
+        Parameters::new(2, 1.0, 0.0001).unwrap(),
+    );
 
     println!("Training complete!");
     println!("Model: {:?}", model);

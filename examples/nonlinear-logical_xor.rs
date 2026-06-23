@@ -3,16 +3,13 @@
 
 use suvema::dense_vec;
 
-
-
-
-use suvema::cache::hashmap::Cache;
+use suvema::cache::hashmap::HashMapCache;
 use suvema::heuristic::nonlinear::simple::Heuristic;
 use suvema::kernel::rbf::Kernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
-use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::optimizer::nonlinear::Optimizer as _;
+use suvema::optimizer::nonlinear::smo::Optimizer;
 use suvema::parameters::nonlinear::Parameters;
 use suvema::policy::nonlinear::simple::Policy;
 use suvema::problem::binary::owned::Problem;
@@ -21,7 +18,7 @@ use suvema::step::nonlinear::smo::Step;
 fn main() {
     let mut optimizer = Optimizer::new(
         Heuristic::default(),
-        Step::new(Cache::default()),
+        Step::new(HashMapCache::default()),
         Policy::default(),
     );
 

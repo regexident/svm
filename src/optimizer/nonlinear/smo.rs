@@ -7,8 +7,8 @@ use crate::heuristic::nonlinear::Heuristic;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::parameters::nonlinear::Parameters;
-use crate::policy::nonlinear::Policy;
 use crate::policy::Action;
+use crate::policy::nonlinear::Policy;
 use crate::step::nonlinear::Step;
 
 pub struct Optimizer<H, S, P> {
@@ -56,10 +56,10 @@ mod test {
 
     use super::*;
 
-    use crate::model::binary::BinaryModel;
     use super::super::Optimizer as _;
+    use crate::model::binary::BinaryModel;
 
-    use crate::cache::hashmap::Cache;
+    use crate::cache::hashmap::HashMapCache;
     use crate::heuristic::nonlinear::simple::Heuristic;
     use crate::kernel::rbf::Kernel;
     use crate::label::binary::Label;
@@ -93,7 +93,7 @@ mod test {
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
         let heuristic = Heuristic::default();
-        let cache = Cache::default();
+        let cache = HashMapCache::default();
         let step = Step::new(cache);
         let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
         let policy = Policy::new(max_passes);

@@ -9,12 +9,12 @@ use std::ops::Range;
 
 use crate::example::Example;
 use crate::label::binary::BinaryLabel;
-use crate::problem::binary::BinaryProblem;
 use crate::problem::Problem as _;
-use crate::topic::binary::BinaryTopic;
+use crate::problem::binary::BinaryProblem;
 use crate::topic::Topic;
+use crate::topic::binary::BinaryTopic;
 
-use crate::sampler::range::Sampler;
+use crate::sampler::range::RangeSampler;
 
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
@@ -78,7 +78,7 @@ where
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
-    type Sampler = Sampler;
+    type Sampler = RangeSampler;
 
     fn identifiers(&self, label: &Self::Label) -> Option<Self::Identifiers> {
         if self.labels.0 == *label {
@@ -110,9 +110,9 @@ where
 
     fn sampler(&self, label: &Self::Label) -> Option<Self::Sampler> {
         if *label == self.labels.0 {
-            Some(Sampler::new(self.ranges.0.clone()))
+            Some(RangeSampler::new(self.ranges.0.clone()))
         } else if *label == self.labels.1 {
-            Some(Sampler::new(self.ranges.1.clone()))
+            Some(RangeSampler::new(self.ranges.1.clone()))
         } else {
             None
         }
@@ -133,11 +133,13 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{{ ")?;
-        let lhs_count = self.identifiers(&self.labels.0)
+        let lhs_count = self
+            .identifiers(&self.labels.0)
             .expect("labels are known to exist in the problem")
             .count();
         write!(f, "{:?}: {:?}, ", self.labels.0, lhs_count)?;
-        let rhs_count = self.identifiers(&self.labels.1)
+        let rhs_count = self
+            .identifiers(&self.labels.1)
             .expect("labels are known to exist in the problem")
             .count();
         write!(f, "{:?}: {:?}, ", self.labels.1, rhs_count)?;
