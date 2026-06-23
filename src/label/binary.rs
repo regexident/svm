@@ -44,7 +44,7 @@ impl_label!(Label);
 
 impl Not for Label {
     type Output = Self;
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Self::Output {
         match self {
             Label::Positive => Label::Negative,

@@ -11,8 +11,8 @@ use identifier::Trait as IdentifierTrait;
 use model::binary::linear::optimizable::Trait as OptimizableLinearModelTrait;
 use model::binary::linear::Trait as LinearModelTrait;
 use model::binary::Trait as ModelTrait;
-use problem::Trait as ProblemTrait;
 use problem::binary::Trait as BinaryProblemTrait;
+use problem::Trait as ProblemTrait;
 use topic::binary::Trait as BinaryTopicTrait;
 use topic::Trait as TopicTrait;
 use weights::Trait as WeightsTrait;
@@ -21,8 +21,9 @@ use gradient::linear::Gradient;
 
 /// Linear binary model used for optimization.
 pub struct Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
     problem: &'a P,
     bias: f64,
@@ -30,10 +31,11 @@ pub struct Model<'a, P>
 }
 
 impl<'a, P> Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(problem: &'a P, bias: f64, weights: <P::Example as ExampleTrait>::Weights) -> Self {
         Model {
             problem: problem,
@@ -42,7 +44,7 @@ impl<'a, P> Model<'a, P>
         }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn default(problem: &'a P) -> Self {
         Model {
             problem: problem,
@@ -53,94 +55,97 @@ impl<'a, P> Model<'a, P>
 }
 
 impl<'a, P> TopicTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
     type Label = P::Label;
     type Example = P::Example;
 }
 
 impl<'a, P> BinaryTopicTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         self.problem.labels()
     }
 }
 
 impl<'a, P> ProblemTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
     type Identifier = P::Identifier;
     type Identifiers = P::Identifiers;
     type Sampler = P::Sampler;
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         self.problem.identifiers(label)
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         self.problem.label(identifier)
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &Self::Example {
         self.problem.example(identifier)
     }
 
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         self.problem.sampler(label)
     }
 }
 
 impl<'a, P> BinaryProblemTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
 {
 }
 
 impl<'a, P> ModelTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn margin(&self, example: &P::Example) -> f64 {
         self.bias + self.weights.dot_product(example)
     }
 }
 
 impl<'a, P> LinearModelTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn bias(&self) -> f64 {
         self.bias
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn weights(&self) -> &<P::Example as ExampleTrait>::Weights {
         &self.weights
     }
 }
 
 impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait,
-          P::Identifier: IdentifierTrait,
-          P::Identifiers: Clone
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait<Scalar = f64>,
+    P::Identifier: IdentifierTrait,
+    P::Identifiers: Clone,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn update(&mut self, gradient: Gradient<Self::Example>) {
         let Gradient { bias, weights } = gradient;
         self.bias += bias;
@@ -149,9 +154,10 @@ impl<'a, P> OptimizableLinearModelTrait for Model<'a, P>
 }
 
 impl<'a, P> fmt::Debug for Model<'a, P>
-    where P: 'a + BinaryProblemTrait,
-          P::Example: ExampleTrait,
-          <P::Example as ExampleTrait>::Weights: fmt::Debug
+where
+    P: 'a + BinaryProblemTrait,
+    P::Example: ExampleTrait,
+    <P::Example as ExampleTrait>::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");
@@ -173,15 +179,15 @@ mod test {
     use label::binary::Label;
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use problem::binary::owned::Problem as OwnedProblem;
-    use vectors::DenseVector;
+    use vectors::dense::heap::DenseVector;
 
     type Example = DenseVector<f64>;
     type Problem = OwnedProblem<Label, Example>;
 
     #[test]
     fn new() {
-        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
-                                                 (Label::Negative, vec![]));
+        let problem: Problem =
+            OwnedProblem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
         let bias = 42.0;
         let weights = dense_vec![0.1, 0.2, 0.3];
         let subject = BorrowedModel::new(&problem, bias, weights.clone());
@@ -191,8 +197,8 @@ mod test {
 
     #[test]
     fn default() {
-        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
-                                                 (Label::Negative, vec![]));
+        let problem: Problem =
+            OwnedProblem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.bias).to(be_equal_to(0.0));
         expect!(subject.weights).to(be_equal_to(dense_vec![]));
@@ -200,16 +206,16 @@ mod test {
 
     #[test]
     fn bias() {
-        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
-                                                 (Label::Negative, vec![]));
+        let problem: Problem =
+            OwnedProblem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.bias()).to(be_equal_to(0.0));
     }
 
     #[test]
     fn weights() {
-        let problem: Problem = OwnedProblem::new((Label::Positive, vec![]),
-                                                 (Label::Negative, vec![]));
+        let problem: Problem =
+            OwnedProblem::new((Label::Positive, vec![]), (Label::Negative, vec![]));
         let subject = BorrowedModel::default(&problem);
         expect!(subject.weights()).to(be_equal_to(&dense_vec![]));
     }

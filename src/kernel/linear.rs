@@ -4,20 +4,20 @@
 
 //! Linear kernel.
 
+use example::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
-use example::vector::Trait as VectorTrait;
 
 /// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
 pub struct Kernel {}
 
 impl<E> KernelTrait<E> for Kernel
-    where E: VectorTrait
+where
+    E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
-        lhs.dot(rhs)
+        lhs.dot_product(rhs)
     }
 }
 
@@ -27,20 +27,16 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use vectors::Dot;
-    use example::vector::Trait as VectorTrait;
 
     use super::*;
 
     #[derive(Clone, Default)]
     struct TestExample;
 
-    impl ExampleTrait for TestExample {}
+    impl ExampleTrait for TestExample {
+        type Scalar = f64;
 
-    impl VectorTrait for TestExample {}
-
-    impl<'b> Dot<&'b TestExample> for TestExample {
-        fn dot(&self, _: &'b TestExample) -> f64 {
+        fn dot_product(&self, _: &TestExample) -> f64 {
             0.5
         }
     }

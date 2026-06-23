@@ -18,17 +18,19 @@ use lagrange::Multiplier as LagrangeMultiplier;
 /// by an optimization step in non-linear classification training.
 #[derive(Default, PartialEq)]
 pub struct Gradient<I>
-    where I: IdentifierTrait
+where
+    I: IdentifierTrait,
 {
     pub bias: f64,
     pub alphas: Vec<LagrangeMultiplier<I>>,
 }
 
 impl<I> Gradient<I>
-    where I: IdentifierTrait
+where
+    I: IdentifierTrait,
 {
     /// Creates a new Gradient with given `bias` and `alphas` delta values.
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(bias: f64, alphas: Vec<LagrangeMultiplier<I>>) -> Self {
         Gradient {
             bias: bias,
@@ -38,7 +40,8 @@ impl<I> Gradient<I>
 }
 
 impl<I> Mul<f64> for Gradient<I>
-    where I: IdentifierTrait
+where
+    I: IdentifierTrait,
 {
     type Output = Self;
 
@@ -49,7 +52,8 @@ impl<I> Mul<f64> for Gradient<I>
 }
 
 impl<I> MulAssign<f64> for Gradient<I>
-    where I: IdentifierTrait
+where
+    I: IdentifierTrait,
 {
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
@@ -60,12 +64,14 @@ impl<I> MulAssign<f64> for Gradient<I>
 }
 
 impl<I> fmt::Debug for Gradient<I>
-    where I: IdentifierTrait + fmt::Debug
+where
+    I: IdentifierTrait + fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");
         let _ = write!(f, "bias: {}, ", self.bias);
-        let strings: Vec<_> = self.alphas
+        let strings: Vec<_> = self
+            .alphas
             .iter()
             .map(|multiplier| format!("{:?}", multiplier))
             .collect();

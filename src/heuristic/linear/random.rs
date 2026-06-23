@@ -21,18 +21,18 @@ use heuristic::linear::{Parameters, SampleSet};
 pub struct Heuristic;
 
 impl Default for Heuristic {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn default() -> Self {
         Heuristic
     }
 }
 
 impl Trait for Heuristic {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
-        where M: ModelTrait,
-              M::Example: ExampleTrait
+    where
+        M: ModelTrait,
+        M::Example: ExampleTrait,
     {
         let sub_batch_size = parameters.batch_size / 2;
         let (lhs_label, rhs_label) = model.labels();
@@ -41,20 +41,14 @@ impl Trait for Heuristic {
         let rhs_sampler = model.sampler(rhs_label);
         let rhs_identifiers = rhs_sampler.multi(sub_batch_size);
         let count = cmp::min(lhs_identifiers.len(), rhs_identifiers.len());
-        let lhs = lhs_identifiers
-            .into_iter()
-            .take(count)
-            .map(|identifier| {
-                     let sample = model.sample(&identifier);
-                     (identifier, sample)
-                 });
-        let rhs = rhs_identifiers
-            .into_iter()
-            .take(count)
-            .map(|identifier| {
-                     let sample = model.sample(&identifier);
-                     (identifier, sample)
-                 });
+        let lhs = lhs_identifiers.into_iter().take(count).map(|identifier| {
+            let sample = model.sample(&identifier);
+            (identifier, sample)
+        });
+        let rhs = rhs_identifiers.into_iter().take(count).map(|identifier| {
+            let sample = model.sample(&identifier);
+            (identifier, sample)
+        });
         let mut samples = vec![];
         for (lhs, rhs) in lhs.zip(rhs) {
             samples.push(lhs);
@@ -78,7 +72,7 @@ mod test {
     use model::binary::linear::borrowed::Model;
     use parameters::linear::Parameters;
     use problem::binary::owned::Problem as OwnedProblem;
-    use vectors::DenseVector;
+    use vectors::dense::heap::DenseVector;
 
     type Example = DenseVector<f64>;
     type Problem = OwnedProblem<Label, Example>;

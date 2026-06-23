@@ -33,27 +33,27 @@ pub enum Label<T: Clone + Eq + Hash> {
 }
 
 impl<T> Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn path(&self) -> &Vec<T> {
         match *self {
-            Label::Inclusive(ref path) |
-            Label::Exclusive(ref path) => path,
+            Label::Inclusive(ref path) | Label::Exclusive(ref path) => path,
         }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn len(&self) -> usize {
         self.path().len()
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn common(&self, rhs: &Self) -> Option<Self> {
         let some = match (self, rhs) {
             (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) => Some((true, l, r)),
@@ -61,7 +61,8 @@ impl<T> Label<T>
             _ => None,
         };
         if let Some((inclusive, l, r)) = some {
-            let common_path: Vec<_> = l.iter()
+            let common_path: Vec<_> = l
+                .iter()
                 .zip(r.iter())
                 .take_while(|&(l, r)| l == r)
                 .map(|(v, _)| v.clone())
@@ -78,9 +79,10 @@ impl<T> Label<T>
 }
 
 impl<T> BinaryLabelTrait for Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         if self.len() < rhs.len() {
             return false;
@@ -102,25 +104,22 @@ impl<T> BinaryLabelTrait for Label<T>
 impl<T> MultiLabelTrait for Label<T> where T: Clone + Eq + Hash {}
 
 impl<T> Trait for Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn parent(&self) -> Option<Self> {
         match *self {
-            Label::Inclusive(ref path) => {
-                path[..]
-                    .split_last()
-                    .map(|(_, path)| Label::Inclusive(path.to_owned()))
-            }
-            Label::Exclusive(ref path) => {
-                path[..]
-                    .split_last()
-                    .map(|(_, path)| Label::Exclusive(path.to_owned()))
-            }
+            Label::Inclusive(ref path) => path[..]
+                .split_last()
+                .map(|(_, path)| Label::Inclusive(path.to_owned())),
+            Label::Exclusive(ref path) => path[..]
+                .split_last()
+                .map(|(_, path)| Label::Exclusive(path.to_owned())),
         }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn common_parent(&self, rhs: &Self) -> Option<Self> {
         if let Some(common) = self.common(rhs) {
             common.parent()
@@ -129,7 +128,7 @@ impl<T> Trait for Label<T>
         }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn is_parent_of(&self, rhs: &Self) -> bool {
         if let Some(common) = self.common(rhs) {
             (*self == common) && (self != rhs)
@@ -138,17 +137,18 @@ impl<T> Trait for Label<T>
         }
     }
 
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn is_child_of(&self, rhs: &Self) -> bool {
         rhs.is_parent_of(self)
     }
 }
 
 impl<T> Not for Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
     type Output = Label<T>;
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Label<T> {
         match self {
             Label::Inclusive(path) => Label::Exclusive(path),

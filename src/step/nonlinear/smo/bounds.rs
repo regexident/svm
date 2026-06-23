@@ -17,8 +17,7 @@ pub struct Output {
 pub struct Bounds;
 
 impl Bounds {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn calculate(input: Input) -> Option<Output> {
         let Input {
             c,
@@ -27,15 +26,21 @@ impl Bounds {
             alphas,
         } = input;
         let (low, high) = if equal_signs {
-            (0.0f64.max(alphas.0 + alphas.1 - c), c.min(alphas.0 + alphas.1))
+            (
+                0.0f64.max(alphas.0 + alphas.1 - c),
+                c.min(alphas.0 + alphas.1),
+            )
         } else {
-            (0.0f64.max(alphas.1 - alphas.0), c.min(c + alphas.1 - alphas.0))
+            (
+                0.0f64.max(alphas.1 - alphas.0),
+                c.min(c + alphas.1 - alphas.0),
+            )
         };
         if (low - high).abs() >= tolerance {
             Some(Output {
-                     low: low,
-                     high: high,
-                 })
+                low: low,
+                high: high,
+            })
         } else {
             None
         }

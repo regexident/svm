@@ -7,8 +7,8 @@
 use example::linear::Trait as ExampleTrait;
 use heuristic::linear::Trait as HeuristicTrait;
 use model::binary::linear::optimizable::Trait as ModelTrait;
-use parameters::linear::Parameters;
 use optimizer::linear::Trait;
+use parameters::linear::Parameters;
 use policy::linear::Trait as PolicyTrait;
 use step::linear::Trait as StepTrait;
 
@@ -21,7 +21,7 @@ pub struct Optimizer<H, S, P> {
 }
 
 impl<H, S, P> Optimizer<H, S, P> {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
@@ -32,13 +32,13 @@ impl<H, S, P> Optimizer<H, S, P> {
 }
 
 impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
-    where H: HeuristicTrait,
-          S: StepTrait<M>,
-          P: PolicyTrait<M>,
-          M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    H: HeuristicTrait,
+    S: StepTrait<M>,
+    P: PolicyTrait<M>,
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         assert!(parameters.batch_size >= 2);
         loop {
@@ -75,13 +75,13 @@ mod test {
     use parameters::linear::Parameters;
     use policy::linear::simple::Policy;
     use problem::binary::owned::Problem;
-    use vectors::DenseVector;
 
     struct DummyStep;
 
     impl<M> StepTrait<M> for DummyStep
-        where M: ModelTrait,
-              M::Example: ExampleTrait
+    where
+        M: ModelTrait,
+        M::Example: ExampleTrait,
     {
         fn eval(
             &mut self,
@@ -96,9 +96,11 @@ mod test {
     #[test]
     fn optimize() {
         let positives = vec![dense_vec![1.0, 1.0]];
-        let negatives = vec![dense_vec![0.0, 0.0],
-                             dense_vec![0.0, 1.0],
-                             dense_vec![1.0, 0.0]];
+        let negatives = vec![
+            dense_vec![0.0, 0.0],
+            dense_vec![0.0, 1.0],
+            dense_vec![1.0, 0.0],
+        ];
         let max_eta = 0.1;
         let max_epochs = 10;
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));

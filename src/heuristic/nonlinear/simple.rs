@@ -22,18 +22,18 @@ pub struct Heuristic {
 }
 
 impl Default for Heuristic {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn default() -> Self {
         Heuristic { i: 0, j: 0 }
     }
 }
 
 impl<M> Trait<M> for Heuristic
-    where M: NonlinearModelTrait,
-          M::Example: ExampleTrait
+where
+    M: NonlinearModelTrait,
+    M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
@@ -47,7 +47,10 @@ impl<M> Trait<M> for Heuristic
             let rhs_identifier = rhs_sampler.one();
             let rhs_sample = model.sample(&rhs_identifier);
             self.j += 1;
-            Some(SampleSet::new((lhs_identifier, rhs_identifier), (lhs_sample, rhs_sample)))
+            Some(SampleSet::new(
+                (lhs_identifier, rhs_identifier),
+                (lhs_sample, rhs_sample),
+            ))
         } else {
             self.i += 1;
             None

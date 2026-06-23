@@ -22,15 +22,16 @@ pub enum Label<T: Clone + Eq> {
 }
 
 impl<T> BinaryLabelTrait for Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn is_member_of(&self, rhs: &Self) -> bool {
         match (self, rhs) {
-            (&Label::Inclusive(ref l), &Label::Inclusive(ref r)) |
-            (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => l == r,
-            (&Label::Inclusive(ref l), &Label::Exclusive(ref r)) |
-            (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => l != r,
+            (&Label::Inclusive(ref l), &Label::Inclusive(ref r))
+            | (&Label::Exclusive(ref l), &Label::Exclusive(ref r)) => l == r,
+            (&Label::Inclusive(ref l), &Label::Exclusive(ref r))
+            | (&Label::Exclusive(ref l), &Label::Inclusive(ref r)) => l != r,
         }
     }
 }
@@ -38,10 +39,11 @@ impl<T> BinaryLabelTrait for Label<T>
 impl<T> Trait for Label<T> where T: BinaryLabelTrait {}
 
 impl<T> Not for Label<T>
-    where T: Clone + Eq + Hash
+where
+    T: Clone + Eq + Hash,
 {
     type Output = Label<T>;
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn not(self) -> Label<T> {
         match self {
             Label::Inclusive(value) => Label::Exclusive(value),

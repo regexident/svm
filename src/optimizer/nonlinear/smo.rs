@@ -8,8 +8,8 @@ use model::binary::nonlinear::optimizable::Trait as ModelTrait;
 use optimizer::nonlinear::Trait;
 
 use parameters::nonlinear::Parameters;
-use policy::Action;
 use policy::nonlinear::Trait as PolicyTrait;
+use policy::Action;
 use step::nonlinear::Trait as StepTrait;
 
 pub struct Optimizer<H, S, P> {
@@ -19,7 +19,7 @@ pub struct Optimizer<H, S, P> {
 }
 
 impl<H, S, P> Optimizer<H, S, P> {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(heuristic: H, step: S, policy: P) -> Self {
         Optimizer {
             heuristic: heuristic,
@@ -30,13 +30,13 @@ impl<H, S, P> Optimizer<H, S, P> {
 }
 
 impl<H, S, P, M> Trait<M> for Optimizer<H, S, P>
-    where H: HeuristicTrait<M>,
-          S: StepTrait<M>,
-          P: PolicyTrait<M>,
-          M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    H: HeuristicTrait<M>,
+    S: StepTrait<M>,
+    P: PolicyTrait<M>,
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
     fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
         loop {
             let sample_set = self.heuristic.apply(&model, &parameters);
@@ -72,23 +72,28 @@ mod test {
     use policy::nonlinear::simple::Policy;
     use problem::binary::owned::Problem;
     use step::nonlinear::smo::Step;
-    use vectors::DenseVector;
 
     #[test]
     fn optimize() {
-        let positives = vec![dense_vec![-0.4326, 1.1909],
-                             dense_vec![3.0000, 4.0000],
-                             dense_vec![0.1253, -0.0376],
-                             dense_vec![0.2877, 0.3273],
-                             dense_vec![-1.1465, 0.1746]];
-        let negatives = vec![dense_vec![1.8133, 2.1139],
-                             dense_vec![2.7258, 3.0668],
-                             dense_vec![1.4117, 2.0593],
-                             dense_vec![4.1832, 1.9044],
-                             dense_vec![1.8636, 1.1677]];
+        let positives = vec![
+            dense_vec![-0.4326, 1.1909],
+            dense_vec![3.0000, 4.0000],
+            dense_vec![0.1253, -0.0376],
+            dense_vec![0.2877, 0.3273],
+            dense_vec![-1.1465, 0.1746],
+        ];
+        let negatives = vec![
+            dense_vec![1.8133, 2.1139],
+            dense_vec![2.7258, 3.0668],
+            dense_vec![1.4117, 2.0593],
+            dense_vec![4.1832, 1.9044],
+            dense_vec![1.8636, 1.1677],
+        ];
         let max_passes = 100;
-        let problem = Problem::new((Label::Positive, positives.clone()),
-                                   (Label::Negative, negatives.clone()));
+        let problem = Problem::new(
+            (Label::Positive, positives.clone()),
+            (Label::Negative, negatives.clone()),
+        );
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
         let heuristic = Heuristic::default();

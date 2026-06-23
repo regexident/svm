@@ -18,10 +18,10 @@ use parameters::linear::Parameters;
 pub struct Step {}
 
 impl<M> Trait<M> for Step
-    where M: OptimizableLinearModelTrait,
-          M::Example: ExampleTrait
+where
+    M: OptimizableLinearModelTrait,
+    M::Example: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
     fn eval(
         &mut self,
         model: &M,
@@ -68,7 +68,6 @@ mod test {
     use model::binary::linear::borrowed::Model as BorrowedModel;
     use parameters::linear::Parameters;
     use problem::binary::owned::Problem;
-    use vectors::DenseVector;
 
     #[test]
     fn optimize() {
@@ -83,21 +82,27 @@ mod test {
             tolerance: 0.0001,
         };
         let sample_set = SampleSet {
-            samples: vec![(0,
-                           Sample {
-                               sign: 1.0,
-                               margin: 0.0,
-                           }),
-                          (1,
-                           Sample {
-                               sign: -1.0,
-                               margin: 0.0,
-                           })],
+            samples: vec![
+                (
+                    0,
+                    Sample {
+                        sign: 1.0,
+                        margin: 0.0,
+                    },
+                ),
+                (
+                    1,
+                    Sample {
+                        sign: -1.0,
+                        margin: 0.0,
+                    },
+                ),
+            ],
         };
         let gradient = step.eval(&model, sample_set, &parameters).unwrap();
         expect!(gradient).to(be_equal_to(Gradient {
-                                             bias: 0.0,
-                                             weights: dense_vec![0.0, 0.2, 0.4],
-                                         }));
+            bias: 0.0,
+            weights: dense_vec![0.0, 0.2, 0.4],
+        }));
     }
 }

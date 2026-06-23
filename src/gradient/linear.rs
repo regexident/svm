@@ -16,7 +16,8 @@ use example::linear::Trait as ExampleTrait;
 /// by an optimization step in linear classification training.
 #[derive(Default)]
 pub struct Gradient<E>
-    where E: ExampleTrait
+where
+    E: ExampleTrait,
 {
     /// Bias delta.
     pub bias: f64,
@@ -25,10 +26,11 @@ pub struct Gradient<E>
 }
 
 impl<E> Gradient<E>
-    where E: ExampleTrait
+where
+    E: ExampleTrait,
 {
     /// Creates a new Gradient with given `bias` and `weights` delta values.
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(bias: f64, weights: E::Weights) -> Self {
         Gradient {
             bias: bias,
@@ -38,8 +40,9 @@ impl<E> Gradient<E>
 }
 
 impl<E> Mul<f64> for Gradient<E>
-    where E: ExampleTrait,
-          E::Weights: MulAssign<f64>
+where
+    E: ExampleTrait,
+    E::Weights: MulAssign<f64>,
 {
     type Output = Self;
 
@@ -50,8 +53,9 @@ impl<E> Mul<f64> for Gradient<E>
 }
 
 impl<E> MulAssign<f64> for Gradient<E>
-    where E: ExampleTrait,
-          E::Weights: MulAssign<f64>
+where
+    E: ExampleTrait,
+    E::Weights: MulAssign<f64>,
 {
     fn mul_assign(&mut self, rhs: f64) {
         self.bias *= rhs;
@@ -60,18 +64,20 @@ impl<E> MulAssign<f64> for Gradient<E>
 }
 
 impl<E> PartialEq<Gradient<E>> for Gradient<E>
-    where E: ExampleTrait,
-          E::Weights: PartialEq
+where
+    E: ExampleTrait,
+    E::Weights: PartialEq,
 {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eq(&self, other: &Gradient<E>) -> bool {
         self.bias.eq(&other.bias) && self.weights.eq(&other.weights)
     }
 }
 
 impl<E> fmt::Debug for Gradient<E>
-    where E: ExampleTrait,
-          E::Weights: fmt::Debug
+where
+    E: ExampleTrait,
+    E::Weights: fmt::Debug,
 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         let _ = write!(f, "{{ ");
@@ -90,7 +96,7 @@ mod test {
 
     use std::iter::FromIterator;
 
-    use vectors::DenseVector;
+    use vectors::dense::heap::DenseVector;
 
     type Example = DenseVector<f64>;
 

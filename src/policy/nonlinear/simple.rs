@@ -20,7 +20,7 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(max_passes: usize) -> Self {
         Policy {
             passes: 0,
@@ -36,11 +36,11 @@ impl Default for Policy {
 }
 
 impl<M> Trait<M> for Policy
-    where M: ModelTrait,
-          M::Example: ExampleTrait
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(
         &mut self,
         _model: &M,

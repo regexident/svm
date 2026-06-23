@@ -27,7 +27,7 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
         Policy {
             max_eta: max_eta,
@@ -44,12 +44,12 @@ impl Default for Policy {
 }
 
 impl<M> Trait<M> for Policy
-    where M: ModelTrait,
-          M::Example: ExampleTrait,
-          <M::Example as ExampleTrait>::Weights: MulAssign<f64>
+where
+    M: ModelTrait,
+    M::Example: ExampleTrait,
+    <M::Example as ExampleTrait>::Weights: MulAssign<f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(
         &mut self,
         _model: &M,

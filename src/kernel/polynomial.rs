@@ -4,8 +4,8 @@
 
 //! Polynomial kernel.
 
+use example::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
-use example::vector::Trait as VectorTrait;
 
 /// Polynomial kernel.
 #[derive(Clone, PartialEq, Debug)]
@@ -17,7 +17,7 @@ pub struct Kernel {
 
 impl Kernel {
     /// Creates new kernel with given parameters.
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(gamma: f64, degree: f64, coeff: f64) -> Self {
         Kernel {
             gamma: gamma,
@@ -27,31 +27,31 @@ impl Kernel {
     }
 
     /// Returns kernel's `gamma` parameter
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
     /// Returns kernel's `degree` parameter
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_degree(&self) -> f64 {
         self.degree
     }
 
     /// Returns kernel's `coeff` parameter
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_coeff(&self) -> f64 {
         self.coeff
     }
 }
 
 impl<E> KernelTrait<E> for Kernel
-    where E: VectorTrait
+where
+    E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
-        (self.gamma * lhs.dot(rhs) + self.coeff).powf(self.degree)
+        (self.gamma * lhs.dot_product(rhs) + self.coeff).powf(self.degree)
     }
 }
 
@@ -61,21 +61,16 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use example::vector::Trait as VectorTrait;
-
-    use vectors::Dot;
 
     use super::*;
 
     #[derive(Clone, Default)]
     struct TestExample;
 
-    impl ExampleTrait for TestExample {}
+    impl ExampleTrait for TestExample {
+        type Scalar = f64;
 
-    impl VectorTrait for TestExample {}
-
-    impl<'b> Dot<&'b TestExample> for TestExample {
-        fn dot(&self, _: &'b TestExample) -> f64 {
+        fn dot_product(&self, _: &TestExample) -> f64 {
             0.5
         }
     }

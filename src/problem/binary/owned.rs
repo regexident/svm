@@ -4,8 +4,8 @@
 
 //! Problem that owns its examples.
 
-use std::ops::Range;
 use std::fmt;
+use std::ops::Range;
 
 use example::Trait as ExampleTrait;
 use label::binary::Trait as LabelTrait;
@@ -18,8 +18,9 @@ use sampler::range::Sampler;
 
 /// Binary problem that owns its examples.
 pub struct Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
     labels: (L, L),
     ranges: (Range<usize>, Range<usize>),
@@ -27,14 +28,15 @@ pub struct Problem<L, E>
 }
 
 impl<L, E> Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new<I>(lhs: (L, I), rhs: (L, I)) -> Self
-        where I: IntoIterator<Item = E>,
-              I::IntoIter: ExactSizeIterator
+    where
+        I: IntoIterator<Item = E>,
+        I::IntoIter: ExactSizeIterator,
     {
         let ((lhs_label, lhs_into_iter), (rhs_label, rhs_into_iter)) = (lhs, rhs);
         assert!(lhs_label != rhs_label);
@@ -52,34 +54,35 @@ impl<L, E> Problem<L, E>
 }
 
 impl<L, E> TopicTrait for Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
     type Label = L;
     type Example = E;
 }
 
 impl<L, E> BinaryTopicTrait for Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn labels(&self) -> (&Self::Label, &Self::Label) {
         (&self.labels.0, &self.labels.1)
     }
 }
 
 impl<L, E> ProblemTrait for Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
     type Identifier = usize;
     type Identifiers = Range<Self::Identifier>;
     type Sampler = Sampler;
 
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn identifiers(&self, label: &Self::Label) -> Self::Identifiers {
         if self.labels.0 == *label {
             self.ranges.0.clone()
@@ -90,8 +93,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn label(&self, identifier: &Self::Identifier) -> &Self::Label {
         if (self.ranges.0.start <= *identifier) && (self.ranges.0.end > *identifier) {
             &self.labels.0
@@ -102,8 +104,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn example(&self, identifier: &Self::Identifier) -> &E {
         if *identifier < self.examples.len() {
             &self.examples[*identifier]
@@ -112,8 +113,7 @@ impl<L, E> ProblemTrait for Problem<L, E>
         }
     }
 
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn sampler(&self, label: &Self::Label) -> Self::Sampler {
         if *label == self.labels.0 {
             Sampler::new(self.ranges.0.clone())
@@ -126,14 +126,16 @@ impl<L, E> ProblemTrait for Problem<L, E>
 }
 
 impl<L, E> BinaryProblemTrait for Problem<L, E>
-    where L: LabelTrait,
-          E: ExampleTrait
+where
+    L: LabelTrait,
+    E: ExampleTrait,
 {
 }
 
 impl<L, E> fmt::Debug for Problem<L, E>
-    where L: LabelTrait + fmt::Debug,
-          E: ExampleTrait + fmt::Debug
+where
+    L: LabelTrait + fmt::Debug,
+    E: ExampleTrait + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let _ = write!(f, "{{ ");

@@ -4,8 +4,8 @@
 
 //! Radial Basis Function kernel.
 
+use example::Trait as ExampleTrait;
 use kernel::Trait as KernelTrait;
-use example::vector::Trait as VectorTrait;
 
 /// Implementation of Radial Basis Function (RBF) kernel.
 ///
@@ -17,31 +17,36 @@ pub struct Kernel {
 
 impl Kernel {
     /// Creates new kernel with given parameters.
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn new(sigma: f64) -> Self {
-        Kernel { gamma: 1.0 / (2.0 * sigma * sigma) }
+        Kernel {
+            gamma: 1.0 / (2.0 * sigma * sigma),
+        }
     }
 
     /// Returns kernel's `gamma` parameter
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_gamma(&self) -> f64 {
         self.gamma
     }
 
     /// Returns kernel's `sigma` parameter
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     pub fn get_sigma(&self) -> f64 {
         (1.0 / (2.0 * self.gamma)).sqrt()
     }
 }
 
 impl<E> KernelTrait<E> for Kernel
-    where E: VectorTrait
+where
+    E: ExampleTrait<Scalar = f64>,
 {
-    #[cfg_attr(feature="flame_it", flame)]
-    #[cfg_attr(feature="inline_it", inline)]
+    #[cfg_attr(feature = "inline_it", inline)]
     fn eval(&self, lhs: &E, rhs: &E) -> f64 {
-        (-self.gamma * (lhs.dot(lhs) + rhs.dot(rhs) - 2.0 * lhs.dot(rhs))).exp()
+        let lhs_norm = lhs.dot_product(lhs);
+        let rhs_norm = rhs.dot_product(rhs);
+        let cross = lhs.dot_product(rhs);
+        (-self.gamma * (lhs_norm + rhs_norm - 2.0 * cross)).exp()
     }
 }
 
@@ -51,20 +56,16 @@ mod test {
 
     use example::Trait as ExampleTrait;
     use kernel::Trait as KernelTrait;
-    use vectors::Dot;
-    use example::vector::Trait as VectorTrait;
 
     use super::*;
 
     #[derive(Clone, Default)]
     struct TestExample;
 
-    impl ExampleTrait for TestExample {}
+    impl ExampleTrait for TestExample {
+        type Scalar = f64;
 
-    impl VectorTrait for TestExample {}
-
-    impl<'b> Dot<&'b TestExample> for TestExample {
-        fn dot(&self, _: &'b TestExample) -> f64 {
+        fn dot_product(&self, _: &TestExample) -> f64 {
             0.5
         }
     }
