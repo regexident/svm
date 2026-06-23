@@ -21,8 +21,8 @@ mod nonlinear {
 
     use vectors::DenseVector;
 
-    use suvema::model::binary::Trait as ModelTrait;
     use suvema::model::binary::nonlinear::Trait as NonlinearModelTrait;
+    use suvema::model::binary::Trait as ModelTrait;
     use suvema::optimizer::nonlinear::Trait;
     use suvema::problem::Trait as ProblemTrait;
 
@@ -39,19 +39,25 @@ mod nonlinear {
 
     #[test]
     fn svm_js() {
-        let positives = vec![dense_vec![-0.4326, 1.1909],
-                             dense_vec![3.0000, 4.0000],
-                             dense_vec![0.1253, -0.0376],
-                             dense_vec![0.2877, 0.3273],
-                             dense_vec![-1.1465, 0.1746]];
-        let negatives = vec![dense_vec![1.8133, 2.1139],
-                             dense_vec![2.7258, 3.0668],
-                             dense_vec![1.4117, 2.0593],
-                             dense_vec![4.1832, 1.9044],
-                             dense_vec![1.8636, 1.1677]];
+        let positives = vec![
+            dense_vec![-0.4326, 1.1909],
+            dense_vec![3.0000, 4.0000],
+            dense_vec![0.1253, -0.0376],
+            dense_vec![0.2877, 0.3273],
+            dense_vec![-1.1465, 0.1746],
+        ];
+        let negatives = vec![
+            dense_vec![1.8133, 2.1139],
+            dense_vec![2.7258, 3.0668],
+            dense_vec![1.4117, 2.0593],
+            dense_vec![4.1832, 1.9044],
+            dense_vec![1.8636, 1.1677],
+        ];
 
-        let problem = Problem::new((Label::Positive, positives.clone()),
-                                   (Label::Negative, negatives.clone()));
+        let problem = Problem::new(
+            (Label::Positive, positives.clone()),
+            (Label::Negative, negatives.clone()),
+        );
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
 
@@ -61,11 +67,13 @@ mod nonlinear {
         let policy = Policy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
 
-        let result = optimizer.optimize(model,
-                                        Parameters {
-                                            c: 2.0,
-                                            tolerance: 0.0001,
-                                        });
+        let result = optimizer.optimize(
+            model,
+            Parameters {
+                c: 2.0,
+                tolerance: 0.0001,
+            },
+        );
 
         let mut valid_positives = 0;
         for positive in positives.iter() {
@@ -86,28 +94,32 @@ mod nonlinear {
         let expected_negative_alphas = vec![0.3969, 1.1706, 0.6032, 1.0096, 0.8638];
 
         println!("");
-        for (identifier, expected) in
-            result
-                .identifiers(&Label::Positive)
-                .zip(expected_positive_alphas) {
+        for (identifier, expected) in result
+            .identifiers(&Label::Positive)
+            .zip(expected_positive_alphas)
+        {
             let alpha = result.alpha(&identifier);
-            println!("{:?}: {:?} @ {:?} (expected: {:?})",
-                     identifier,
-                     Label::Positive,
-                     alpha,
-                     expected);
+            println!(
+                "{:?}: {:?} @ {:?} (expected: {:?})",
+                identifier,
+                Label::Positive,
+                alpha,
+                expected
+            );
             expect!(alpha).to(be_close_to(expected));
         }
-        for (identifier, expected) in
-            result
-                .identifiers(&Label::Negative)
-                .zip(expected_negative_alphas) {
+        for (identifier, expected) in result
+            .identifiers(&Label::Negative)
+            .zip(expected_negative_alphas)
+        {
             let alpha = result.alpha(&identifier);
-            println!("{:?}: {:?} @ {:?} (expected: {:?})",
-                     identifier,
-                     Label::Negative,
-                     alpha,
-                     expected);
+            println!(
+                "{:?}: {:?} @ {:?} (expected: {:?})",
+                identifier,
+                Label::Negative,
+                alpha,
+                expected
+            );
             expect!(alpha).to(be_close_to(expected));
         }
 

@@ -42,34 +42,40 @@ mod nonlinear {
         let mut rng: rand::XorShiftRng = rand::weak_rng();
         let count = 20;
         let positives: Vec<_> = (0..count)
-            .map(|i| if i % 2 == 0 {
-                     dense_vec![
-                    -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                     1.0 + (rng.next_f64() - 0.5) * 0.5,
-                ]
-                 } else {
-                     dense_vec![
-                     1.0 + (rng.next_f64() - 0.5) * 0.5,
-                    -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                ]
-                 })
+            .map(|i| {
+                if i % 2 == 0 {
+                    dense_vec![
+                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                    ]
+                } else {
+                    dense_vec![
+                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                    ]
+                }
+            })
             .collect();
         let negatives: Vec<_> = (0..count)
-            .map(|i| if i % 2 == 0 {
-                     dense_vec![
-                    1.0 + (rng.next_f64() - 0.5) * 0.5,
-                    1.0 + (rng.next_f64() - 0.5) * 0.5,
-                ]
-                 } else {
-                     dense_vec![
-                    -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                    -1.0 + (rng.next_f64() - 0.5) * 0.5,
-                ]
-                 })
+            .map(|i| {
+                if i % 2 == 0 {
+                    dense_vec![
+                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        1.0 + (rng.next_f64() - 0.5) * 0.5,
+                    ]
+                } else {
+                    dense_vec![
+                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                        -1.0 + (rng.next_f64() - 0.5) * 0.5,
+                    ]
+                }
+            })
             .collect();
 
-        let problem = Problem::new((Label::Positive, positives.clone()),
-                                   (Label::Negative, negatives.clone()));
+        let problem = Problem::new(
+            (Label::Positive, positives.clone()),
+            (Label::Negative, negatives.clone()),
+        );
         let kernel = Kernel::new(0.5);
         let model = Model::default(&problem, kernel);
 
@@ -79,11 +85,13 @@ mod nonlinear {
         let policy = Policy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
 
-        let result = optimizer.optimize(model,
-                                        Parameters {
-                                            c: 1.0,
-                                            tolerance: 0.0001,
-                                        });
+        let result = optimizer.optimize(
+            model,
+            Parameters {
+                c: 1.0,
+                tolerance: 0.0001,
+            },
+        );
 
         let mut valid_positives = 0;
         for positive in positives {
