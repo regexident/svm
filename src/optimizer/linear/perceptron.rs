@@ -65,7 +65,7 @@ mod test {
     use crate::step::linear::LinearStep;
 
     use crate::gradient::linear::LinearGradient;
-    use crate::heuristic::linear::SampleSet;
+    use crate::heuristic::linear::LinearSampleSet;
     use crate::heuristic::linear::random::Heuristic;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;
@@ -83,7 +83,7 @@ mod test {
         fn eval(
             &mut self,
             _model: &M,
-            _sample_set: SampleSet<M::Identifier>,
+            _sample_set: LinearSampleSet<M::Identifier>,
             _parameters: &Parameters,
         ) -> Option<LinearGradient<M::Example>> {
             Some(LinearGradient::default())

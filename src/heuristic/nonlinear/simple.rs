@@ -6,7 +6,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::nonlinear::{Parameters, SampleSet};
+use crate::heuristic::nonlinear::{NonlinearSampleSet, Parameters};
 
 /// A Heuristic based on simplified SMO paper.
 ///
@@ -26,7 +26,11 @@ where
     M: OptimizableModel,
     M::Example: NonlinearExample,
 {
-    fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
+    fn apply(
+        &mut self,
+        model: &M,
+        parameters: &Parameters,
+    ) -> Option<NonlinearSampleSet<M::Identifier>> {
         let (lhs_label, rhs_label) = model.labels();
         let labels = [lhs_label, rhs_label];
         let lhs_toggle = (self.i & 1) == 1;
@@ -44,7 +48,7 @@ where
             let rhs_identifier = rhs_sampler.one();
             let rhs_sample = model.sample(&rhs_identifier);
             self.j += 1;
-            Some(SampleSet::new(
+            Some(NonlinearSampleSet::new(
                 (lhs_identifier, rhs_identifier),
                 (lhs_sample, rhs_sample),
             ))

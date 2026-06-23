@@ -27,7 +27,7 @@ pub mod optimizable {
     use crate::problem::binary::BinaryProblem;
 
     use crate::gradient::linear::LinearGradient;
-    use crate::heuristic::linear::Sample;
+    use crate::heuristic::linear::LinearSample;
 
     /// A trait for optimizable linear binary models.
     pub trait OptimizableLinearModel: LinearBinaryModel + BinaryProblem
@@ -36,12 +36,12 @@ pub mod optimizable {
     {
         fn update(&mut self, gradient: LinearGradient<Self::Example>);
 
-        fn sample(&self, identifier: &Self::Identifier) -> Sample {
+        fn sample(&self, identifier: &Self::Identifier) -> LinearSample {
             let label = self.label(identifier)
                 .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
             let example = self.example(identifier)
                 .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
-            Sample {
+            LinearSample {
                 sign: self.sign(label),
                 margin: self.margin(example),
             }

@@ -10,7 +10,7 @@ use crate::example::linear::LinearExample;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
 use crate::gradient::linear::LinearGradient;
-use crate::heuristic::linear::SampleSet;
+use crate::heuristic::linear::LinearSampleSet;
 use crate::parameters::linear::Parameters;
 
 /// A trait for linear optimization steps.
@@ -22,7 +22,7 @@ where
     fn eval(
         &mut self,
         model: &M,
-        sample_set: SampleSet<M::Identifier>,
+        sample_set: LinearSampleSet<M::Identifier>,
         parameters: &Parameters,
     ) -> Option<LinearGradient<M::Example>>;
 }

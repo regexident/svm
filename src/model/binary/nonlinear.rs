@@ -48,7 +48,7 @@ pub mod optimizable {
     use crate::model::binary::nonlinear::NonlinearBinaryModel;
 
     use crate::gradient::nonlinear::NonlinearGradient;
-    use crate::heuristic::nonlinear::Sample;
+    use crate::heuristic::nonlinear::NonlinearSample;
 
     /// A trait for optimizable non-linear binary models.
     pub trait OptimizableModel: NonlinearBinaryModel
@@ -57,12 +57,12 @@ pub mod optimizable {
     {
         fn update(&mut self, gradient: NonlinearGradient<Self::Identifier>);
 
-        fn sample(&self, identifier: &Self::Identifier) -> Sample {
+        fn sample(&self, identifier: &Self::Identifier) -> NonlinearSample {
             let label = self.label(identifier)
                 .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
             let example = self.example(identifier)
                 .expect("identifier is guaranteed valid because it was obtained from this model's identifiers");
-            Sample {
+            NonlinearSample {
                 sign: self.sign(label),
                 alpha: self.alpha(identifier),
                 margin: self.margin(example),

@@ -13,21 +13,21 @@ use crate::parameters::linear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
-pub struct Sample {
+pub struct LinearSample {
     pub sign: f64,
     pub margin: f64,
 }
 
 /// Sample set of instances returned by heuristic.
 #[derive(Clone)]
-pub struct SampleSet<I> {
-    pub samples: Vec<(I, Sample)>,
+pub struct LinearSampleSet<I> {
+    pub samples: Vec<(I, LinearSample)>,
 }
 
 /// A trait for Heuristics.
 pub trait LinearHeuristic {
     /// Returns an optimal sample set for a given model.
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> LinearSampleSet<M::Identifier>
     where
         M: OptimizableLinearModel,
         M::Example: LinearExample;

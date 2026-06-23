@@ -15,7 +15,7 @@ use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use std::hash::Hash;
 
 use crate::gradient::nonlinear::NonlinearGradient;
-use crate::heuristic::nonlinear::SampleSet;
+use crate::heuristic::nonlinear::NonlinearSampleSet;
 use crate::lagrange::Multiplier as LagrangeMultiplier;
 use crate::parameters::nonlinear::Parameters;
 
@@ -58,7 +58,7 @@ where
     fn eval(
         &mut self,
         model: &M,
-        sample_set: SampleSet<M::Identifier>,
+        sample_set: NonlinearSampleSet<M::Identifier>,
         parameters: &Parameters,
     ) -> Option<NonlinearGradient<M::Identifier>> {
         macro_rules! get {
@@ -69,7 +69,7 @@ where
                 }
             };
         }
-        let SampleSet {
+        let NonlinearSampleSet {
             identifiers,
             signs,
             alphas,
@@ -150,7 +150,7 @@ mod test {
 
     use crate::cache::hashmap::HashMapCache;
     use crate::gradient::nonlinear::NonlinearGradient;
-    use crate::heuristic::nonlinear::{Sample, SampleSet};
+    use crate::heuristic::nonlinear::{NonlinearSample, NonlinearSampleSet};
     use crate::kernel::rbf::Kernel;
     use crate::label::binary::Label;
     use crate::lagrange::Multiplier;
@@ -220,7 +220,7 @@ mod test {
                 let cache = HashMapCache::default();
                 let mut step = Step::new(cache);
                 let lhs_identifier = identifiers.0;
-                let lhs_sample = Sample {
+                let lhs_sample = NonlinearSample {
                     sign: model.sign(
                         model
                             .label(&identifiers.0)
@@ -234,7 +234,7 @@ mod test {
                     ),
                 };
                 let rhs_identifier = identifiers.1;
-                let rhs_sample = Sample {
+                let rhs_sample = NonlinearSample {
                     sign: model.sign(
                         model
                             .label(&identifiers.1)
@@ -249,7 +249,7 @@ mod test {
                 };
                 let identifiers = (lhs_identifier, rhs_identifier);
                 let samples = (lhs_sample, rhs_sample);
-                let sample_set = SampleSet::new(identifiers, samples);
+                let sample_set = NonlinearSampleSet::new(identifiers, samples);
                 let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
                 let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {

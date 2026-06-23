@@ -11,7 +11,7 @@ use crate::heuristic::linear::LinearHeuristic;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::linear::{Parameters, SampleSet};
+use crate::heuristic::linear::{LinearSampleSet, Parameters};
 
 /// A Heuristic based on random sampling.
 ///
@@ -27,7 +27,7 @@ impl Default for Heuristic {
 }
 
 impl LinearHeuristic for Heuristic {
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> SampleSet<M::Identifier>
+    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> LinearSampleSet<M::Identifier>
     where
         M: OptimizableLinearModel,
         M::Example: LinearExample,
@@ -56,7 +56,7 @@ impl LinearHeuristic for Heuristic {
             samples.push(lhs);
             samples.push(rhs);
         }
-        SampleSet { samples }
+        LinearSampleSet { samples }
     }
 }
 

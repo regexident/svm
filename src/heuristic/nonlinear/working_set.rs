@@ -6,7 +6,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::nonlinear::{Parameters, Sample, SampleSet};
+use crate::heuristic::nonlinear::{NonlinearSample, NonlinearSampleSet, Parameters};
 
 const MAX_KKT_SEARCH_PASSES: usize = 20;
 
@@ -33,7 +33,7 @@ pub struct Heuristic {
 
 impl Heuristic {
     /// Computes the error E_i = f(x_i) - y_i from a pre-computed sample
-    fn compute_error(sample: &Sample) -> f64 {
+    fn compute_error(sample: &NonlinearSample) -> f64 {
         sample.margin - sample.sign
     }
 
@@ -154,7 +154,11 @@ where
     M: OptimizableModel,
     M::Example: NonlinearExample,
 {
-    fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>> {
+    fn apply(
+        &mut self,
+        model: &M,
+        parameters: &Parameters,
+    ) -> Option<NonlinearSampleSet<M::Identifier>> {
         // Alternate between examining all examples and non-bound examples
         // every 10 attempts
         let examine_all = (self.attempt_counter / 10).is_multiple_of(2);
@@ -213,6 +217,6 @@ where
 
         let sample_j = model.sample(&j);
 
-        Some(SampleSet::new((i, j), (sample_i, sample_j)))
+        Some(NonlinearSampleSet::new((i, j), (sample_i, sample_j)))
     }
 }

@@ -17,13 +17,13 @@ use crate::parameters::nonlinear::Parameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
-pub struct Sample {
+pub struct NonlinearSample {
     pub sign: f64,
     pub alpha: f64,
     pub margin: f64,
 }
 
-impl Sample {
+impl NonlinearSample {
     /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
     pub fn violates_kkt(&self, parameters: &Parameters) -> bool {
         let e = self.margin - self.sign;
@@ -34,16 +34,16 @@ impl Sample {
 
 /// Sample set of instances returned by heuristic.
 #[derive(Clone)]
-pub struct SampleSet<I> {
+pub struct NonlinearSampleSet<I> {
     pub identifiers: (I, I),
     pub signs: (f64, f64),
     pub alphas: (f64, f64),
     pub margins: (f64, f64),
 }
 
-impl<I> SampleSet<I> {
-    pub fn new(identifiers: (I, I), samples: (Sample, Sample)) -> Self {
-        SampleSet {
+impl<I> NonlinearSampleSet<I> {
+    pub fn new(identifiers: (I, I), samples: (NonlinearSample, NonlinearSample)) -> Self {
+        NonlinearSampleSet {
             identifiers: (identifiers.0, identifiers.1),
             signs: (samples.0.sign, samples.1.sign),
             alphas: (samples.0.alpha, samples.1.alpha),
@@ -59,5 +59,9 @@ where
     M::Example: NonlinearExample,
 {
     /// Returns an optimal sample pair for a given model.
-    fn apply(&mut self, model: &M, parameters: &Parameters) -> Option<SampleSet<M::Identifier>>;
+    fn apply(
+        &mut self,
+        model: &M,
+        parameters: &Parameters,
+    ) -> Option<NonlinearSampleSet<M::Identifier>>;
 }

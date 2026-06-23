@@ -10,7 +10,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::NonlinearGradient;
-use crate::heuristic::nonlinear::SampleSet;
+use crate::heuristic::nonlinear::NonlinearSampleSet;
 use crate::parameters::nonlinear::Parameters;
 
 /// A trait for non-linear optimization steps.
@@ -22,7 +22,7 @@ where
     fn eval(
         &mut self,
         model: &M,
-        sample_set: SampleSet<M::Identifier>,
+        sample_set: NonlinearSampleSet<M::Identifier>,
         parameters: &Parameters,
     ) -> Option<NonlinearGradient<M::Identifier>>;
 }
