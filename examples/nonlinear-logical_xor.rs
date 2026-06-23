@@ -5,7 +5,7 @@ use suvema::dense_vec;
 
 use suvema::cache::hashmap::HashMapCache;
 use suvema::heuristic::nonlinear::simple::SimpleHeuristic;
-use suvema::kernel::rbf::Kernel;
+use suvema::kernel::rbf::RbfKernel;
 use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::Optimizer as _;
@@ -35,7 +35,7 @@ fn main() {
         ),
     );
     let model = optimizer.optimize(
-        Model::default(&problem, Kernel::new(0.5)),
+        Model::default(&problem, RbfKernel::new(0.5)),
         Parameters::new(2, 1.0, 0.0001).unwrap(),
     );
 

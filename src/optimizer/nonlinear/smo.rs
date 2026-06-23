@@ -61,7 +61,7 @@ mod test {
 
     use crate::cache::hashmap::HashMapCache;
     use crate::heuristic::nonlinear::simple::SimpleHeuristic;
-    use crate::kernel::rbf::Kernel;
+    use crate::kernel::rbf::RbfKernel;
     use crate::label::binary::Label;
     use crate::model::binary::nonlinear::borrowed::Model;
     use crate::parameters::nonlinear::Parameters;
@@ -90,7 +90,7 @@ mod test {
             (Label::Positive, positives.clone()),
             (Label::Negative, negatives.clone()),
         );
-        let kernel = Kernel::new(0.5);
+        let kernel = RbfKernel::new(0.5);
         let model = Model::default(&problem, kernel);
         let heuristic = SimpleHeuristic::default();
         let cache = HashMapCache::default();

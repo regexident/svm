@@ -18,7 +18,7 @@ mod nonlinear {
 
     use suvema::cache::hashmap::HashMapCache;
     use suvema::heuristic::nonlinear::simple::SimpleHeuristic;
-    use suvema::kernel::rbf::Kernel;
+    use suvema::kernel::rbf::RbfKernel;
     use suvema::label::binary::Label;
     use suvema::model::binary::nonlinear::borrowed::Model;
     use suvema::optimizer::nonlinear::Optimizer as _;
@@ -67,7 +67,7 @@ mod nonlinear {
             (Label::Positive, positives.clone()),
             (Label::Negative, negatives.clone()),
         );
-        let kernel = Kernel::new(0.5);
+        let kernel = RbfKernel::new(0.5);
         let model = Model::default(&problem, kernel);
 
         let heuristic = SimpleHeuristic::default();

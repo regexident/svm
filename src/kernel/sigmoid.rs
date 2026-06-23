@@ -8,15 +8,15 @@ use crate::example::Example;
 
 /// Sigmoid kernel.
 #[derive(Clone, PartialEq, Debug)]
-pub struct Kernel {
+pub struct SigmoidKernel {
     gamma: f64,
     coeff: f64,
 }
 
-impl Kernel {
+impl SigmoidKernel {
     /// Creates new kernel with given parameters.
     pub fn new(gamma: f64, coeff: f64) -> Self {
-        Kernel { gamma, coeff }
+        SigmoidKernel { gamma, coeff }
     }
 
     /// Returns kernel's `gamma` parameter
@@ -30,7 +30,7 @@ impl Kernel {
     }
 }
 
-impl<E> super::Kernel<E> for Kernel
+impl<E> super::Kernel<E> for SigmoidKernel
 where
     E: Example<Scalar = f64>,
 {
@@ -61,7 +61,7 @@ mod test {
 
     #[test]
     fn eval() {
-        let kernel = Kernel::new(0.1, 0.2);
+        let kernel = SigmoidKernel::new(0.1, 0.2);
         expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(0.245));
     }
 }

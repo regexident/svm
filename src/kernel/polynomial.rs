@@ -8,16 +8,16 @@ use crate::example::Example;
 
 /// Polynomial kernel.
 #[derive(Clone, PartialEq, Debug)]
-pub struct Kernel {
+pub struct PolynomialKernel {
     gamma: f64,
     degree: f64,
     coeff: f64,
 }
 
-impl Kernel {
+impl PolynomialKernel {
     /// Creates new kernel with given parameters.
     pub fn new(gamma: f64, degree: f64, coeff: f64) -> Self {
-        Kernel {
+        PolynomialKernel {
             gamma,
             degree,
             coeff,
@@ -40,7 +40,7 @@ impl Kernel {
     }
 }
 
-impl<E> super::Kernel<E> for Kernel
+impl<E> super::Kernel<E> for PolynomialKernel
 where
     E: Example<Scalar = f64>,
 {
@@ -71,7 +71,7 @@ mod test {
 
     #[test]
     fn eval() {
-        let kernel = Kernel::new(0.1, 0.2, 0.3);
+        let kernel = PolynomialKernel::new(0.1, 0.2, 0.3);
         expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(0.81));
     }
 }

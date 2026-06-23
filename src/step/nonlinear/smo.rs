@@ -151,7 +151,7 @@ mod test {
     use crate::cache::hashmap::HashMapCache;
     use crate::gradient::nonlinear::NonlinearGradient;
     use crate::heuristic::nonlinear::{NonlinearSample, NonlinearSampleSet};
-    use crate::kernel::rbf::Kernel;
+    use crate::kernel::rbf::RbfKernel;
     use crate::label::binary::Label;
     use crate::lagrange::Multiplier;
     use crate::model::binary::nonlinear::borrowed::Model;
@@ -215,7 +215,7 @@ mod test {
                 (Label::Negative, subject.negatives),
             );
             for identifiers in subject.choices {
-                let kernel = Kernel::new(0.5);
+                let kernel = RbfKernel::new(0.5);
                 let model = Model::default(&problem, kernel);
                 let cache = HashMapCache::default();
                 let mut step = Step::new(cache);

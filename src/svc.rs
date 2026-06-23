@@ -12,7 +12,7 @@
 //! ```
 //! use suvema::label::multi::MultiClassLabel;
 //! use suvema::svc::SVC;
-//! use suvema::kernel::rbf::Kernel as RBF;
+//! use suvema::kernel::rbf::RbfKernel as RBF;
 //! use suvema::dense_vec;
 //!
 //! // Create training data
@@ -343,21 +343,21 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {}
 
 // Preset constructors for common kernels
-impl SVC<crate::kernel::linear::Kernel> {
+impl SVC<crate::kernel::linear::LinearKernel> {
     /// Creates a new SVC with a linear kernel.
     ///
-    /// This is equivalent to `SVC::new(kernel::linear::Kernel::default())`.
+    /// This is equivalent to `SVC::new(kernel::linear::LinearKernel::default())`.
     pub fn linear() -> Self {
-        SVC::new(crate::kernel::linear::Kernel::default())
+        SVC::new(crate::kernel::linear::LinearKernel::default())
     }
 }
 
-impl SVC<crate::kernel::rbf::Kernel> {
+impl SVC<crate::kernel::rbf::RbfKernel> {
     /// Creates a new SVC with an RBF (Gaussian) kernel and given bandwidth `sigma`.
     ///
-    /// This is equivalent to `SVC::new(kernel::rbf::Kernel::new(sigma))`.
+    /// This is equivalent to `SVC::new(kernel::rbf::RbfKernel::new(sigma))`.
     pub fn rbf(sigma: f64) -> Self {
-        SVC::new(crate::kernel::rbf::Kernel::new(sigma))
+        SVC::new(crate::kernel::rbf::RbfKernel::new(sigma))
     }
 }
 

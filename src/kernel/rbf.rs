@@ -10,14 +10,14 @@ use crate::example::Example;
 ///
 /// Note: The RBF is sometimes also called a "Gaussian Kernel".
 #[derive(Clone, PartialEq, Debug)]
-pub struct Kernel {
+pub struct RbfKernel {
     gamma: f64,
 }
 
-impl Kernel {
+impl RbfKernel {
     /// Creates new kernel with given parameters.
     pub fn new(sigma: f64) -> Self {
-        Kernel {
+        RbfKernel {
             gamma: 1.0 / (2.0 * sigma * sigma),
         }
     }
@@ -33,7 +33,7 @@ impl Kernel {
     }
 }
 
-impl<E> super::Kernel<E> for Kernel
+impl<E> super::Kernel<E> for RbfKernel
 where
     E: Example<Scalar = f64>,
 {
@@ -67,7 +67,7 @@ mod test {
 
     #[test]
     fn eval() {
-        let kernel = Kernel::new(0.5);
+        let kernel = RbfKernel::new(0.5);
         expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(1.0));
     }
 }

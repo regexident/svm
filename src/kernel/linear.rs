@@ -8,9 +8,9 @@ use crate::example::Example;
 
 /// Linear kernel.
 #[derive(Clone, PartialEq, Default, Debug)]
-pub struct Kernel {}
+pub struct LinearKernel {}
 
-impl<E> super::Kernel<E> for Kernel
+impl<E> super::Kernel<E> for LinearKernel
 where
     E: Example<Scalar = f64>,
 {
@@ -41,7 +41,7 @@ mod test {
 
     #[test]
     fn eval() {
-        let kernel = Kernel::default();
+        let kernel = LinearKernel::default();
         expect!(kernel.eval(&TestExample, &TestExample)).to(be_close_to(0.5));
     }
 }
