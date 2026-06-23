@@ -8,7 +8,7 @@ use crate::example::linear::LinearExample;
 use crate::heuristic::linear::LinearHeuristic;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 use crate::optimizer::linear::LinearOptimizer;
-use crate::parameters::linear::Parameters;
+use crate::parameters::linear::LinearParameters;
 use crate::policy::linear::LinearPolicy;
 use crate::step::linear::LinearStep;
 
@@ -38,7 +38,7 @@ where
     M: OptimizableLinearModel,
     M::Example: LinearExample,
 {
-    fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
+    fn optimize(&mut self, mut model: M, parameters: LinearParameters) -> M {
         assert!(parameters.batch_size >= 2);
         loop {
             let sample_set = self.heuristic.apply(&model, &parameters);
@@ -69,8 +69,8 @@ mod test {
     use crate::heuristic::linear::random::RandomHeuristic;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;
-    use crate::parameters::linear::Parameters;
-    use crate::policy::linear::simple::Policy;
+    use crate::parameters::linear::LinearParameters;
+    use crate::policy::linear::simple::SimpleLinearPolicy;
     use crate::problem::binary::owned::Problem;
 
     struct DummyStep;
@@ -84,7 +84,7 @@ mod test {
             &mut self,
             _model: &M,
             _sample_set: LinearSampleSet<M::Identifier>,
-            _parameters: &Parameters,
+            _parameters: &LinearParameters,
         ) -> Option<LinearGradient<M::Example>> {
             Some(LinearGradient::default())
         }
@@ -104,8 +104,8 @@ mod test {
         let model = Model::default(&problem);
         let heuristic = RandomHeuristic;
         let step = DummyStep {};
-        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
-        let policy = Policy::new(max_eta, max_epochs);
+        let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
+        let policy = SimpleLinearPolicy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
         let _result = optimizer.optimize(model, parameters);
     }

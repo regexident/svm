@@ -17,12 +17,12 @@ pub mod perceptron;
 use crate::example::linear::LinearExample;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
-use crate::parameters::linear::Parameters;
+use crate::parameters::linear::LinearParameters;
 
-impl Default for Parameters {
+impl Default for LinearParameters {
     fn default() -> Self {
         // FIXME: are these good default values to begin with?
-        Parameters::new(2, 1.0, 0.0001).unwrap()
+        LinearParameters::new(2, 1.0, 0.0001).unwrap()
     }
 }
 
@@ -31,5 +31,5 @@ where
     M: OptimizableLinearModel,
     M::Example: LinearExample,
 {
-    fn optimize(&mut self, model: M, parameters: Parameters) -> M;
+    fn optimize(&mut self, model: M, parameters: LinearParameters) -> M;
 }

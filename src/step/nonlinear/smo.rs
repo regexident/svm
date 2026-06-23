@@ -17,7 +17,7 @@ use std::hash::Hash;
 use crate::gradient::nonlinear::NonlinearGradient;
 use crate::heuristic::nonlinear::NonlinearSampleSet;
 use crate::lagrange::Multiplier as LagrangeMultiplier;
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 
 use crate::step::nonlinear::smo::alphas::{Alphas, Input as AlphasInput, Output as AlphasOutput};
 use crate::step::nonlinear::smo::bias::{Bias, Input as BiasInput, Output as BiasOutput};
@@ -59,7 +59,7 @@ where
         &mut self,
         model: &M,
         sample_set: NonlinearSampleSet<M::Identifier>,
-        parameters: &Parameters,
+        parameters: &NonlinearParameters,
     ) -> Option<NonlinearGradient<M::Identifier>> {
         macro_rules! get {
             ($e:expr) => {
@@ -155,7 +155,7 @@ mod test {
     use crate::label::binary::Label;
     use crate::lagrange::Multiplier;
     use crate::model::binary::nonlinear::borrowed::Model;
-    use crate::parameters::nonlinear::Parameters;
+    use crate::parameters::nonlinear::NonlinearParameters;
     use crate::problem::Problem as _;
     use crate::problem::binary::owned::Problem;
     use vectors::dense::DenseVec;
@@ -250,7 +250,7 @@ mod test {
                 let identifiers = (lhs_identifier, rhs_identifier);
                 let samples = (lhs_sample, rhs_sample);
                 let sample_set = NonlinearSampleSet::new(identifiers, samples);
-                let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
+                let parameters = NonlinearParameters::new(2, 1.0, 0.0001).unwrap();
                 let result = step.eval(&model, sample_set, &parameters);
                 match (&result, &subject.expected) {
                     (Some(result), Some(expected)) => {

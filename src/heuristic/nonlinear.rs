@@ -13,7 +13,7 @@ pub mod working_set;
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
@@ -25,7 +25,7 @@ pub struct NonlinearSample {
 
 impl NonlinearSample {
     /// Returns `true` iff the Karush–Kuhn–Tucker (KKT) condition is violated, `false` otherwise.
-    pub fn violates_kkt(&self, parameters: &Parameters) -> bool {
+    pub fn violates_kkt(&self, parameters: &NonlinearParameters) -> bool {
         let e = self.margin - self.sign;
         ((e < -parameters.tolerance) && (self.alpha < parameters.c))
             || ((e > parameters.tolerance) && (self.alpha > 0.0))
@@ -62,6 +62,6 @@ where
     fn apply(
         &mut self,
         model: &M,
-        parameters: &Parameters,
+        parameters: &NonlinearParameters,
     ) -> Option<NonlinearSampleSet<M::Identifier>>;
 }

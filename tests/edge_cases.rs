@@ -5,7 +5,7 @@ extern crate expectest;
 mod edge_cases {
 
     use suvema::label::binary::Label;
-    use suvema::parameters::linear::Parameters;
+    use suvema::parameters::linear::LinearParameters;
     use suvema::problem::Problem as _;
     use suvema::problem::binary::owned::Problem;
     use suvema::sampler::Sampler as _;
@@ -22,13 +22,13 @@ mod edge_cases {
 
     #[test]
     fn parameters_rejects_zero_c() {
-        let result = Parameters::new(2, 0.0, 0.0001);
+        let result = LinearParameters::new(2, 0.0, 0.0001);
         assert!(result.is_err());
     }
 
     #[test]
     fn parameters_rejects_negative_tolerance() {
-        let result = Parameters::new(2, 1.0, -1.0);
+        let result = LinearParameters::new(2, 1.0, -1.0);
         assert!(result.is_err());
     }
 

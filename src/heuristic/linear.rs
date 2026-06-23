@@ -9,7 +9,7 @@ pub mod random;
 use crate::example::linear::LinearExample;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
-use crate::parameters::linear::Parameters;
+use crate::parameters::linear::LinearParameters;
 
 /// Sample instance returned by heuristic.
 #[derive(Clone)]
@@ -27,7 +27,11 @@ pub struct LinearSampleSet<I> {
 /// A trait for Heuristics.
 pub trait LinearHeuristic {
     /// Returns an optimal sample set for a given model.
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> LinearSampleSet<M::Identifier>
+    fn apply<M>(
+        &mut self,
+        model: &M,
+        parameters: &LinearParameters,
+    ) -> LinearSampleSet<M::Identifier>
     where
         M: OptimizableLinearModel,
         M::Example: LinearExample;

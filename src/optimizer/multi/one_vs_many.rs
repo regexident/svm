@@ -13,7 +13,7 @@ use crate::label::multi::MultiLabel;
 use crate::model::binary::nonlinear::borrowed::Model as BorrowedBinaryModel;
 use crate::model::binary::nonlinear::owned::Model as OwnedBinaryModel;
 use crate::model::multi::one_vs_many::Model as OneVsManyModel;
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 use crate::problem::binary::owned::Problem as OwnedBinaryProblem;
 use crate::problem::multi::MultiProblem;
 use crate::topic::multi::MultiTopic;
@@ -44,7 +44,7 @@ impl<O> Optimizer<O> {
         &mut self,
         problem: &P,
         kernel: K,
-        parameters: Parameters,
+        parameters: NonlinearParameters,
     ) -> OneVsManyModel<P::Label, P::Example, K, OwnedBinaryModel<Label, P::Example, K>>
     where
         P: MultiProblem + MultiTopic,
@@ -110,13 +110,13 @@ mod tests {
         use crate::cache::hashmap::HashMapCache;
         use crate::heuristic::nonlinear::simple::SimpleHeuristic;
         use crate::optimizer::nonlinear::smo::Optimizer as SMOOptimizer;
-        use crate::policy::nonlinear::simple::Policy;
+        use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
         use crate::step::nonlinear::smo::Step;
 
         let heuristic = SimpleHeuristic::default();
         let cache: HashMapCache<usize> = HashMapCache::default();
         let step = Step::new(cache);
-        let policy = Policy::new(100);
+        let policy = SimpleNonlinearPolicy::new(100);
         let binary_optimizer = SMOOptimizer::new(heuristic, step, policy);
 
         let _multi_optimizer = Optimizer::new(binary_optimizer);

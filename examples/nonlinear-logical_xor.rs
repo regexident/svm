@@ -10,8 +10,8 @@ use suvema::label::binary::Label;
 use suvema::model::binary::nonlinear::borrowed::Model;
 use suvema::optimizer::nonlinear::Optimizer as _;
 use suvema::optimizer::nonlinear::smo::Optimizer;
-use suvema::parameters::nonlinear::Parameters;
-use suvema::policy::nonlinear::simple::Policy;
+use suvema::parameters::nonlinear::NonlinearParameters;
+use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
 use suvema::problem::binary::owned::Problem;
 use suvema::step::nonlinear::smo::Step;
 
@@ -19,7 +19,7 @@ fn main() {
     let mut optimizer = Optimizer::new(
         SimpleHeuristic::default(),
         Step::new(HashMapCache::default()),
-        Policy::default(),
+        SimpleNonlinearPolicy::default(),
     );
 
     let problem = Problem::new(
@@ -36,7 +36,7 @@ fn main() {
     );
     let model = optimizer.optimize(
         Model::default(&problem, RbfKernel::new(0.5)),
-        Parameters::new(2, 1.0, 0.0001).unwrap(),
+        NonlinearParameters::new(2, 1.0, 0.0001).unwrap(),
     );
 
     println!("{:?}", model);

@@ -6,7 +6,7 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::heuristic::nonlinear::Heuristic;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 use crate::policy::Action;
 use crate::policy::nonlinear::Policy;
 use crate::step::nonlinear::Step;
@@ -35,7 +35,7 @@ where
     M: OptimizableModel,
     M::Example: NonlinearExample,
 {
-    fn optimize(&mut self, mut model: M, parameters: Parameters) -> M {
+    fn optimize(&mut self, mut model: M, parameters: NonlinearParameters) -> M {
         loop {
             let sample_set = self.heuristic.apply(&model, &parameters);
             let result =
@@ -64,8 +64,8 @@ mod test {
     use crate::kernel::rbf::RbfKernel;
     use crate::label::binary::Label;
     use crate::model::binary::nonlinear::borrowed::Model;
-    use crate::parameters::nonlinear::Parameters;
-    use crate::policy::nonlinear::simple::Policy;
+    use crate::parameters::nonlinear::NonlinearParameters;
+    use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
     use crate::problem::binary::owned::Problem;
     use crate::step::nonlinear::smo::Step;
 
@@ -95,8 +95,8 @@ mod test {
         let heuristic = SimpleHeuristic::default();
         let cache = HashMapCache::default();
         let step = Step::new(cache);
-        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
-        let policy = Policy::new(max_passes);
+        let parameters = NonlinearParameters::new(2, 1.0, 0.0001).unwrap();
+        let policy = SimpleNonlinearPolicy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
         let result = optimizer.optimize(model, parameters);
 

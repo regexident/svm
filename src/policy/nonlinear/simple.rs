@@ -13,27 +13,27 @@ use crate::policy::Action;
 /// Simple policy used to influence non-linear optimization updates.
 ///
 /// The optimization is made to stop after `max_passes` passes without an update.
-pub struct Policy {
+pub struct SimpleNonlinearPolicy {
     passes: usize,
     max_passes: usize,
 }
 
-impl Policy {
+impl SimpleNonlinearPolicy {
     pub fn new(max_passes: usize) -> Self {
-        Policy {
+        SimpleNonlinearPolicy {
             passes: 0,
             max_passes,
         }
     }
 }
 
-impl Default for Policy {
-    fn default() -> Policy {
-        Policy::new(100)
+impl Default for SimpleNonlinearPolicy {
+    fn default() -> SimpleNonlinearPolicy {
+        SimpleNonlinearPolicy::new(100)
     }
 }
 
-impl<M> super::Policy<M> for Policy
+impl<M> super::Policy<M> for SimpleNonlinearPolicy
 where
     M: OptimizableModel,
     M::Example: NonlinearExample,

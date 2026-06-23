@@ -11,7 +11,8 @@ use crate::heuristic::linear::LinearHeuristic;
 use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::linear::{LinearSampleSet, Parameters};
+use crate::heuristic::linear::LinearSampleSet;
+use crate::parameters::linear::LinearParameters;
 
 /// A Heuristic based on random sampling.
 ///
@@ -27,7 +28,11 @@ impl Default for RandomHeuristic {
 }
 
 impl LinearHeuristic for RandomHeuristic {
-    fn apply<M>(&mut self, model: &M, parameters: &Parameters) -> LinearSampleSet<M::Identifier>
+    fn apply<M>(
+        &mut self,
+        model: &M,
+        parameters: &LinearParameters,
+    ) -> LinearSampleSet<M::Identifier>
     where
         M: OptimizableLinearModel,
         M::Example: LinearExample,
@@ -70,7 +75,7 @@ mod test {
 
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model;
-    use crate::parameters::linear::Parameters;
+    use crate::parameters::linear::LinearParameters;
     use crate::problem::binary::owned::Problem as OwnedProblem;
     use vectors::dense::DenseVec;
 
@@ -84,7 +89,7 @@ mod test {
         let problem = Problem::new((Label::Positive, positive), (Label::Negative, negative));
         let model = Model::default(&problem);
         let mut subject = RandomHeuristic;
-        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
+        let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
         let result = subject.apply(&model, &parameters);
         assert_eq!(result.samples.len(), 2);
     }

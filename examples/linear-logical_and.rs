@@ -8,13 +8,17 @@ use suvema::label::binary::Label;
 use suvema::model::binary::linear::borrowed::Model;
 use suvema::optimizer::linear::LinearOptimizer as _;
 use suvema::optimizer::linear::perceptron::Optimizer;
-use suvema::parameters::linear::Parameters;
-use suvema::policy::linear::simple::Policy;
+use suvema::parameters::linear::LinearParameters;
+use suvema::policy::linear::simple::SimpleLinearPolicy;
 use suvema::problem::binary::owned::Problem;
 use suvema::step::linear::perceptron::Step;
 
 fn main() {
-    let mut optimizer = Optimizer::new(RandomHeuristic, Step::default(), Policy::default());
+    let mut optimizer = Optimizer::new(
+        RandomHeuristic,
+        Step::default(),
+        SimpleLinearPolicy::default(),
+    );
 
     let problem = Problem::new(
         (Label::Positive, vec![dense_vec![1.0, 1.0]]),
@@ -30,7 +34,7 @@ fn main() {
 
     let model = optimizer.optimize(
         Model::default(&problem),
-        Parameters::new(2, 1.0, 0.0001).unwrap(),
+        LinearParameters::new(2, 1.0, 0.0001).unwrap(),
     );
 
     println!("{:?}", model);

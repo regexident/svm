@@ -16,12 +16,12 @@ pub mod smo;
 use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 
-impl Default for Parameters {
+impl Default for NonlinearParameters {
     fn default() -> Self {
         // FIXME: are these good default values to begin with?
-        Parameters::new(2, 1.0, 0.0001).unwrap()
+        NonlinearParameters::new(2, 1.0, 0.0001).unwrap()
     }
 }
 
@@ -30,5 +30,5 @@ where
     M: OptimizableModel,
     M::Example: NonlinearExample,
 {
-    fn optimize(&mut self, model: M, parameters: Parameters) -> M;
+    fn optimize(&mut self, model: M, parameters: NonlinearParameters) -> M;
 }

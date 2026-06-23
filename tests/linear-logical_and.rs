@@ -21,8 +21,8 @@ mod linear {
     use suvema::model::binary::linear::borrowed::Model;
     use suvema::optimizer::linear::LinearOptimizer as _;
     use suvema::optimizer::linear::perceptron::Optimizer;
-    use suvema::parameters::linear::Parameters;
-    use suvema::policy::linear::simple::Policy;
+    use suvema::parameters::linear::LinearParameters;
+    use suvema::policy::linear::simple::SimpleLinearPolicy;
     use suvema::problem::binary::owned::Problem;
     use suvema::step::linear::perceptron::Step;
 
@@ -66,10 +66,10 @@ mod linear {
         let step = Step::default();
         let max_eta = 0.1;
         let max_epochs = 1000;
-        let policy = Policy::new(max_eta, max_epochs);
+        let policy = SimpleLinearPolicy::new(max_eta, max_epochs);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
 
-        let result = optimizer.optimize(model, Parameters::new(2, 1.0, 0.0001).unwrap());
+        let result = optimizer.optimize(model, LinearParameters::new(2, 1.0, 0.0001).unwrap());
 
         for example in positives {
             let (label, _) = result.predict(&example);

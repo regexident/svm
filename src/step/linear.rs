@@ -11,7 +11,7 @@ use crate::model::binary::linear::optimizable::OptimizableLinearModel;
 
 use crate::gradient::linear::LinearGradient;
 use crate::heuristic::linear::LinearSampleSet;
-use crate::parameters::linear::Parameters;
+use crate::parameters::linear::LinearParameters;
 
 /// A trait for linear optimization steps.
 pub trait LinearStep<M>
@@ -23,6 +23,6 @@ where
         &mut self,
         model: &M,
         sample_set: LinearSampleSet<M::Identifier>,
-        parameters: &Parameters,
+        parameters: &LinearParameters,
     ) -> Option<LinearGradient<M::Example>>;
 }

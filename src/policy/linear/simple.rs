@@ -20,15 +20,15 @@ use crate::policy::Action;
 /// linearly over the span of `max_epochs` epochs.
 ///
 /// The optimization is made to stop after `max_epochs` epochs.
-pub struct Policy {
+pub struct SimpleLinearPolicy {
     max_eta: f64,
     epoch: usize,
     max_epochs: usize,
 }
 
-impl Policy {
+impl SimpleLinearPolicy {
     pub fn new(max_eta: f64, max_epochs: usize) -> Self {
-        Policy {
+        SimpleLinearPolicy {
             max_eta,
             epoch: 0,
             max_epochs,
@@ -36,13 +36,13 @@ impl Policy {
     }
 }
 
-impl Default for Policy {
-    fn default() -> Policy {
-        Policy::new(0.1, 100)
+impl Default for SimpleLinearPolicy {
+    fn default() -> SimpleLinearPolicy {
+        SimpleLinearPolicy::new(0.1, 100)
     }
 }
 
-impl<M> LinearPolicy<M> for Policy
+impl<M> LinearPolicy<M> for SimpleLinearPolicy
 where
     M: LinearBinaryModel,
     M::Example: LinearExample,

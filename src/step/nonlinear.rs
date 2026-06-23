@@ -11,7 +11,7 @@ use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 
 use crate::gradient::nonlinear::NonlinearGradient;
 use crate::heuristic::nonlinear::NonlinearSampleSet;
-use crate::parameters::nonlinear::Parameters;
+use crate::parameters::nonlinear::NonlinearParameters;
 
 /// A trait for non-linear optimization steps.
 pub trait Step<M>
@@ -23,6 +23,6 @@ where
         &mut self,
         model: &M,
         sample_set: NonlinearSampleSet<M::Identifier>,
-        parameters: &Parameters,
+        parameters: &NonlinearParameters,
     ) -> Option<NonlinearGradient<M::Identifier>>;
 }

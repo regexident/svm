@@ -43,8 +43,8 @@ use crate::model::binary::BinaryModel;
 use crate::model::multi::one_vs_one::Model as MultiModel;
 use crate::optimizer::multi::one_vs_one::Optimizer as MultiOptimizer;
 use crate::optimizer::nonlinear::smo::Optimizer as BinaryOptimizer;
-use crate::parameters::nonlinear::Parameters;
-use crate::policy::nonlinear::simple::Policy;
+use crate::parameters::nonlinear::NonlinearParameters;
+use crate::policy::nonlinear::simple::SimpleNonlinearPolicy;
 use crate::problem::multi::owned::Problem;
 use crate::step::nonlinear::smo::Step;
 
@@ -65,12 +65,12 @@ trait SVCModel: Send + Sync {
     fn predict_erased(
         &self,
         example: &dyn std::any::Any,
-    ) -> Result<(Box<dyn std::any::Any>, f64), Error>;
+    ) -> Result<(Box<dyn std::any::Any>, f64), SvcError>;
     #[allow(clippy::type_complexity)]
     fn predict_batch_erased(
         &self,
         examples: &dyn std::any::Any,
-    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error>;
+    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, SvcError>;
 }
 
 /// Concrete model wrapper.
@@ -95,24 +95,27 @@ where
     fn predict_erased(
         &self,
         example: &dyn std::any::Any,
-    ) -> Result<(Box<dyn std::any::Any>, f64), Error> {
-        let example = example.downcast_ref::<E>().ok_or(Error::TypeMismatch)?;
-        let (label, confidence) = self.model.predict(example).ok_or(Error::ModelNotTrained)?;
+    ) -> Result<(Box<dyn std::any::Any>, f64), SvcError> {
+        let example = example.downcast_ref::<E>().ok_or(SvcError::TypeMismatch)?;
+        let (label, confidence) = self
+            .model
+            .predict(example)
+            .ok_or(SvcError::ModelNotTrained)?;
         Ok((Box::new(label.clone()), confidence))
     }
 
     fn predict_batch_erased(
         &self,
         examples: &dyn std::any::Any,
-    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, Error> {
+    ) -> Result<Vec<(Box<dyn std::any::Any>, f64)>, SvcError> {
         let examples = examples
             .downcast_ref::<Vec<E>>()
-            .ok_or(Error::TypeMismatch)?;
+            .ok_or(SvcError::TypeMismatch)?;
         let predictions = self.model.predict_batch(examples);
         predictions
             .into_iter()
             .map(|pred| {
-                let (label, conf) = pred.ok_or(Error::ModelNotTrained)?;
+                let (label, conf) = pred.ok_or(SvcError::ModelNotTrained)?;
                 Ok((Box::new(label.clone()) as Box<dyn std::any::Any>, conf))
             })
             .collect()
@@ -166,21 +169,21 @@ impl<K> SVC<K> {
     /// Accepts training `examples` and their corresponding `labels`.
     /// Returns `Ok(&mut self)` on success (allowing method chaining), or `Err` if
     /// examples and labels have different lengths or the data is empty.
-    pub fn fit<E, L>(&mut self, examples: Vec<E>, labels: Vec<L>) -> Result<&mut Self, Error>
+    pub fn fit<E, L>(&mut self, examples: Vec<E>, labels: Vec<L>) -> Result<&mut Self, SvcError>
     where
         E: Example + Clone + Send + Sync + 'static,
         L: MultiLabel + Clone + fmt::Debug + Ord + Send + Sync + 'static,
         K: Kernel<E> + Clone + Send + Sync + 'static,
     {
         if examples.len() != labels.len() {
-            return Err(Error::MismatchedLengths {
+            return Err(SvcError::MismatchedLengths {
                 examples: examples.len(),
                 labels: labels.len(),
             });
         }
 
         if examples.is_empty() {
-            return Err(Error::EmptyData);
+            return Err(SvcError::EmptyData);
         }
 
         // Build problem by grouping examples by label
@@ -190,13 +193,13 @@ impl<K> SVC<K> {
         let heuristic = WorkingSetHeuristic::default();
         let cache = HashMapCache::default();
         let step = Step::new(cache);
-        let policy = Policy::new(self.max_passes);
+        let policy = SimpleNonlinearPolicy::new(self.max_passes);
         let binary_optimizer = BinaryOptimizer::new(heuristic, step, policy);
         let mut multi_optimizer = MultiOptimizer::new(binary_optimizer);
 
         // Train
-        let params = Parameters::new(2, self.c, self.tolerance)
-            .map_err(|e| Error::InvalidParameters(e.to_string()))?;
+        let params = NonlinearParameters::new(2, self.c, self.tolerance)
+            .map_err(|e| SvcError::InvalidParameters(e.to_string()))?;
         let trained_model = multi_optimizer.optimize(&problem, self.kernel.clone(), params);
 
         // Store type-erased model
@@ -214,15 +217,17 @@ impl<K> SVC<K> {
     ///
     /// # Errors
     ///
-    /// Returns `Err(Error::ModelNotTrained)` if `fit` has not been called yet.
-    pub fn predict_one<E, L>(&self, example: &E) -> Result<(L, f64), Error>
+    /// Returns `Err(SvcError::ModelNotTrained)` if `fit` has not been called yet.
+    pub fn predict_one<E, L>(&self, example: &E) -> Result<(L, f64), SvcError>
     where
         E: Example + 'static,
         L: MultiLabel + 'static,
     {
-        let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
+        let model = self.model.as_ref().ok_or(SvcError::ModelNotTrained)?;
         let (label_any, confidence) = model.predict_erased(example as &dyn std::any::Any)?;
-        let label = label_any.downcast::<L>().map_err(|_| Error::TypeMismatch)?;
+        let label = label_any
+            .downcast::<L>()
+            .map_err(|_| SvcError::TypeMismatch)?;
         Ok((*label, confidence))
     }
 
@@ -232,20 +237,22 @@ impl<K> SVC<K> {
     ///
     /// # Errors
     ///
-    /// Returns `Err(Error::ModelNotTrained)` if `fit` has not been called yet.
-    pub fn predict<E, L>(&self, examples: &[E]) -> Result<Vec<(L, f64)>, Error>
+    /// Returns `Err(SvcError::ModelNotTrained)` if `fit` has not been called yet.
+    pub fn predict<E, L>(&self, examples: &[E]) -> Result<Vec<(L, f64)>, SvcError>
     where
         E: Example + 'static,
         L: MultiLabel + Clone + 'static,
     {
-        let model = self.model.as_ref().ok_or(Error::ModelNotTrained)?;
+        let model = self.model.as_ref().ok_or(SvcError::ModelNotTrained)?;
         let examples_vec: Vec<E> = examples.to_vec();
         let predictions = model.predict_batch_erased(&examples_vec as &dyn std::any::Any)?;
 
         predictions
             .into_iter()
             .map(|(label_any, conf)| {
-                let label = label_any.downcast::<L>().map_err(|_| Error::TypeMismatch)?;
+                let label = label_any
+                    .downcast::<L>()
+                    .map_err(|_| SvcError::TypeMismatch)?;
                 Ok((*label, conf))
             })
             .collect()
@@ -258,13 +265,13 @@ impl<K> SVC<K> {
     /// # Errors
     ///
     /// Returns an error if prediction fails or if examples and labels have different lengths.
-    pub fn score<E, L>(&self, examples: &[E], labels: &[L]) -> Result<f64, Error>
+    pub fn score<E, L>(&self, examples: &[E], labels: &[L]) -> Result<f64, SvcError>
     where
         E: Example + Clone + 'static,
         L: MultiLabel + PartialEq + Clone + 'static,
     {
         if examples.len() != labels.len() {
-            return Err(Error::MismatchedLengths {
+            return Err(SvcError::MismatchedLengths {
                 examples: examples.len(),
                 labels: labels.len(),
             });
@@ -280,7 +287,11 @@ impl<K> SVC<K> {
     }
 
     /// Helper to build a multi-class problem from examples and labels.
-    fn build_problem<E, L>(&self, examples: Vec<E>, labels: Vec<L>) -> Result<Problem<L, E>, Error>
+    fn build_problem<E, L>(
+        &self,
+        examples: Vec<E>,
+        labels: Vec<L>,
+    ) -> Result<Problem<L, E>, SvcError>
     where
         E: Example,
         L: MultiLabel,
@@ -295,7 +306,7 @@ impl<K> SVC<K> {
         let classes: Vec<(L, Vec<E>)> = label_to_examples.into_iter().collect();
 
         if classes.len() < 2 {
-            return Err(Error::InsufficientClasses(classes.len()));
+            return Err(SvcError::InsufficientClasses(classes.len()));
         }
 
         Ok(Problem::new(classes))
@@ -304,7 +315,7 @@ impl<K> SVC<K> {
 
 /// Errors that can occur when using SVC.
 #[derive(Debug)]
-pub enum Error {
+pub enum SvcError {
     /// Model has not been trained yet (call `fit` first).
     ModelNotTrained,
     /// Examples and labels have different lengths.
@@ -319,28 +330,28 @@ pub enum Error {
     InvalidParameters(String),
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for SvcError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Error::ModelNotTrained => write!(f, "Model has not been trained. Call fit() first."),
-            Error::MismatchedLengths { examples, labels } => {
+            SvcError::ModelNotTrained => write!(f, "Model has not been trained. Call fit() first."),
+            SvcError::MismatchedLengths { examples, labels } => {
                 write!(
                     f,
                     "Examples and labels have different lengths: {} vs {}",
                     examples, labels
                 )
             }
-            Error::EmptyData => write!(f, "Training data is empty"),
-            Error::InsufficientClasses(n) => {
+            SvcError::EmptyData => write!(f, "Training data is empty"),
+            SvcError::InsufficientClasses(n) => {
                 write!(f, "Insufficient classes: {}. Need at least 2 classes.", n)
             }
-            Error::TypeMismatch => write!(f, "Internal type mismatch error"),
-            Error::InvalidParameters(msg) => write!(f, "Invalid parameters: {}", msg),
+            SvcError::TypeMismatch => write!(f, "Internal type mismatch error"),
+            SvcError::InvalidParameters(msg) => write!(f, "Invalid parameters: {}", msg),
         }
     }
 }
 
-impl std::error::Error for Error {}
+impl std::error::Error for SvcError {}
 
 // Preset constructors for common kernels
 impl SVC<crate::kernel::linear::LinearKernel> {
@@ -386,7 +397,7 @@ mod tests {
         let svc = SVC::linear();
         let example = dense_vec![1.0, 1.0];
         let result: Result<(MultiClassLabel<i32>, f64), _> = svc.predict_one(&example);
-        assert!(matches!(result, Err(Error::ModelNotTrained)));
+        assert!(matches!(result, Err(SvcError::ModelNotTrained)));
     }
 
     #[test]
@@ -398,7 +409,7 @@ mod tests {
         let result = svc.fit(examples, labels);
         assert!(matches!(
             result,
-            Err(Error::MismatchedLengths {
+            Err(SvcError::MismatchedLengths {
                 examples: 1,
                 labels: 2
             })
@@ -411,6 +422,6 @@ mod tests {
         let examples: Vec<DenseVec<f64>> = vec![];
         let labels: Vec<MultiClassLabel<i32>> = vec![];
         let result = svc.fit(examples, labels);
-        assert!(matches!(result, Err(Error::EmptyData)));
+        assert!(matches!(result, Err(SvcError::EmptyData)));
     }
 }

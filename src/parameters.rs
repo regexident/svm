@@ -1,7 +1,7 @@
 use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Error {
+pub enum ParametersError {
     ZeroC,
     NegativeC,
     ZeroTolerance,
@@ -9,46 +9,50 @@ pub enum Error {
     ZeroBatchSize,
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for ParametersError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::ZeroC => write!(f, "c must be greater than 0"),
-            Error::NegativeC => write!(f, "c must be positive"),
-            Error::ZeroTolerance => write!(f, "tolerance must be greater than 0"),
-            Error::NegativeTolerance => write!(f, "tolerance must be positive"),
-            Error::ZeroBatchSize => write!(f, "batch_size must be greater than 0"),
+            ParametersError::ZeroC => write!(f, "c must be greater than 0"),
+            ParametersError::NegativeC => write!(f, "c must be positive"),
+            ParametersError::ZeroTolerance => write!(f, "tolerance must be greater than 0"),
+            ParametersError::NegativeTolerance => write!(f, "tolerance must be positive"),
+            ParametersError::ZeroBatchSize => write!(f, "batch_size must be greater than 0"),
         }
     }
 }
 
-impl std::error::Error for Error {}
+impl std::error::Error for ParametersError {}
 
 pub mod linear {
     #[derive(Debug, Clone, Copy)]
-    pub struct Parameters {
+    pub struct LinearParameters {
         pub(crate) batch_size: usize,
         pub(crate) c: f64,
         pub(crate) tolerance: f64,
     }
 
-    impl Parameters {
-        pub fn new(batch_size: usize, c: f64, tolerance: f64) -> Result<Self, super::Error> {
+    impl LinearParameters {
+        pub fn new(
+            batch_size: usize,
+            c: f64,
+            tolerance: f64,
+        ) -> Result<Self, super::ParametersError> {
             if c < 0.0 {
-                return Err(super::Error::NegativeC);
+                return Err(super::ParametersError::NegativeC);
             }
             if c == 0.0 {
-                return Err(super::Error::ZeroC);
+                return Err(super::ParametersError::ZeroC);
             }
             if tolerance < 0.0 {
-                return Err(super::Error::NegativeTolerance);
+                return Err(super::ParametersError::NegativeTolerance);
             }
             if tolerance == 0.0 {
-                return Err(super::Error::ZeroTolerance);
+                return Err(super::ParametersError::ZeroTolerance);
             }
             if batch_size == 0 {
-                return Err(super::Error::ZeroBatchSize);
+                return Err(super::ParametersError::ZeroBatchSize);
             }
-            Ok(Parameters {
+            Ok(LinearParameters {
                 batch_size,
                 c,
                 tolerance,
@@ -69,30 +73,34 @@ pub mod linear {
 
 pub mod nonlinear {
     #[derive(Debug, Clone, Copy)]
-    pub struct Parameters {
+    pub struct NonlinearParameters {
         pub(crate) batch_size: usize,
         pub(crate) c: f64,
         pub(crate) tolerance: f64,
     }
 
-    impl Parameters {
-        pub fn new(batch_size: usize, c: f64, tolerance: f64) -> Result<Self, super::Error> {
+    impl NonlinearParameters {
+        pub fn new(
+            batch_size: usize,
+            c: f64,
+            tolerance: f64,
+        ) -> Result<Self, super::ParametersError> {
             if c < 0.0 {
-                return Err(super::Error::NegativeC);
+                return Err(super::ParametersError::NegativeC);
             }
             if c == 0.0 {
-                return Err(super::Error::ZeroC);
+                return Err(super::ParametersError::ZeroC);
             }
             if tolerance < 0.0 {
-                return Err(super::Error::NegativeTolerance);
+                return Err(super::ParametersError::NegativeTolerance);
             }
             if tolerance == 0.0 {
-                return Err(super::Error::ZeroTolerance);
+                return Err(super::ParametersError::ZeroTolerance);
             }
             if batch_size == 0 {
-                return Err(super::Error::ZeroBatchSize);
+                return Err(super::ParametersError::ZeroBatchSize);
             }
-            Ok(Parameters {
+            Ok(NonlinearParameters {
                 batch_size,
                 c,
                 tolerance,

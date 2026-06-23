@@ -6,7 +6,8 @@ use crate::example::nonlinear::NonlinearExample;
 use crate::model::binary::nonlinear::optimizable::OptimizableModel;
 use crate::sampler::Sampler;
 
-use crate::heuristic::nonlinear::{NonlinearSample, NonlinearSampleSet, Parameters};
+use crate::heuristic::nonlinear::{NonlinearSample, NonlinearSampleSet};
+use crate::parameters::nonlinear::NonlinearParameters;
 
 const MAX_KKT_SEARCH_PASSES: usize = 20;
 
@@ -38,7 +39,11 @@ impl WorkingSetHeuristic {
     }
 
     /// Checks if an identifier violates KKT conditions
-    fn violates_kkt<M>(model: &M, identifier: &M::Identifier, parameters: &Parameters) -> bool
+    fn violates_kkt<M>(
+        model: &M,
+        identifier: &M::Identifier,
+        parameters: &NonlinearParameters,
+    ) -> bool
     where
         M: OptimizableModel,
         M::Example: NonlinearExample,
@@ -52,7 +57,11 @@ impl WorkingSetHeuristic {
     }
 
     /// Finds an identifier that violates KKT conditions by sampling
-    fn find_kkt_violator<M>(&mut self, model: &M, parameters: &Parameters) -> Option<M::Identifier>
+    fn find_kkt_violator<M>(
+        &mut self,
+        model: &M,
+        parameters: &NonlinearParameters,
+    ) -> Option<M::Identifier>
     where
         M: OptimizableModel,
         M::Example: NonlinearExample,
@@ -85,7 +94,7 @@ impl WorkingSetHeuristic {
     fn find_nonbound_kkt_violator<M>(
         &mut self,
         model: &M,
-        parameters: &Parameters,
+        parameters: &NonlinearParameters,
     ) -> Option<M::Identifier>
     where
         M: OptimizableModel,
@@ -157,7 +166,7 @@ where
     fn apply(
         &mut self,
         model: &M,
-        parameters: &Parameters,
+        parameters: &NonlinearParameters,
     ) -> Option<NonlinearSampleSet<M::Identifier>> {
         // Alternate between examining all examples and non-bound examples
         // every 10 attempts

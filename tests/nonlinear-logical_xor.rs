@@ -23,8 +23,8 @@ mod nonlinear {
     use suvema::model::binary::nonlinear::borrowed::Model;
     use suvema::optimizer::nonlinear::Optimizer as _;
     use suvema::optimizer::nonlinear::smo::Optimizer;
-    use suvema::parameters::nonlinear::Parameters;
-    use suvema::policy::nonlinear::simple::Policy;
+    use suvema::parameters::nonlinear::NonlinearParameters;
+    use suvema::policy::nonlinear::simple::SimpleNonlinearPolicy;
     use suvema::problem::binary::owned::Problem;
     use suvema::step::nonlinear::smo::Step;
 
@@ -73,10 +73,10 @@ mod nonlinear {
         let heuristic = SimpleHeuristic::default();
         let step = Step::new(HashMapCache::default());
         let max_passes = 1000;
-        let policy = Policy::new(max_passes);
+        let policy = SimpleNonlinearPolicy::new(max_passes);
         let mut optimizer = Optimizer::new(heuristic, step, policy);
 
-        let result = optimizer.optimize(model, Parameters::new(2, 1.0, 0.0001).unwrap());
+        let result = optimizer.optimize(model, NonlinearParameters::new(2, 1.0, 0.0001).unwrap());
 
         let mut valid_positives = 0;
         for positive in positives {

@@ -11,7 +11,7 @@ use crate::weights::Weights;
 
 use crate::gradient::linear::LinearGradient;
 use crate::heuristic::linear::LinearSampleSet;
-use crate::parameters::linear::Parameters;
+use crate::parameters::linear::LinearParameters;
 
 /// Linear optimization step based on Perceptron.
 #[derive(Default)]
@@ -26,7 +26,7 @@ where
         &mut self,
         model: &M,
         sample_set: LinearSampleSet<M::Identifier>,
-        parameters: &Parameters,
+        parameters: &LinearParameters,
     ) -> Option<LinearGradient<M::Example>> {
         let results = sample_set
             .samples
@@ -69,7 +69,7 @@ mod test {
     use crate::heuristic::linear::LinearSample;
     use crate::label::binary::Label;
     use crate::model::binary::linear::borrowed::Model as BorrowedModel;
-    use crate::parameters::linear::Parameters;
+    use crate::parameters::linear::LinearParameters;
     use crate::problem::binary::owned::Problem;
 
     #[test]
@@ -79,7 +79,7 @@ mod test {
         let problem = Problem::new((Label::Positive, positives), (Label::Negative, negatives));
         let model = BorrowedModel::default(&problem);
         let mut step = Step::default();
-        let parameters = Parameters::new(2, 1.0, 0.0001).unwrap();
+        let parameters = LinearParameters::new(2, 1.0, 0.0001).unwrap();
         let sample_set = LinearSampleSet {
             samples: vec![
                 (
